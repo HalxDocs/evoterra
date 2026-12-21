@@ -56,6 +56,14 @@ CLI: `evoterra demo [--seed N] [--ticks N] [--preset NAME] [--format text\|json\
 Balanced Meadow · Scarce Resources · Fast World · High Mutation · Short Season
 — each changes exactly the parameters listed in `docs/SIMULATION_RULES.md`.
 
+## Screenshots
+
+| Running world | Organism inspector |
+|---|---|
+| ![World Lab with a running simulation](docs/screenshots/running-world.png) | ![Organisms census with inspector](docs/screenshots/organisms-inspector.png) |
+
+Empty World Lab shell: `docs/screenshots/world-lab.png`.
+
 ## Determinism
 
 Same seed + same configuration + same engine version ⇒ identical state hash
