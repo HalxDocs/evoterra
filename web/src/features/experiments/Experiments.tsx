@@ -2,26 +2,11 @@
 // parameters that differ from the default, seed entry, and run creation.
 import { useMemo, useState } from 'react';
 import type { RunController } from '../../hooks/useRun';
-import type { Preset, WorldConfig } from '../../types';
+import { diffConfig } from '../../lib/configDiff';
+import type { Preset } from '../../types';
 
 interface Props {
   controller: RunController;
-}
-
-/** Flat parameter diff between two configs (for "exactly what differs"). */
-export function diffConfig(base: WorldConfig, other: WorldConfig): { key: string; from: string; to: string }[] {
-  const out: { key: string; from: string; to: string }[] = [];
-  const fmtVal = (v: unknown): string => (typeof v === 'object' ? JSON.stringify(v) : String(v));
-  for (const key of Object.keys(other) as (keyof WorldConfig)[]) {
-    const a = base[key];
-    const b = other[key];
-    if (typeof a === 'object' || typeof b === 'object') {
-      if (JSON.stringify(a) !== JSON.stringify(b)) out.push({ key, from: fmtVal(a), to: fmtVal(b) });
-    } else if (a !== b) {
-      out.push({ key, from: fmtVal(a), to: fmtVal(b) });
-    }
-  }
-  return out;
 }
 
 function PresetCard({ preset, base, onLaunch }: { preset: Preset; base: Preset | undefined; onLaunch: (preset: Preset, seed: number) => void }) {
