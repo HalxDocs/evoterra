@@ -15,6 +15,16 @@ interface Props {
 
 const MAX_POINTS = 240;
 
+// Trait ranges mirror the engine's allowed ranges (SIMULATION_RULES.md).
+const TRAITS = {
+  speed: { label: 'Speed', min: 0.2, max: 1.5, get: (m: MetricsSample) => m.avg_speed },
+  vision: { label: 'Vision', min: 2, max: 15, get: (m: MetricsSample) => m.avg_vision },
+  metabolism: { label: 'Metabolism', min: 0.05, max: 0.5, get: (m: MetricsSample) => m.avg_metabolism },
+  efficiency: { label: 'Efficiency', min: 0.5, max: 2, get: (m: MetricsSample) => m.avg_efficiency },
+} as const;
+
+type TraitKey = keyof typeof TRAITS;
+
 function downsample<T>(xs: T[], max: number): T[] {
   if (xs.length <= max) return xs;
   const stride = Math.ceil(xs.length / max);
@@ -23,6 +33,7 @@ function downsample<T>(xs: T[], max: number): T[] {
 
 export function Analytics({ run }: Props) {
   const [metrics, setMetrics] = useState<MetricsSample[]>([]);
+  const [traitKey, setTraitKey] = useState<TraitKey>('speed');
   const events = useEvents(run?.id ?? null, 3000, 100);
 
   useEffect(() => {
@@ -48,13 +59,19 @@ export function Analytics({ run }: Props) {
   const points = useMemo(() => downsample(metrics, MAX_POINTS), [metrics]);
 
   const traitHistogram = useMemo(() => {
+    const trait = TRAITS[traitKey];
+    const span = trait.max - trait.min;
     const buckets = new Array(10).fill(0);
     for (const m of points) {
-      const i = Math.min(9, Math.max(0, Math.floor(((m.avg_speed - 0.2) / 1.3) * 10)));
+      const v = trait.get(m);
+      const i = Math.min(9, Math.max(0, Math.floor(((v - trait.min) / span) * 10)));
       buckets[i] += 1;
     }
-    return buckets.map((count, i) => ({ label: (0.2 + (i / 10) * 1.3).toFixed(2), values: [{ label: 'samples', color: palette.mint, value: count }] }));
-  }, [points]);
+    return buckets.map((count, i) => ({
+      label: (trait.min + (i / 10) * span).toFixed(2),
+      values: [{ label: 'samples', color: palette.mint, value: count }],
+    }));
+  }, [points, traitKey]);
 
   if (!run) {
     return <div className="muted" style={{ padding: 24 }}>Start or create a run to see analytics.</div>;
@@ -97,7 +114,25 @@ export function Analytics({ run }: Props) {
           { label: 'efficiency', color: palette.predator, values: points.map((m) => m.avg_efficiency) },
         ]}
       />
-      <BarChart ariaLabel="Speed distribution across sampled ticks" groups={traitHistogram} />
+      <section>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+          <label className="label" htmlFor="trait-select">Trait distribution</label>
+          <select
+            id="trait-select"
+            value={traitKey}
+            onChange={(e) => setTraitKey(e.target.value as TraitKey)}
+            style={{ padding: '2px 8px', fontSize: 12 }}
+          >
+            {Object.entries(TRAITS).map(([key, trait]) => (
+              <option key={key} value={key}>{trait.label}</option>
+            ))}
+          </select>
+        </div>
+        <BarChart
+          ariaLabel={`${TRAITS[traitKey].label} distribution across sampled ticks`}
+          groups={traitHistogram}
+        />
+      </section>
       <section style={{ gridColumn: '1 / -1' }}>
         <div className="label" style={{ marginBottom: 8 }}>Event timeline</div>
         <ol className="mono" style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 180, overflowY: 'auto', fontSize: 12 }}>
