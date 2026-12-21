@@ -68,7 +68,7 @@ function PresetCard({ preset, base, onLaunch }: { preset: Preset; base: Preset |
 }
 
 export function Experiments({ controller }: Props) {
-  const { presets, createRun } = controller;
+  const { presets, createRun, runs, openRun, run } = controller;
   const base = presets.find((p) => p.name === 'balanced-meadow');
   return (
     <div style={{ padding: 18, overflowY: 'auto' }}>
@@ -76,6 +76,44 @@ export function Experiments({ controller }: Props) {
         Each run records its seed and configuration, so any result can be reproduced exactly:
         same seed + same configuration + same engine version ⇒ same run.
       </p>
+      {runs.length > 1 && (
+        <section className="panel" style={{ padding: 12, marginBottom: 14 }}>
+          <div className="label" style={{ marginBottom: 6 }}>Session runs · open to compare</div>
+          <table className="mono" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+            <thead>
+              <tr style={{ color: 'var(--muted)', textAlign: 'left' }}>
+                <th style={{ padding: '4px 8px' }}>Name</th>
+                <th style={{ padding: '4px 8px' }}>Preset</th>
+                <th style={{ padding: '4px 8px' }}>Seed</th>
+                <th style={{ padding: '4px 8px' }}>Tick</th>
+                <th style={{ padding: '4px 8px' }}>Status</th>
+                <th style={{ padding: '4px 8px' }}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {runs.map((r) => (
+                <tr key={r.id} style={{ borderTop: '1px solid var(--border)', background: r.id === run?.id ? 'var(--surface-raised)' : undefined }}>
+                  <td style={{ padding: '4px 8px' }}>{r.name}</td>
+                  <td style={{ padding: '4px 8px', color: 'var(--mint)' }}>{r.preset}</td>
+                  <td style={{ padding: '4px 8px' }}>{r.seed}</td>
+                  <td style={{ padding: '4px 8px' }}>{r.tick}</td>
+                  <td style={{ padding: '4px 8px' }}>{r.status}</td>
+                  <td style={{ padding: '4px 8px', textAlign: 'right' }}>
+                    <button
+                      style={{ padding: '1px 10px' }}
+                      disabled={r.id === run?.id}
+                      onClick={() => void openRun(r.id)}
+                      aria-label={`Open run ${r.name}`}
+                    >
+                      {r.id === run?.id ? 'active' : 'open'}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
       <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))' }}>
         {presets.map((p) => (
           <PresetCard key={p.name} preset={p} base={base} onLaunch={(preset, seed) => void createRun(preset.name, seed)} />
