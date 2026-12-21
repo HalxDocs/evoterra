@@ -128,3 +128,65 @@ func TestSpatialGridFindsNearestWithinVision(t *testing.T) {
 		t.Fatal("depleted patches must be ignored")
 	}
 }
+
+func TestWorldConfigExactLimitsAccepted(t *testing.T) {
+	cases := []struct {
+		name   string
+		mutate func(c *WorldConfig)
+	}{
+		{"min width/height", func(c *WorldConfig) { c.Width, c.Height = MinWorldWidth, MinWorldHeight }},
+		{"max width/height", func(c *WorldConfig) { c.Width, c.Height = MaxWorldWidth, MaxWorldHeight }},
+		{"max food patches", func(c *WorldConfig) { c.FoodPatches = MaxFoodPatches }},
+		{"max organisms cap", func(c *WorldConfig) { c.MaxOrganisms = MaxOrganismsCap }},
+		{"max initial organisms", func(c *WorldConfig) { c.InitialOrganisms = MaxInitialOrganisms }},
+	}
+	for _, tc := range cases {
+		cfg := testConfig()
+		tc.mutate(&cfg)
+		if err := cfg.Validate(); err != nil {
+			t.Fatalf("%s must be accepted: %v", tc.name, err)
+		}
+	}
+}
+
+func TestEmptyWorldTicksSafely(t *testing.T) {
+	cfg := testConfig()
+	cfg.InitialOrganisms = 0
+	cfg.FoodPatches = 1
+	w := mustWorld(t, 4, cfg)
+	for i := 0; i < 20; i++ {
+		w.TickOnce()
+	}
+	if w.Population() != 0 {
+		t.Fatalf("empty world grew organisms: %d", w.Population())
+	}
+	if w.IsExtinct() {
+		t.Fatal("a world that never had life must not report extinction")
+	}
+	if w.Tick != 20 {
+		t.Fatalf("tick = %d, want 20", w.Tick)
+	}
+}
+
+func TestTickZeroSnapshotRoundTrips(t *testing.T) {
+	w := mustWorld(t, 321, testConfig())
+	data, err := w.MarshalSnapshot()
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	restored, err := UnmarshalSnapshot(data)
+	if err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if restored.Tick != 0 || restored.Hash() != w.Hash() {
+		t.Fatal("tick-0 snapshot must restore identical state")
+	}
+	// And the restored world must continue identically.
+	for i := 0; i < 25; i++ {
+		w.TickOnce()
+		restored.TickOnce()
+	}
+	if w.Hash() != restored.Hash() {
+		t.Fatal("tick-0 restored world diverged")
+	}
+}
