@@ -245,3 +245,20 @@ func TestAPIWebServingWithoutBuild(t *testing.T) {
 		t.Fatalf("expected no_web_build code, got %+v", body)
 	}
 }
+
+func TestAPIDebugSeedUsedWhenRequestOmitsSeed(t *testing.T) {
+	store, _ := storage.Open(":memory:")
+	defer store.Close()
+	seed := int64(481029)
+	srv := httptest.NewServer(New(app.NewService(store), "", WithDebugSeed(&seed)))
+	defer srv.Close()
+	_, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "balanced-meadow"})
+	if got := int64(created["seed"].(float64)); got != seed {
+		t.Fatalf("seed = %d, want debug seed %d", got, seed)
+	}
+	// An explicit request seed always wins over the debug seed.
+	_, created2 := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "balanced-meadow", "seed": 7})
+	if got := int64(created2["seed"].(float64)); got != 7 {
+		t.Fatalf("explicit seed = %d, want 7", got)
+	}
+}

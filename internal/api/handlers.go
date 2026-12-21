@@ -50,6 +50,8 @@ func (a *API) createRun(w http.ResponseWriter, r *http.Request) {
 	seed := time.Now().Unix()
 	if req.Seed != nil {
 		seed = *req.Seed
+	} else if a.debugSeed != nil {
+		seed = *a.debugSeed
 	}
 	run, err := a.svc.CreateRun(req.Name, req.Preset, seed, req.Config)
 	if err != nil {

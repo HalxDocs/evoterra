@@ -17,14 +17,27 @@ import (
 
 // API is the HTTP handler bundle.
 type API struct {
-	svc    *app.Service
-	webDir string
+	svc       *app.Service
+	webDir    string
+	debugSeed *int64
+}
+
+// Option customises the API handler.
+type Option func(*API)
+
+// WithDebugSeed makes runs created without an explicit seed deterministic
+// in development mode (blueprint §9).
+func WithDebugSeed(seed *int64) Option {
+	return func(a *API) { a.debugSeed = seed }
 }
 
 // New builds the routed handler. webDir is served as static SPA files when
 // present; API-only mode still works without a frontend build.
-func New(svc *app.Service, webDir string) http.Handler {
+func New(svc *app.Service, webDir string, opts ...Option) http.Handler {
 	a := &API{svc: svc, webDir: webDir}
+	for _, opt := range opts {
+		opt(a)
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", a.health)
 	mux.HandleFunc("GET /api/presets", a.listPresets)

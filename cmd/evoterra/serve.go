@@ -41,7 +41,7 @@ func cmdServe(args []string) error {
 	if err := svc.LoadPersisted(); err != nil {
 		return fmt.Errorf("load persisted runs: %w", err)
 	}
-	handler := api.New(svc, cfg.WebDir)
+	handler := api.New(svc, cfg.WebDir, api.WithDebugSeed(cfg.DebugSeed))
 	srv := &http.Server{Addr: cfg.Addr, Handler: handler}
 	log.Printf("evoterra listening on http://%s (db=%s web=%s)", cfg.Addr, cfg.DBPath, cfg.WebDir)
 	if _, err := os.Stat(cfg.WebDir); err != nil {
