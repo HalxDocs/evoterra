@@ -1,9 +1,11 @@
 // Settings screen: engine identity, resource limits, security posture and
 // export actions for the active run (blueprint §2/§10/§14).
 import type { Run } from '../../types';
+import type { RunController } from '../../hooks/useRun';
 
 interface Props {
   run: Run | null;
+  controller: RunController;
 }
 
 const LIMITS: [string, string][] = [
@@ -16,7 +18,7 @@ const LIMITS: [string, string][] = [
   ['External AI services', 'none required'],
 ];
 
-export function Settings({ run }: Props) {
+export function Settings({ run, controller }: Props) {
   return (
     <div style={{ padding: 18, overflowY: 'auto', display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))' }}>
       <section className="panel" style={{ padding: 16 }}>
@@ -49,13 +51,20 @@ export function Settings({ run }: Props) {
               <dt className="muted">seed</dt><dd style={{ margin: 0 }}>{run.seed}</dd>
               <dt className="muted">status</dt><dd style={{ margin: 0 }}>{run.status}</dd>
             </dl>
-            <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+            <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
               <a href={`/api/runs/${run.id}/export?format=json`} download>
                 <button>Export run JSON</button>
               </a>
               <a href={`/api/runs/${run.id}/export?format=csv`} download>
                 <button>Export metrics CSV</button>
               </a>
+              <button
+                title="Create a new run with the same preset and seed, from tick 0"
+                onClick={() => void controller.createRun(run.preset, run.seed, `Replay · ${run.name}`)}
+                disabled={controller.loading}
+              >
+                Replay from seed
+              </button>
             </div>
           </>
         ) : (
