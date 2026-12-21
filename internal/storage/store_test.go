@@ -1,0 +1,93 @@
+package storage
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/HalxDocs/evoterra/internal/simulation"
+)
+
+func newRun(id string) RunRecord {
+	return RunRecord{ID: id, Name: "run " + id, CreatedAt: time.Now().UTC(),
+		Seed: 1, Preset: "balanced-meadow", Config: simulation.DefaultWorldConfig(), Status: "created"}
+}
+
+func TestStoreListRunsNewestFirst(t *testing.T) {
+	s, _ := Open(":memory:")
+	defer s.Close()
+	older := newRun("old")
+	older.CreatedAt = older.CreatedAt.Add(-time.Hour)
+	if err := s.CreateRun(older); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateRun(newRun("new")); err != nil {
+		t.Fatal(err)
+	}
+	runs, err := s.ListRuns()
+	if err != nil || len(runs) != 2 {
+		t.Fatalf("list: %v len=%d", err, len(runs))
+	}
+	if runs[0].ID != "new" || runs[1].ID != "old" {
+		t.Fatalf("want newest first, got %s then %s", runs[0].ID, runs[1].ID)
+	}
+}
+
+func TestStoreDuplicateRunIDFails(t *testing.T) {
+	s, _ := Open(":memory:")
+	defer s.Close()
+	if err := s.CreateRun(newRun("dup")); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateRun(newRun("dup")); err == nil {
+		t.Fatal("duplicate primary key must fail")
+	}
+}
+
+func TestStoreLatestSnapshotAbsent(t *testing.T) {
+	s, _ := Open(":memory:")
+	defer s.Close()
+	if _, _, ok, err := s.LatestSnapshot("nope"); ok || err != nil {
+		t.Fatalf("want not-found, got ok=%v err=%v", ok, err)
+	}
+}
+
+func TestStoreLatestSnapshotReturnsNewest(t *testing.T) {
+	s, _ := Open(":memory:")
+	defer s.Close()
+	_ = s.CreateRun(newRun("r1"))
+	for tick := uint64(1); tick <= 3; tick++ {
+		if err := s.SaveSnapshot("r1", tick, []byte(`{"tick":`+string(rune('0'+tick))+`}`), "sum", nil, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	data, tick, ok, err := s.LatestSnapshot("r1")
+	if err != nil || !ok || tick != 3 || !strings.Contains(string(data), `"tick":3`) {
+		t.Fatalf("latest: tick=%d ok=%v err=%v data=%s", tick, ok, err, data)
+	}
+}
+
+func TestStoreSetRunStatus(t *testing.T) {
+	s, _ := Open(":memory:")
+	defer s.Close()
+	_ = s.CreateRun(newRun("r2"))
+	if err := s.SetRunStatus("r2", "running"); err != nil {
+		t.Fatal(err)
+	}
+	rec, ok, err := s.GetRun("r2")
+	if err != nil || !ok || rec.Status != "running" {
+		t.Fatalf("status not updated: %+v ok=%v err=%v", rec, ok, err)
+	}
+}
+
+func TestStoreOpenCreatesParentDirectory(t *testing.T) {
+	dir := t.TempDir() + "/nested/data"
+	s, err := Open(dir + "/evoterra.db")
+	if err != nil {
+		t.Fatalf("open nested path: %v", err)
+	}
+	defer s.Close()
+	if err := s.CreateRun(newRun("x")); err != nil {
+		t.Fatalf("usable db expected: %v", err)
+	}
+}
