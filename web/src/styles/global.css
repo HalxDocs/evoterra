@@ -86,3 +86,13 @@ input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* Respect reduced-motion preferences (accessibility). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
