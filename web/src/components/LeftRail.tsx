@@ -25,6 +25,8 @@ export function LeftRail({ screen, onNavigate }: Props) {
           key={item.id}
           className="nav"
           aria-current={screen === item.id ? 'page' : undefined}
+          aria-label={item.label}
+          title={item.label}
           onClick={() => onNavigate(item.id)}
         >
           <span className="icon" aria-hidden="true">{item.icon}</span>
