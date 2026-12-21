@@ -1,0 +1,29 @@
+# Binaries
+/evoterra
+/bin/
+/dist/
+*.exe
+
+# Go
+*.test
+*.out
+coverage.out
+
+# Node / Vite
+node_modules/
+web/dist/
+web/node_modules/
+
+# Local data
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+data/
+.env
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
