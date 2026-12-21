@@ -35,20 +35,24 @@ interaction state; one preset field; one metrics field end-to-end
 
 Update this table in the same commit that completes a phase slice.
 
-| Phase | Done | Commits |
+| Phase | Done | Commits (v0.1.0) |
 |---|---|---:|
-| 0 Repo + docs | in progress | see `git log --oneline \| wc -l` |
-| 1 Engine core | pending | 0 |
-| 2 Tick behaviour | pending | 0 |
-| 3 Engine tests | pending | 0 |
-| 4 CLI | pending | 0 |
-| 5 App + SQLite | pending | 0 |
-| 6 API | pending | 0 |
-| 7 Web UI | pending | 0 |
-| 8 Presets/experiments | pending | 0 |
-| 9 Polish/a11y | pending | 0 |
-| 10 Docs/release | pending | 0 |
-| 11 Hardening | pending | 0 |
+| 0 Repo + docs | ✅ | 10 |
+| 1 Engine core | ✅ | 14 |
+| 2 Tick behaviour | ✅ | 6 |
+| 3 Engine tests | ✅ (growing) | 7 |
+| 4 CLI | ✅ | 3 |
+| 5 App + SQLite | ✅ | 5 |
+| 6 API | ✅ | 5 |
+| 7 Web UI | ✅ | 17 |
+| 8 Presets/experiments | ✅ | included above |
+| 9 Polish/a11y | partial (keyboard table, aria labels, focus styles) | included above |
+| 10 Docs/release | ✅ | docs, screenshots, changelog, scripts |
+| 11 Hardening | partial (snapshot validation, fuzz, benchmarks) | included above |
+
+Count is authoritative from git: `git rev-list --count HEAD` (75 at v0.1.0).
+The remaining path to 2,000 continues with deeper test matrices, UI states,
+and experiment features listed above.
 
 Continue the build by saying **"continue"** — each session completes the next
 phase slices, commits them individually, verifies with tests/builds, and pushes.
