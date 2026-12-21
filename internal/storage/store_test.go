@@ -91,3 +91,37 @@ func TestStoreOpenCreatesParentDirectory(t *testing.T) {
 		t.Fatalf("usable db expected: %v", err)
 	}
 }
+
+func TestStoreMetricsAndEventsReadable(t *testing.T) {
+	s, _ := Open(":memory:")
+	defer s.Close()
+	_ = s.CreateRun(newRun("read-back"))
+	w, _ := simulation.NewWorld(11, simulation.DefaultWorldConfig())
+	for i := 0; i < 30; i++ {
+		w.TickOnce()
+	}
+	data, _ := w.MarshalSnapshot()
+	if err := s.SaveSnapshot("read-back", w.Tick, data, "sum", w.Metrics(), w.Events()); err != nil {
+		t.Fatal(err)
+	}
+	metrics, err := s.Metrics("read-back")
+	if err != nil || len(metrics) == 0 {
+		t.Fatalf("metrics: %v len=%d", err, len(metrics))
+	}
+	if metrics[len(metrics)-1].Tick > w.Tick {
+		t.Fatalf("metric tick %d beyond world tick %d", metrics[len(metrics)-1].Tick, w.Tick)
+	}
+	if _, ok := metrics[0].TraitSummary["avg_speed"]; !ok {
+		t.Fatalf("trait summary not decoded: %+v", metrics[0].TraitSummary)
+	}
+	events, err := s.Events("read-back")
+	if err != nil {
+		t.Fatalf("events: %v", err)
+	}
+	if len(events) != len(w.Events()) {
+		t.Fatalf("events len %d != live window %d", len(events), len(w.Events()))
+	}
+	if len(events) > 0 && events[0].Type == "" {
+		t.Fatalf("event type not persisted: %+v", events[0])
+	}
+}

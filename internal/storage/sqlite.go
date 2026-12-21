@@ -218,3 +218,66 @@ func (s *Store) SetRunStatus(runID, status string) error {
 	_, err := s.db.Exec(`UPDATE runs SET status=? WHERE id=?`, status, runID)
 	return err
 }
+
+// MetricRow is one persisted sampled metrics row.
+type MetricRow struct {
+	Tick         uint64             `json:"tick"`
+	Population   int                `json:"population"`
+	Births       uint64             `json:"births"`
+	Deaths       uint64             `json:"deaths"`
+	AvgEnergy    float64            `json:"avg_energy"`
+	FoodTotal    float64            `json:"food_total"`
+	TraitSummary map[string]float64 `json:"trait_summary"`
+}
+
+// EventRow is one persisted event.
+type EventRow struct {
+	Seq      int             `json:"seq"`
+	Tick     uint64          `json:"tick"`
+	EntityID uint64          `json:"entity_id"`
+	Type     string          `json:"type"`
+	Payload  json.RawMessage `json:"payload"`
+}
+
+// Metrics returns a run's persisted samples in tick order.
+func (s *Store) Metrics(runID string) ([]MetricRow, error) {
+	rows, err := s.db.Query(
+		`SELECT tick,population,births,deaths,avg_energy,food_total,trait_summary_json
+		 FROM metrics WHERE run_id=? ORDER BY tick`, runID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []MetricRow
+	for rows.Next() {
+		var m MetricRow
+		var traits string
+		if err := rows.Scan(&m.Tick, &m.Population, &m.Births, &m.Deaths, &m.AvgEnergy, &m.FoodTotal, &traits); err != nil {
+			return nil, err
+		}
+		_ = json.Unmarshal([]byte(traits), &m.TraitSummary)
+		out = append(out, m)
+	}
+	return out, rows.Err()
+}
+
+// Events returns a run's persisted events in sequence order.
+func (s *Store) Events(runID string) ([]EventRow, error) {
+	rows, err := s.db.Query(
+		`SELECT seq,tick,entity_id,event_type,payload_json FROM events WHERE run_id=? ORDER BY seq`, runID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []EventRow
+	for rows.Next() {
+		var e EventRow
+		var payload string
+		if err := rows.Scan(&e.Seq, &e.Tick, &e.EntityID, &e.Type, &payload); err != nil {
+			return nil, err
+		}
+		e.Payload = json.RawMessage(payload)
+		out = append(out, e)
+	}
+	return out, rows.Err()
+}
