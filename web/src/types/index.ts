@@ -1,0 +1,132 @@
+// Types mirror the Go API DTOs (JSON is snake_case on the wire).
+
+export interface Genome {
+  speed: number;
+  vision: number;
+  metabolism: number;
+  efficiency: number;
+  reproduction_threshold: number;
+  max_age: number;
+  mutation_rate: number;
+}
+
+export interface Organism {
+  id: number;
+  parent_id: number;
+  generation: number;
+  species_id: string;
+  x: number;
+  y: number;
+  energy: number;
+  age: number;
+  alive: boolean;
+  genome: Genome;
+  last_action?: string;
+  target_food_id?: number;
+  heading: number;
+}
+
+export interface FoodPatch {
+  id: number;
+  x: number;
+  y: number;
+  amount: number;
+  capacity: number;
+}
+
+export interface MetricsSample {
+  tick: number;
+  population: number;
+  births: number;
+  deaths: number;
+  avg_energy: number;
+  median_energy: number;
+  food_total: number;
+  food_eaten: number;
+  avg_speed: number;
+  avg_vision: number;
+  avg_metabolism: number;
+  avg_efficiency: number;
+}
+
+export interface WorldConfig {
+  width: number;
+  height: number;
+  initial_organisms: number;
+  max_organisms: number;
+  food_patches: number;
+  food_capacity: number;
+  food_regrowth_per_tick: number;
+  energy_capacity: number;
+  start_energy: number;
+  reproduction_cost: number;
+  min_repro_age: number;
+  movement_cost_factor: number;
+  eat_radius: number;
+  eat_per_tick: number;
+  metrics_every_n_ticks: number;
+  season_period: number;
+  season_min_factor: number;
+  founder_genome: Genome;
+  founder_jitter: boolean;
+}
+
+export interface Preset {
+  name: string;
+  label: string;
+  description: string;
+  question: string;
+  config: WorldConfig;
+}
+
+export interface Run {
+  id: string;
+  name: string;
+  preset: string;
+  seed: number;
+  status: 'created' | 'running' | 'paused' | string;
+  speed: number;
+  tick: number;
+  population: number;
+  config: WorldConfig;
+  engine_version: string;
+}
+
+export interface Snapshot {
+  run_id: string;
+  name: string;
+  preset: string;
+  seed: number;
+  status: string;
+  speed: number;
+  tick: number;
+  engine_version: string;
+  width: number;
+  height: number;
+  organisms: Organism[];
+  food: FoodPatch[];
+  births_total: number;
+  deaths_total: number;
+  extinct: boolean;
+  current_metrics: MetricsSample;
+  hash: string;
+}
+
+export interface OrganismDetail {
+  organism: Organism;
+  health: number;
+}
+
+export interface SimEvent {
+  tick: number;
+  type: string;
+  entity_id?: number;
+  parent_id?: number;
+  cause?: string;
+  amount?: number;
+  detail?: string;
+}
+
+export interface ApiErrorBody {
+  error: { code: string; message: string };
+}
