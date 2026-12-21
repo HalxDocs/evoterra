@@ -24,3 +24,19 @@ func TestFromEnvOverrides(t *testing.T) {
 		t.Fatalf("overrides not applied: %+v", cfg)
 	}
 }
+
+func TestFromEnvDebugSeed(t *testing.T) {
+	t.Setenv("EVOTERRA_DEBUG_SEED", "481029")
+	cfg := FromEnv()
+	if cfg.DebugSeed == nil || *cfg.DebugSeed != 481029 {
+		t.Fatalf("debug seed not parsed: %+v", cfg.DebugSeed)
+	}
+	t.Setenv("EVOTERRA_DEBUG_SEED", "not-a-number")
+	if cfg := FromEnv(); cfg.DebugSeed != nil {
+		t.Fatalf("invalid debug seed must be ignored, got %v", *cfg.DebugSeed)
+	}
+	t.Setenv("EVOTERRA_DEBUG_SEED", "")
+	if cfg := FromEnv(); cfg.DebugSeed != nil {
+		t.Fatal("unset debug seed must be nil")
+	}
+}
