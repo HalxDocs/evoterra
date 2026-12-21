@@ -67,6 +67,7 @@ export default function App() {
                     organism={selected}
                     energyCapacity={energyCapacity}
                     events={events}
+                    runId={run?.id ?? null}
                     onClose={() => setSelectedId(null)}
                   />
                 </div>
@@ -80,6 +81,7 @@ export default function App() {
                     organism={selected}
                     energyCapacity={energyCapacity}
                     events={events}
+                    runId={run?.id ?? null}
                     onClose={() => setSelectedId(null)}
                   />
                 </div>

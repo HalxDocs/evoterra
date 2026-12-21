@@ -90,3 +90,19 @@
 }
 .inspector ul.events .type { color: var(--mint); min-width: 64px; }
 .inspector ul.events .when { color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+
+.inspector ol.lineage-chain {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+}
+.inspector ol.lineage-chain li {
+  display: flex;
+  gap: 8px;
+  border-left: 2px solid var(--border);
+  padding-left: 8px;
+}

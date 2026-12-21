@@ -1,6 +1,7 @@
 // Organism inspector (blueprint §7.1): header, energy bar, traits, lineage,
 // recent events. Shows measured values only; never implies a trait is good.
 import './Inspector.css';
+import { useLineage } from '../../hooks/useLineage';
 import { energyPct, health } from '../../lib/biology';
 import { fmt } from '../../lib/format';
 import type { Organism, SimEvent } from '../../types';
@@ -9,10 +10,12 @@ interface Props {
   organism: Organism | null;
   energyCapacity: number;
   events: SimEvent[];
+  runId: string | null;
   onClose: () => void;
 }
 
-export function Inspector({ organism, energyCapacity, events, onClose }: Props) {
+export function Inspector({ organism, energyCapacity, events, runId, onClose }: Props) {
+  const lineage = useLineage(runId, organism?.id ?? null);
   if (!organism) {
     return (
       <aside className="inspector panel" aria-label="Organism inspector">
@@ -80,6 +83,20 @@ export function Inspector({ organism, energyCapacity, events, onClose }: Props) 
           parent <b>{organism.parent_id === 0 ? 'founder' : `#${organism.parent_id}`}</b> · generation{' '}
           <b>{organism.generation}</b> · species <b>{organism.species_id}</b>
         </div>
+        {lineage.length > 1 && (
+          <ol className="lineage-chain mono">
+            {lineage.slice(1, 9).map((node) => (
+              <li key={node.id}>
+                <span>#{node.id}</span>
+                <span className="muted">born t{node.born_tick}</span>
+                {node.died_tick > 0 && (
+                  <span className="danger-text">died t{node.died_tick}{node.cause ? ` (${node.cause})` : ''}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+        {lineage.length > 9 && <div className="muted" style={{ fontSize: 11 }}>… {lineage.length - 9} more ancestors</div>}
       </section>
 
       <section>
