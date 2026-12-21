@@ -12,6 +12,7 @@ import { Experiments } from './features/experiments/Experiments';
 import { OrganismsTable } from './features/organisms/OrganismsTable';
 import { Settings } from './features/settings/Settings';
 import { useEvents } from './hooks/useEvents';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useRun } from './hooks/useRun';
 
 export default function App() {
@@ -33,10 +34,26 @@ export default function App() {
     void controller.setSpeed(tps);
   };
 
+  const running = run?.status === 'running';
+  useKeyboardShortcuts({
+    onToggle: () => {
+      if (!run) return;
+      void (running ? controller.pause() : controller.start());
+    },
+    onStep: () => {
+      if (run && !running) void controller.step(1);
+    },
+    onEscape: () => setSelectedId(null),
+  });
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
       <TopBar run={run} savedAt={savedAt} />
       <ErrorBanner message={error} onDismiss={clearError} />
+      <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
+        {run ? `Run ${run.name}: ${running ? 'running' : run.status}` : 'No active run'}
+        {snapshot?.extinct ? '. Population extinct.' : ''}
+      </div>
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
         <LeftRail screen={screen} onNavigate={setScreen} />
         <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
