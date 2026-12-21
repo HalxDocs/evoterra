@@ -1,5 +1,5 @@
 // Bottom transport bar: simulation controls (blueprint §7.1 interaction table).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './TransportBar.css';
 import type { RunController } from '../../hooks/useRun';
 import type { Snapshot } from '../../types';
@@ -14,6 +14,9 @@ interface Props {
 export function TransportBar({ controller, snapshot, speed, onSpeedChange }: Props) {
   const { run, loading, start, pause, step, reset, save } = controller;
   const [confirmReset, setConfirmReset] = useState(false);
+  // Draft value while dragging: the ticking loop restarts once, on release.
+  const [draftSpeed, setDraftSpeed] = useState(speed);
+  useEffect(() => setDraftSpeed(speed), [speed]);
   const running = run?.status === 'running';
 
   return (
@@ -60,10 +63,14 @@ export function TransportBar({ controller, snapshot, speed, onSpeedChange }: Pro
           min={1}
           max={200}
           step={1}
-          value={speed}
-          onChange={(e) => onSpeedChange(Number(e.target.value))}
+          value={draftSpeed}
+          onChange={(e) => setDraftSpeed(Number(e.target.value))}
+          onPointerUp={() => onSpeedChange(draftSpeed)}
+          onKeyUp={() => onSpeedChange(draftSpeed)}
+          onTouchEnd={() => onSpeedChange(draftSpeed)}
+          aria-valuetext={`${draftSpeed} ticks per second`}
         />
-        <span className="speed-value mono">{speed} ticks/s</span>
+        <span className="speed-value mono">{draftSpeed} ticks/s</span>
       </div>
       <div className="divider" />
       <div className="group tick-readout mono">
