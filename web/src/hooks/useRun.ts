@@ -15,6 +15,8 @@ export interface RunController {
   savedAt: string | null;
 
   createRun: (preset: string, seed: number, name?: string) => Promise<void>;
+  openRun: (id: string) => Promise<void>;
+  runs: Run[];
   start: () => Promise<void>;
   pause: () => Promise<void>;
   step: (ticks?: number) => Promise<void>;
@@ -28,16 +30,26 @@ export function useRun(): RunController {
   const [run, setRun] = useState<Run | null>(null);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [presets, setPresets] = useState<Preset[]>([]);
+  const [runs, setRuns] = useState<Run[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [speed, setSpeedState] = useState(30);
 
+  const refreshRuns = useCallback(async () => {
+    try {
+      setRuns(await api.listRuns());
+    } catch {
+      /* listing is best-effort; the active run still works */
+    }
+  }, []);
+
   useEffect(() => {
     api.presets().then(setPresets).catch((e: unknown) => {
       setError(e instanceof ApiError ? e.message : String(e));
     });
-  }, []);
+    void refreshRuns();
+  }, [refreshRuns]);
 
   // Poll the render snapshot; pauses automatically on failure.
   const runId = run?.id ?? null;
@@ -84,6 +96,17 @@ export function useRun(): RunController {
         const created = await api.createRun(name ?? '', preset, seed);
         setSavedAt(null);
         setRun(created);
+        await refreshRuns();
+      }),
+    [guard, refreshRuns],
+  );
+
+  const openRun = useCallback(
+    (id: string) =>
+      guard(async () => {
+        const target = await api.getRun(id);
+        setSavedAt(null);
+        setRun(target);
       }),
     [guard],
   );
@@ -134,8 +157,8 @@ export function useRun(): RunController {
   );
 
   return {
-    run, snapshot, presets, loading, error, savedAt,
-    createRun, start, pause, step, reset, save, setSpeed,
+    run, snapshot, presets, runs, loading, error, savedAt,
+    createRun, openRun, start, pause, step, reset, save, setSpeed,
     clearError: () => setError(null),
   };
 }
