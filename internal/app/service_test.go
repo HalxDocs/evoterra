@@ -1,0 +1,114 @@
+package app
+
+import (
+	"testing"
+	"time"
+
+	"github.com/HalxDocs/evoterra/internal/simulation"
+	"github.com/HalxDocs/evoterra/internal/storage"
+)
+
+func newTestService(t *testing.T) *Service {
+	t.Helper()
+	store, err := storage.Open(":memory:")
+	if err != nil {
+		t.Fatalf("store: %v", err)
+	}
+	t.Cleanup(func() { store.Close() })
+	return NewService(store)
+}
+
+func TestCreateRunDefaultsAndUnknownPreset(t *testing.T) {
+	s := newTestService(t)
+	if _, err := s.CreateRun("x", "nope", 1, nil); err != ErrUnknownPreset {
+		t.Fatalf("want ErrUnknownPreset, got %v", err)
+	}
+	run, err := s.CreateRun("", "balanced-meadow", 481029, nil)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if run.Name == "" || run.Status() != StatusCreated {
+		t.Fatalf("bad run defaults: %+v", run)
+	}
+	if got, err := s.Get(run.ID); err != nil || got != run {
+		t.Fatalf("get: %v %v", got, err)
+	}
+	if _, err := s.Get("missing"); err != ErrNotFound {
+		t.Fatalf("want ErrNotFound, got %v", err)
+	}
+}
+
+func TestCreateRunRejectsInvalidOverrideConfig(t *testing.T) {
+	s := newTestService(t)
+	bad := simulation.DefaultWorldConfig()
+	bad.Width = 1
+	if _, err := s.CreateRun("x", "balanced-meadow", 1, &bad); err == nil {
+		t.Fatal("invalid override config must be rejected")
+	}
+}
+
+func TestRunStartPauseStepResetLifecycle(t *testing.T) {
+	s := newTestService(t)
+	run, err := s.CreateRun("life", "fast-world", 7, nil)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if err := run.Step(5); err != nil {
+		t.Fatalf("step: %v", err)
+	}
+	if tick, _, status, _ := run.SnapshotData(); tick != 5 || status != StatusPaused {
+		t.Fatalf("after step: tick=%d status=%s", tick, status)
+	}
+	if err := run.Start(200); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	if err := run.Start(200); err != ErrAlreadyRunning {
+		t.Fatalf("double start: want ErrAlreadyRunning, got %v", err)
+	}
+	if err := run.Step(1); err == nil {
+		t.Fatal("step while running must fail")
+	}
+	time.Sleep(60 * time.Millisecond)
+	if err := run.Pause(); err != nil {
+		t.Fatalf("pause: %v", err)
+	}
+	tickAfterPause, _, paused, _ := run.SnapshotData()
+	if tickAfterPause <= 5 || paused != StatusPaused {
+		t.Fatalf("expected tick growth and paused: tick=%d status=%s", tickAfterPause, paused)
+	}
+	time.Sleep(30 * time.Millisecond)
+	if tick, _, _, _ := run.SnapshotData(); tick != tickAfterPause {
+		t.Fatal("ticks advanced after pause")
+	}
+	if err := run.Reset(); err != nil {
+		t.Fatalf("reset: %v", err)
+	}
+	if tick, _, status, _ := run.SnapshotData(); tick != 0 || status != StatusCreated {
+		t.Fatalf("after reset: tick=%d status=%s", tick, status)
+	}
+	if err := run.Start(0); err == nil {
+		t.Fatal("speed 0 must be rejected")
+	}
+}
+
+func TestRunSavePersistsAndRestores(t *testing.T) {
+	s := newTestService(t)
+	run, _ := s.CreateRun("save-me", "balanced-meadow", 42, nil)
+	_ = run.Step(20)
+	tick, checksum, err := s.SaveRun(run.ID)
+	if err != nil || tick != 20 || checksum == "" {
+		t.Fatalf("save: tick=%d sum=%q err=%v", tick, checksum, err)
+	}
+	// Rehydrate in a fresh service from the same store.
+	fresh := &Service{store: s.store, runs: map[string]*Run{}}
+	if err := fresh.LoadPersisted(); err != nil {
+		t.Fatalf("load persisted: %v", err)
+	}
+	restored, err := fresh.Get(run.ID)
+	if err != nil {
+		t.Fatalf("restored run missing: %v", err)
+	}
+	if tick, _, _, _ := restored.SnapshotData(); tick != 20 {
+		t.Fatalf("restored tick=%d want 20", tick)
+	}
+}
