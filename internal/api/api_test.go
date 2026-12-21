@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -178,5 +179,69 @@ func TestAPIStepLimitsAndSpeedValidation(t *testing.T) {
 	}
 	if code, _ := doJSON(t, "POST", srv.URL+"/api/runs/"+id+"/pause", nil); code != 200 {
 		t.Fatalf("pause idle run must be 200, got %d", code)
+	}
+}
+
+func TestAPIExportJSONIncludesConfigMetricsAndReproduceHint(t *testing.T) {
+	srv := testServer(t)
+	_, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "scarce-resources", "seed": 77})
+	id := created["id"].(string)
+	_, _ = doJSON(t, "POST", srv.URL+"/api/runs/"+id+"/step", map[string]any{"ticks": 15})
+	code, body := doJSON(t, "GET", srv.URL+"/api/runs/"+id+"/export?format=json", nil)
+	if code != 200 {
+		t.Fatalf("export: %d", code)
+	}
+	for _, key := range []string{"run", "config", "metrics", "reproduce"} {
+		if _, ok := body[key]; !ok {
+			t.Fatalf("export missing %q: %+v", key, body)
+		}
+	}
+	if body["reproduce"].(string) == "" {
+		t.Fatal("reproduce hint must not be empty")
+	}
+	if len(body["metrics"].([]any)) == 0 {
+		t.Fatal("metrics must be sampled after 15 ticks")
+	}
+}
+
+func TestAPIWebServingSPAFallbackAndCSP(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(dir+"/index.html", []byte("<html><body>EvoTerra</body></html>"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	store, _ := storage.Open(":memory:")
+	defer store.Close()
+	srv := httptest.NewServer(New(app.NewService(store), dir))
+	defer srv.Close()
+
+	resp, err := http.Get(srv.URL + "/analytics") // SPA route fallback
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 || resp.Header.Get("Content-Security-Policy") == "" {
+		t.Fatalf("SPA fallback: status=%d csp=%q", resp.StatusCode, resp.Header.Get("Content-Security-Policy"))
+	}
+	resp2, _ := http.Get(srv.URL + "/api/does-not-exist")
+	defer resp2.Body.Close()
+	if resp2.StatusCode != 404 {
+		t.Fatalf("unknown API route must be 404, got %d", resp2.StatusCode)
+	}
+}
+
+func TestAPIWebServingWithoutBuild(t *testing.T) {
+	srv := testServer(t) // webDir ""
+	resp, err := http.Get(srv.URL + "/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 404 {
+		t.Fatalf("no web build must return 404, got %d", resp.StatusCode)
+	}
+	var body map[string]map[string]string
+	_ = json.NewDecoder(resp.Body).Decode(&body)
+	if body["error"]["code"] != "no_web_build" {
+		t.Fatalf("expected no_web_build code, got %+v", body)
 	}
 }
