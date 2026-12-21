@@ -38,6 +38,8 @@ go run ./cmd/evoterra serve            # http://127.0.0.1:8080
 CLI: `evoterra demo [--seed N] [--ticks N] [--preset NAME] [--format text\|json\|csv]`,
 `evoterra serve [--addr 127.0.0.1:8080]`, `evoterra version`.
 
+Keyboard (in the app): `Space` start/pause · `S` step · `Esc` clear selection.
+
 ## How it works
 
 - **Engine** (`internal/simulation`, pure Go): seeded PCG32 RNG owned by the
@@ -88,8 +90,8 @@ execution; world/organism/food/size limits enforced in validation.
 ## Documentation
 
 `docs/PRODUCT_SPEC.md` · `docs/ARCHITECTURE.md` · `docs/SIMULATION_RULES.md` ·
-`docs/API.md` · `docs/DECISIONS.md` · `docs/COMMIT_PLAN.md` (stage-by-stage
-build plan toward 2,000+ meaningful commits).
+`docs/API.md` · `docs/DECISIONS.md` · `docs/EXPERIMENTS.md` ·
+`docs/COMMIT_PLAN.md` (stage-by-stage build plan toward 2,000+ meaningful commits).
 
 ## Licence
 
