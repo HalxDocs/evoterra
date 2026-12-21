@@ -73,12 +73,30 @@ export function Analytics({ run }: Props) {
     }));
   }, [points, traitKey]);
 
+  const peak = useMemo(() => {
+    if (points.length === 0) return null;
+    return points.reduce((best, m) => (m.population > best.population ? m : best), points[0]);
+  }, [points]);
+
   if (!run) {
     return <div className="muted" style={{ padding: 24 }}>Start or create a run to see analytics.</div>;
   }
 
   return (
     <div style={{ display: 'grid', gap: 18, padding: 18, overflowY: 'auto', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))' }}>
+      <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        {[
+          ['population', `${points.at(-1)?.population ?? 0}`],
+          ['peak', peak ? `${peak.population} @ t${peak.tick}` : '—'],
+          ['tick', `${run.tick}`],
+          ['status', run.status],
+        ].map(([label, value]) => (
+          <div key={label} className="panel mono" style={{ padding: '6px 12px', fontSize: 12 }}>
+            <span className="muted">{label}: </span>
+            <b style={{ color: 'var(--text)' }}>{value}</b>
+          </div>
+        ))}
+      </div>
       <LineChart
         ariaLabel="Population over time"
         yLabel="Population"
