@@ -64,7 +64,7 @@ Balanced Meadow · Scarce Resources · Fast World · High Mutation · Short Seas
 |---|---|
 | ![World Lab with a running simulation](docs/screenshots/running-world.png) | ![Organisms census with inspector](docs/screenshots/organisms-inspector.png) |
 
-Empty World Lab shell: `docs/screenshots/world-lab.png`.
+Empty World Lab shell: `docs/screenshots/world-lab.png` · Analytics: `docs/screenshots/analytics.png`.
 
 ## Determinism
 
