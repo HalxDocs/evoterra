@@ -1,6 +1,6 @@
 // Top bar: identity, active world, run status, seed and save indicator.
 import './TopBar.css';
-import type { Run } from '../../types';
+import type { Run } from '../types';
 
 interface Props {
   run: Run | null;
