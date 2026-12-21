@@ -28,7 +28,7 @@ export function LeftRail({ screen, onNavigate }: Props) {
           onClick={() => onNavigate(item.id)}
         >
           <span className="icon" aria-hidden="true">{item.icon}</span>
-          {item.label}
+          <span className="nav-text">{item.label}</span>
         </button>
       ))}
       <div className="foot">

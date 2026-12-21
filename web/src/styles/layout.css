@@ -1,0 +1,69 @@
+/* Page layout: shell, world split view, inspector column, tablet collapse. */
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.shell-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.main-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.screen {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.world-layout {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  min-width: 0;
+}
+.inspector-col {
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.organisms-layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.organisms-layout .inspector-col {
+  padding: 18px 18px 0 0;
+  width: 300px;
+}
+
+/* Tablet: stack the inspector under the canvas and collapse the rail to icons. */
+@media (max-width: 980px) {
+  .world-layout {
+    flex-direction: column;
+  }
+  .inspector-col,
+  .organisms-layout .inspector-col {
+    width: auto;
+    max-height: 42%;
+    padding: 0;
+  }
+  .leftrail {
+    width: 56px;
+    padding: 12px 6px;
+  }
+  .leftrail .rail-label,
+  .leftrail .foot,
+  .leftrail .nav-text {
+    display: none;
+  }
+  .leftrail button.nav {
+    justify-content: center;
+  }
+}

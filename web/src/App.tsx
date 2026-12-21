@@ -14,6 +14,7 @@ import { Settings } from './features/settings/Settings';
 import { useEvents } from './hooks/useEvents';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useRun } from './hooks/useRun';
+import './styles/layout.css';
 
 export default function App() {
   const controller = useRun();
@@ -47,21 +48,21 @@ export default function App() {
   });
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
+    <div className="shell">
       <TopBar run={run} savedAt={savedAt} />
       <ErrorBanner message={error} onDismiss={clearError} />
       <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
         {run ? `Run ${run.name}: ${running ? 'running' : run.status}` : 'No active run'}
         {snapshot?.extinct ? '. Population extinct.' : ''}
       </div>
-      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+      <div className="shell-body">
         <LeftRail screen={screen} onNavigate={setScreen} />
-        <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-          <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
+        <main className="main-col">
+          <div className="screen">
             {screen === 'world' && (
-              <div style={{ flex: 1, display: 'flex', gap: 12, padding: 12, minWidth: 0 }}>
+              <div className="world-layout">
                 <WorldCanvas snapshot={snapshot} selectedId={selectedId} onSelect={setSelectedId} />
-                <div style={{ width: 300, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+                <div className="inspector-col">
                   <Inspector
                     organism={selected}
                     energyCapacity={energyCapacity}
@@ -72,9 +73,9 @@ export default function App() {
               </div>
             )}
             {screen === 'organisms' && (
-              <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
+              <div className="organisms-layout">
                 <OrganismsTable snapshot={snapshot} selectedId={selectedId} onSelect={setSelectedId} />
-                <div style={{ width: 300, display: 'flex', flexDirection: 'column', minHeight: 0, padding: '18px 18px 0 0' }}>
+                <div className="inspector-col">
                   <Inspector
                     organism={selected}
                     energyCapacity={energyCapacity}
