@@ -262,3 +262,36 @@ func TestAPIDebugSeedUsedWhenRequestOmitsSeed(t *testing.T) {
 		t.Fatalf("explicit seed = %d, want 7", got)
 	}
 }
+
+func TestAPILineageEndpoint(t *testing.T) {
+	srv := testServer(t)
+	_, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "fast-world", "seed": 21})
+	id := created["id"].(string)
+	_, _ = doJSON(t, "POST", srv.URL+"/api/runs/"+id+"/step", map[string]any{"ticks": 60})
+	_, snap := doJSON(t, "GET", srv.URL+"/api/runs/"+id+"/snapshot", nil)
+	orgs := snap["organisms"].([]any)
+	if len(orgs) == 0 {
+		t.Fatal("expected living organisms")
+	}
+	oid := int64(orgs[0].(map[string]any)["id"].(float64))
+	code, body := doJSON(t, "GET", srv.URL+"/api/runs/"+id+"/lineage/"+intStr(oid), nil)
+	if code != 200 {
+		t.Fatalf("lineage: %d %+v", code, body)
+	}
+	chain, ok := body["lineage"].([]any)
+	if !ok || len(chain) == 0 {
+		t.Fatalf("expected non-empty lineage chain, got %+v", body)
+	}
+	first := chain[0].(map[string]any)
+	if int64(first["id"].(float64)) != oid {
+		t.Fatalf("chain must start at the organism %d, got %+v", oid, first)
+	}
+	code, _ = doJSON(t, "GET", srv.URL+"/api/runs/"+id+"/lineage/not-a-number", nil)
+	if code != 400 {
+		t.Fatalf("non-numeric organism id must be 400, got %d", code)
+	}
+	code, body = doJSON(t, "GET", srv.URL+"/api/runs/"+id+"/lineage/999999", nil)
+	if code != 200 || len(body["lineage"].([]any)) != 0 {
+		t.Fatalf("unknown organism must yield empty chain: %d %+v", code, body)
+	}
+}
