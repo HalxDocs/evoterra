@@ -62,7 +62,10 @@ stored state: `energy <= 0` means death this tick (see Death).
 2. **Spatial index rebuild** — food grid rebuilt from current positions.
 3. For each living organism **in ID order**:
    a. Perception: nearest food patch with `Amount > 0` within `vision`.
-   b. Decision: target that patch; if none, wander target (seeded RNG angle).
+   b. Decision: target that patch; if none, wander — turn the organism's
+      persistent `Heading` by one seeded draw in [-0.6, 0.6] rad and travel
+      that way (ballistic search; a fresh random angle per tick would be a
+      slow random walk that rarely reaches dispersed patches in one lifetime).
    c. Movement: move toward target by at most `speed`; clamp to bounds.
    d. Consumption: if within `EatRadius` (1.5) of target patch, eat up to
       `EatPerTick` (2.0) food units.
@@ -78,9 +81,9 @@ stored state: `energy <= 0` means death this tick (see Death).
 5. **Tick counter++**, metrics sampled every `MetricsEveryNTicks`, events
    appended to the bounded event log (oldest dropped when full).
 
-Random draws happen in a fixed order per organism (wander angle only when no
-food is visible; mutation draws only on reproduction), which is what makes
-replays bit-identical.
+Random draws happen in a fixed order per organism (one wander-turn draw only
+when no food is visible; mutation draws only on reproduction), which is what
+makes replays bit-identical.
 
 ## Inheritance & mutation
 
