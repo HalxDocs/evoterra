@@ -1,0 +1,90 @@
+package simulation
+
+import "math"
+
+// act runs one organism's behaviour for this tick (rules §3a–g).
+func (w *World) act(o *Organism, grid *spatialGrid, born *[]*Organism) {
+	cfg := w.Config
+	o.LastAction = "idle"
+	o.TargetFoodID = 0
+
+	// a+b. Perception & decision: nearest visible food, else wander.
+	target := grid.nearestFoodWithin(o.X, o.Y, o.Genome.Vision)
+	var tx, ty float64
+	if target != nil {
+		tx, ty = target.X, target.Y
+		o.TargetFoodID = target.ID
+		o.LastAction = "seek"
+	} else {
+		// Wander with a persistent heading: turn by a seeded random amount
+		// (exactly one draw) and keep travelling. A fresh random angle every
+		// tick is a slow random walk that rarely reaches distant patches.
+		o.Heading += w.RNG.Range(-0.6, 0.6)
+		step := o.Genome.Vision
+		tx, ty = o.X+math.Cos(o.Heading)*step, o.Y+math.Sin(o.Heading)*step
+		o.LastAction = "wander"
+	}
+
+	// c. Movement (at most speed, clamped in-bounds).
+	dx, dy := tx-o.X, ty-o.Y
+	d := math.Sqrt(dx*dx + dy*dy)
+	moved := 0.0
+	if d > 0 {
+		move := math.Min(o.Genome.Speed, d)
+		o.X += dx / d * move
+		o.Y += dy / d * move
+		o.X, o.Y = w.ClampPosition(o.X, o.Y)
+		moved = move
+	}
+
+	// d. Consumption within eat radius of the pursued patch.
+	if target != nil && dist(o.X, o.Y, target.X, target.Y) <= cfg.EatRadius {
+		eaten := target.Eat(cfg.EatPerTick)
+		if eaten > 0 {
+			gain := eaten * o.Genome.Efficiency
+			o.Energy += gain
+			if o.Energy > cfg.EnergyCapacity {
+				o.Energy = cfg.EnergyCapacity
+			}
+			w.foodEatenTotal += eaten
+			w.intervalEaten += eaten
+			o.LastAction = "eat"
+			w.emit(Event{Type: EventAte, EntityID: o.ID, Amount: eaten})
+		}
+	}
+
+	// e. Metabolism: baseline + movement cost.
+	baseline := o.Genome.Metabolism
+	moveCost := moved * cfg.MovementCostFactor * o.Genome.Metabolism * 10
+	o.Energy -= baseline + moveCost
+
+	// f. Reproduction (energy transferred parent -> offspring).
+	if o.Energy >= o.Genome.ReproductionThreshold &&
+		o.Age >= cfg.MinReproAge &&
+		len(w.Organisms)+len(*born) < cfg.MaxOrganisms {
+		childGenome := o.Genome.Mutate(w.RNG)
+		o.Energy -= cfg.ReproductionCost
+		child := &Organism{
+			ID:         w.nextOrganismID,
+			ParentID:   o.ID,
+			Generation: o.Generation + 1,
+			SpeciesID:  o.SpeciesID,
+			X:          o.X,
+			Y:          o.Y,
+			Energy:     cfg.ReproductionCost,
+			Alive:      true,
+			Genome:     childGenome,
+		}
+		child.X, child.Y = w.ClampPosition(child.X, child.Y)
+		w.nextOrganismID++
+		*born = append(*born, child)
+		w.birthsTotal++
+		w.intervalBirths++
+		o.LastAction = "reproduce"
+		w.emit(Event{Type: EventBorn, EntityID: child.ID, ParentID: o.ID,
+			Detail: "gen=" + itoa(int(child.Generation))})
+	}
+
+	// g. Ageing (death evaluated in the sweep).
+	o.Age++
+}
