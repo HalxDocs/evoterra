@@ -90,7 +90,7 @@ execution; world/organism/food/size limits enforced in validation.
 ## Documentation
 
 `docs/PRODUCT_SPEC.md` · `docs/ARCHITECTURE.md` · `docs/SIMULATION_RULES.md` ·
-`docs/API.md` · `docs/DECISIONS.md` · `docs/EXPERIMENTS.md` ·
+`docs/API.md` · `docs/DECISIONS.md` · `docs/EXPERIMENTS.md` · `docs/VERIFICATION.md` ·
 `docs/COMMIT_PLAN.md` (stage-by-stage build plan toward 2,000+ meaningful commits).
 
 ## Licence
