@@ -75,8 +75,10 @@ func (w *World) TickOnce() {
 	w.Organisms = alive
 
 	if len(w.Organisms) == 0 && !w.extinct {
-		// Extinction only counts if life existed (initial pop may be 0 in tests).
-		if w.birthsTotal > 0 || w.Tick > 0 {
+		// Extinction only counts if life existed: someone was born or died.
+		// (deathsTotal was already incremented by this tick's sweep, so a
+		// first-tick starvation is correctly recognised.)
+		if w.birthsTotal > 0 || w.deathsTotal > 0 {
 			w.extinct = true
 			w.emit(Event{Type: EventExtinct, Detail: "population reached zero"})
 		}
@@ -116,9 +118,12 @@ func (w *World) act(o *Organism, grid *spatialGrid, born *[]*Organism) {
 		o.TargetFoodID = target.ID
 		o.LastAction = "seek"
 	} else {
-		ang := w.RNG.Angle()
+		// Wander with a persistent heading: turn by a seeded random amount
+		// (exactly one draw) and keep travelling. A fresh random angle every
+		// tick is a slow random walk that rarely reaches distant patches.
+		o.Heading += w.RNG.Range(-0.6, 0.6)
 		step := o.Genome.Vision
-		tx, ty = o.X+math.Cos(ang)*step, o.Y+math.Sin(ang)*step
+		tx, ty = o.X+math.Cos(o.Heading)*step, o.Y+math.Sin(o.Heading)*step
 		o.LastAction = "wander"
 	}
 

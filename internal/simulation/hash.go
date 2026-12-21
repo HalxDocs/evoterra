@@ -27,6 +27,7 @@ func (w *World) Hash() uint64 {
 		putU64(uint64(o.Generation))
 		putF64(o.X)
 		putF64(o.Y)
+		putF64(o.Heading)
 		putF64(o.Energy)
 		putU64(uint64(o.Age))
 		g := o.Genome

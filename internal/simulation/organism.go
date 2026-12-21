@@ -26,6 +26,10 @@ type Organism struct {
 	LastAction string `json:"last_action,omitempty"`
 	// TargetFoodID is the food patch pursued this tick (0 = none).
 	TargetFoodID uint64 `json:"target_food_id,omitempty"`
+	// Heading (radians) is the persistent wander direction. Persistent
+	// headings give ballistic search instead of a slow random walk, so
+	// organisms actually encounter dispersed food patches within a lifetime.
+	Heading float64 `json:"heading"`
 }
 
 // Health is a derived display vitality 0–100: energy fraction blended with
