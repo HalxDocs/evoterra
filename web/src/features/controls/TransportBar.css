@@ -1,0 +1,19 @@
+/* Bottom transport bar: Start/Pause, Step, Reset, speed, tick counter. */
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+.transport .group { display: flex; align-items: center; gap: 8px; }
+.transport .divider { width: 1px; height: 24px; background: var(--border); margin: 0 4px; }
+.transport .tick-readout {
+  font-size: 12px;
+  color: var(--muted);
+}
+.transport .tick-readout b { color: var(--text); }
+.transport input[type='range'] { width: 120px; accent-color: var(--primary); }
+.transport .speed-value { min-width: 64px; font-size: 12px; color: var(--muted); }
