@@ -142,6 +142,7 @@ type snapshotDTO struct {
 	Engine    string                   `json:"engine_version"`
 	Width     float64                  `json:"width"`
 	Height    float64                  `json:"height"`
+	EnergyCap float64                  `json:"energy_capacity"`
 	Organisms []*simulation.Organism   `json:"organisms"`
 	Food      []*simulation.FoodPatch  `json:"food"`
 	Births    uint64                   `json:"births_total"`
@@ -160,6 +161,7 @@ func snapshotOf(r *app.Run) (snapshotDTO, error) {
 			Status: status, Speed: speed, Tick: w.Tick,
 			Engine: simulation.EngineVersion,
 			Width:  w.Config.Width, Height: w.Config.Height,
+			EnergyCap: w.Config.EnergyCapacity,
 			Organisms: w.Organisms, Food: w.Food, Extinct: w.IsExtinct(),
 			Current: w.CurrentMetrics(),
 		}
