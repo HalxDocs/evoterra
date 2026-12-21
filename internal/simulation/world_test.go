@@ -1,0 +1,130 @@
+package simulation
+
+import "testing"
+
+func testConfig() WorldConfig { return DefaultWorldConfig() }
+
+func mustWorld(t *testing.T, seed int64, cfg WorldConfig) *World {
+	t.Helper()
+	w, err := NewWorld(seed, cfg)
+	if err != nil {
+		t.Fatalf("NewWorld: %v", err)
+	}
+	return w
+}
+
+func TestWorldInitCountsAndBounds(t *testing.T) {
+	cfg := testConfig()
+	w := mustWorld(t, 481029, cfg)
+	if len(w.Organisms) != cfg.InitialOrganisms {
+		t.Fatalf("organisms=%d want %d", len(w.Organisms), cfg.InitialOrganisms)
+	}
+	if len(w.Food) != cfg.FoodPatches {
+		t.Fatalf("food=%d want %d", len(w.Food), cfg.FoodPatches)
+	}
+	if w.Tick != 0 || w.Seed != 481029 {
+		t.Fatalf("tick/seed wrong: %d/%d", w.Tick, w.Seed)
+	}
+	for _, o := range w.Organisms {
+		if o.X < 0 || o.X > cfg.Width || o.Y < 0 || o.Y > cfg.Height {
+			t.Fatalf("organism %d out of bounds (%v,%v)", o.ID, o.X, o.Y)
+		}
+		if o.Energy != cfg.StartEnergy || o.ParentID != 0 || o.Generation != 0 {
+			t.Fatalf("founder %d wrong state: %+v", o.ID, o)
+		}
+	}
+}
+
+func TestWorldInitDeterministic(t *testing.T) {
+	a := mustWorld(t, 42, testConfig())
+	b := mustWorld(t, 42, testConfig())
+	if a.Hash() != b.Hash() {
+		t.Fatal("identical seed+config must hash identically at init")
+	}
+	c := mustWorld(t, 43, testConfig())
+	if a.Hash() == c.Hash() {
+		t.Fatal("different seeds must (with overwhelming probability) hash differently")
+	}
+}
+
+func TestWorldConfigValidation(t *testing.T) {
+	cases := []struct {
+		name   string
+		mutate func(c *WorldConfig)
+	}{
+		{"width too small", func(c *WorldConfig) { c.Width = 10 }},
+		{"width too large", func(c *WorldConfig) { c.Width = 99999 }},
+		{"height zero", func(c *WorldConfig) { c.Height = 0 }},
+		{"negative organisms", func(c *WorldConfig) { c.InitialOrganisms = -1 }},
+		{"too many initial", func(c *WorldConfig) { c.InitialOrganisms = MaxInitialOrganisms + 1 }},
+		{"max organisms over cap", func(c *WorldConfig) { c.MaxOrganisms = MaxOrganismsCap + 1 }},
+		{"initial exceeds max", func(c *WorldConfig) { c.MaxOrganisms = 10 }},
+		{"no food patches", func(c *WorldConfig) { c.FoodPatches = 0 }},
+		{"too many food patches", func(c *WorldConfig) { c.FoodPatches = MaxFoodPatches + 1 }},
+		{"start energy over capacity", func(c *WorldConfig) { c.StartEnergy = c.EnergyCapacity + 1 }},
+		{"reproduction cost equals capacity", func(c *WorldConfig) { c.ReproductionCost = c.EnergyCapacity }},
+		{"bad founder genome", func(c *WorldConfig) { c.FounderGenome.Speed = 99 }},
+		{"metrics every zero", func(c *WorldConfig) { c.MetricsEveryNTicks = 0 }},
+	}
+	for _, tc := range cases {
+		cfg := testConfig()
+		tc.mutate(&cfg)
+		if err := cfg.Validate(); err == nil {
+			t.Fatalf("%s: expected validation error", tc.name)
+		}
+		if _, err := NewWorld(1, cfg); err == nil {
+			t.Fatalf("%s: NewWorld must reject invalid config", tc.name)
+		}
+	}
+	if err := testConfig().Validate(); err != nil {
+		t.Fatalf("default config must validate: %v", err)
+	}
+}
+
+func TestPresetsAreValidAndDistinct(t *testing.T) {
+	seen := map[string]bool{}
+	for _, p := range Presets() {
+		if seen[p.Name] {
+			t.Fatalf("duplicate preset %q", p.Name)
+		}
+		seen[p.Name] = true
+		if err := p.Config.Validate(); err != nil {
+			t.Fatalf("preset %s invalid: %v", p.Name, err)
+		}
+	}
+	scarce, _ := PresetByName(PresetScarceResources)
+	base, _ := PresetByName(PresetBalancedMeadow)
+	if !(scarce.Config.FoodPatches < base.Config.FoodPatches &&
+		scarce.Config.FoodRegrowthPerTick < base.Config.FoodRegrowthPerTick) {
+		t.Fatal("scarce preset must differ as documented")
+	}
+	hm, _ := PresetByName(PresetHighMutation)
+	if hm.Config.FounderGenome.MutationRate <= base.Config.FounderGenome.MutationRate {
+		t.Fatal("high-mutation preset must raise mutation rate")
+	}
+	if _, ok := PresetByName("does-not-exist"); ok {
+		t.Fatal("unknown preset must not be found")
+	}
+}
+
+func TestSpatialGridFindsNearestWithinVision(t *testing.T) {
+	cfg := testConfig()
+	cfg.FoodPatches = 2
+	w := mustWorld(t, 1, cfg)
+	w.Food[0].X, w.Food[0].Y, w.Food[0].Amount = 10, 10, 5
+	w.Food[1].X, w.Food[1].Y, w.Food[1].Amount = 12, 10, 5
+	grid := buildSpatialGrid(w)
+	got := grid.nearestFoodWithin(11, 10, 7)
+	if got == nil || got.ID != w.Food[0].ID {
+		// both at distance 1: lower ID wins the tie deterministically
+		t.Fatalf("expected first patch on tie, got %+v", got)
+	}
+	if got := grid.nearestFoodWithin(500, 500, 7); got != nil {
+		t.Fatalf("no food within vision expected, got patch %d", got.ID)
+	}
+	w.Food[0].Amount = 0
+	w.Food[1].Amount = 0
+	if got := grid.nearestFoodWithin(11, 10, 7); got != nil {
+		t.Fatal("depleted patches must be ignored")
+	}
+}
