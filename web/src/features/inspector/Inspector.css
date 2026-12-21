@@ -1,0 +1,92 @@
+/* Organism inspector panel. */
+.inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  overflow-y: auto;
+  min-width: 0;
+}
+.inspector .empty {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 24px 6px;
+  text-align: center;
+}
+.inspector h2 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+}
+.inspector .org-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.inspector .org-header .id { font-size: 18px; font-weight: 600; }
+.inspector .org-header .species {
+  font-size: 11px;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--mint);
+}
+.inspector .org-header .gen { font-size: 11px; color: var(--muted); }
+.inspector .section-title {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.inspector .energy-num { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.inspector .bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-raised);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.inspector .bar .fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+  transition: width 200ms linear;
+}
+.inspector .bar.health .fill { background: var(--mint); }
+.inspector dl.traits {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 12px;
+}
+.inspector dl.traits dt { color: var(--muted); }
+.inspector dl.traits dd { margin: 0; font-family: var(--font-mono); }
+.inspector .lineage { font-size: 12px; color: var(--muted); }
+.inspector .lineage b { color: var(--text); font-family: var(--font-mono); font-weight: 500; }
+.inspector ul.events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.inspector ul.events li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 4px;
+}
+.inspector ul.events .type { color: var(--mint); min-width: 64px; }
+.inspector ul.events .when { color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
