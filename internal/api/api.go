@@ -50,6 +50,7 @@ func New(svc *app.Service, webDir string, opts ...Option) http.Handler {
 	mux.HandleFunc("POST /api/runs/{id}/reset", a.resetRun)
 	mux.HandleFunc("GET /api/runs/{id}/snapshot", a.snapshot)
 	mux.HandleFunc("GET /api/runs/{id}/organisms/{oid}", a.getOrganism)
+	mux.HandleFunc("GET /api/runs/{id}/lineage/{oid}", a.lineage)
 	mux.HandleFunc("GET /api/runs/{id}/metrics", a.metrics)
 	mux.HandleFunc("GET /api/runs/{id}/events", a.events)
 	mux.HandleFunc("POST /api/runs/{id}/save", a.saveRun)

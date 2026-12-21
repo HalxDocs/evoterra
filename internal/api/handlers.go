@@ -334,3 +334,25 @@ func (a *API) streamRun(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 }
+
+// lineage returns the ancestor chain (nearest first) for one organism.
+func (a *API) lineage(w http.ResponseWriter, r *http.Request) {
+	run, ok := a.mustRun(w, r)
+	if !ok {
+		return
+	}
+	oid, err := strconv.ParseUint(r.PathValue("oid"), 10, 64)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_organism_id", "organism id must be a number")
+		return
+	}
+	var chain []simulation.LineageNode
+	_ = run.WithWorld(func(world *simulation.World) error {
+		chain = world.LineageOf(oid)
+		return nil
+	})
+	if chain == nil {
+		chain = []simulation.LineageNode{}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"lineage": chain})
+}
