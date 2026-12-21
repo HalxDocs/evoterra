@@ -69,6 +69,17 @@ Empty World Lab shell: `docs/screenshots/world-lab.png`.
 Same seed + same configuration + same engine version ⇒ identical state hash
 at every tick. `go test ./internal/simulation/` proves it.
 
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `web build not found` in the server log | `make web-build` (needs Node ≥ 20), or run API-only and use `go run ./cmd/evoterra demo` |
+| Port already in use | `go run ./cmd/evoterra serve --addr 127.0.0.1:8090` |
+| UI shows `run_not_found` | The run lives in server memory: restarting `serve` keeps saved runs (SQLite) but not unsaved ones |
+| Seed field is read-only during a run | By design — the seed identifies the run; create a new run to change it |
+| `go test ./...` slow first time | The pure-Go SQLite driver compiles once and is then cached |
+| Browser console shows a stale chunk 404 | Rebuild the UI (`make web-build`) and hard-refresh |
+
 ## Security boundaries
 
 Binds `127.0.0.1` by default; no accounts, no telemetry, no user-code
