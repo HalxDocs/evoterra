@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 
@@ -25,7 +26,7 @@ func main() {
 	}
 	switch os.Args[1] {
 	case "demo":
-		if err := cmdDemo(os.Args[2:]); err != nil {
+		if err := cmdDemo(os.Args[2:], os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, "error:", err)
 			os.Exit(1)
 		}
@@ -53,7 +54,7 @@ Usage:
 }
 
 // cmdServe is implemented in serve.go (API + app layers).
-func cmdDemo(args []string) error {
+func cmdDemo(args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("demo", flag.ContinueOnError)
 	seed := fs.Int64("seed", 481029, "world seed")
 	ticks := fs.Int("ticks", 500, "number of ticks to simulate")
@@ -79,14 +80,14 @@ func cmdDemo(args []string) error {
 	switch *format {
 	case "text":
 		births, deaths, eaten, regrown := w.Totals()
-		fmt.Printf("EvoTerra demo  preset=%s seed=%d ticks=%d engine=%s\n",
+		fmt.Fprintf(stdout, "EvoTerra demo  preset=%s seed=%d ticks=%d engine=%s\n",
 			preset.Name, *seed, w.Tick, simulation.EngineVersion)
-		fmt.Printf("population=%d births=%d deaths=%d extinct=%v\n",
+		fmt.Fprintf(stdout, "population=%d births=%d deaths=%d extinct=%v\n",
 			w.Population(), births, deaths, w.IsExtinct())
-		fmt.Printf("food eaten=%.2f regrown(external input)=%.2f hash=%016x\n",
+		fmt.Fprintf(stdout, "food eaten=%.2f regrown(external input)=%.2f hash=%016x\n",
 			eaten, regrown, w.Hash())
 		if m := w.CurrentMetrics(); w.Population() > 0 {
-			fmt.Printf("avg energy=%.2f avg speed=%.3f avg vision=%.2f avg metabolism=%.3f avg efficiency=%.3f\n",
+			fmt.Fprintf(stdout, "avg energy=%.2f avg speed=%.3f avg vision=%.2f avg metabolism=%.3f avg efficiency=%.3f\n",
 				m.AvgEnergy, m.AvgSpeed, m.AvgVision, m.AvgMetabolism, m.AvgEfficiency)
 		}
 	case "json":
@@ -98,11 +99,11 @@ func cmdDemo(args []string) error {
 			"extinct": w.IsExtinct(), "food_eaten_total": eaten, "food_regrown_total": regrown,
 			"current": w.CurrentMetrics(), "metrics": w.Metrics(),
 		}
-		enc := json.NewEncoder(os.Stdout)
+		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
 		return enc.Encode(out)
 	case "csv":
-		cw := csv.NewWriter(os.Stdout)
+		cw := csv.NewWriter(stdout)
 		defer cw.Flush()
 		_ = cw.Write([]string{"tick", "population", "births", "deaths", "avg_energy", "median_energy", "food_total", "food_eaten", "avg_speed", "avg_vision", "avg_metabolism", "avg_efficiency"})
 		for _, m := range w.Metrics() {
