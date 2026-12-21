@@ -128,6 +128,14 @@ export interface SimEvent {
   detail?: string;
 }
 
+export interface LineageNode {
+  id: number;
+  parent_id: number;
+  born_tick: number;
+  died_tick: number;
+  cause?: string;
+}
+
 export interface ApiErrorBody {
   error: { code: string; message: string };
 }
