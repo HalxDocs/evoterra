@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/csv"
 	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 )
@@ -79,5 +80,28 @@ func TestDemoDeterministicOutput(t *testing.T) {
 	}
 	if a, b := run(), run(); a != b {
 		t.Fatalf("same seed must print identical output:\n%s\nvs\n%s", a, b)
+	}
+}
+
+// TestGoldenArtifactsReproduce pins the recorded experiment artifacts:
+// seed 481029 · 500 ticks · balanced-meadow must regenerate byte-identically.
+// This is the reproducibility promise from the README, enforced by CI.
+func TestGoldenArtifactsReproduce(t *testing.T) {
+	cases := []struct{ format, file string }{
+		{"csv", "testdata/balanced-meadow-481029-500.csv"},
+		{"json", "testdata/balanced-meadow-481029-500.json"},
+	}
+	for _, tc := range cases {
+		var out bytes.Buffer
+		if err := cmdDemo([]string{"--seed", "481029", "--ticks", "500", "--preset", "balanced-meadow", "--format", tc.format}, &out); err != nil {
+			t.Fatalf("%s: demo failed: %v", tc.format, err)
+		}
+		want, err := os.ReadFile("../../" + tc.file)
+		if err != nil {
+			t.Fatalf("read golden %s: %v", tc.file, err)
+		}
+		if !bytes.Equal(out.Bytes(), want) {
+			t.Fatalf("%s output diverged from %s: the engine is no longer reproducible for this seed/config (or the golden needs an intentional update)", tc.format, tc.file)
+		}
 	}
 }
