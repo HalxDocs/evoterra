@@ -112,3 +112,28 @@ func TestRunSavePersistsAndRestores(t *testing.T) {
 		t.Fatalf("restored tick=%d want 20", tick)
 	}
 }
+
+// TestAutosaveEvery1000Ticks runs a 1000 tps simulation long enough to cross
+// the autosave boundary and asserts a snapshot was persisted automatically.
+func TestAutosaveEvery1000Ticks(t *testing.T) {
+	if testing.Short() {
+		t.Skip("timing-based integration test")
+	}
+	s := newTestService(t)
+	run, err := s.CreateRun("auto", "fast-world", 3, nil)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if err := run.Start(1000); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	defer func() { _ = run.Pause() }()
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		if _, tick, ok, _ := s.store.LatestSnapshot(run.ID); ok && tick >= 1000 {
+			return // autosave happened at the 1000-tick boundary
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	t.Fatal("no autosave snapshot appeared within 5s at 1000 ticks/s")
+}
