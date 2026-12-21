@@ -4,8 +4,7 @@ Base: `http://127.0.0.1:8080` (localhost only by default). All bodies JSON.
 Errors: `{"code":"invalid_config","message":"..."}` with a stable code and
 human-readable message; never a stack trace.
 
-> Status: implemented in Stage "API + app layer". This document is the
-> contract; `internal/api` tests enforce it.
+> Status: implemented (v0.1.0). `internal/api` tests enforce this contract.
 
 | Method + route | Purpose |
 |---|---|
@@ -23,7 +22,7 @@ human-readable message; never a stack trace.
 | `GET /api/runs/{id}/events` | Event timeline |
 | `POST /api/runs/{id}/save` | Persist a snapshot to SQLite |
 | `GET /api/runs/{id}/export?format=json\|csv` | Export config + metrics |
-| `GET /api/runs/{id}/stream` | SSE stream of snapshots (`text/event-stream`) |
+| `GET /api/runs/{id}/stream` | SSE stream of snapshots (`text/event-stream`, ~5/s) |
 | `GET /api/presets` | List experiment presets with differing parameters |
 
 Create run request:
