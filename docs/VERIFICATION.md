@@ -1,0 +1,59 @@
+# EvoTerra — Verification Record
+
+Evidence that claims in the README/CHANGELOG were checked, not assumed.
+Re-verify any time with `./scripts/check.sh`.
+
+## Automated (Go)
+
+| Check | Where | Result |
+|---|---|---|
+| Unit + integration tests, all packages | `go test ./...` | green |
+| Race detector on run lifecycle | `go test ./internal/app/ -race` | green |
+| Determinism: same seed+config ⇒ same hash at checkpoints | `TestDeterminismSameSeedSameHashDifferentSeedDiffers` | green |
+| Golden hash regression (seed 481029 · 500 ticks) | `TestGoldenDeterminismHash` = `f0c86f18c00d8477` | green |
+| Snapshot round-trip + identical continuation | `TestSnapshotRoundTripPreservesHashAndContinuation` | green |
+| Snapshot import hardening (size, engine, bounds) + fuzz corpus | `snapshot_test.go`, `FuzzUnmarshalSnapshot` | green |
+| Golden experiment artifacts regenerate byte-identically | `TestGoldenArtifactsReproduce` (`testdata/*.csv/.json`) | green |
+| Population cap / energy bounds invariants across seeds | `regression_test.go` | green |
+| Autosave at the 1,000-tick boundary | `TestAutosaveEvery1000Ticks` | green |
+
+## Automated (frontend)
+
+| Check | Command | Result |
+|---|---|---|
+| TypeScript strict compile | `cd web && npx tsc -b` | green |
+| Production bundle | `cd web && npm run build` | green (173 kB JS, 55 kB gzip) |
+
+## Browser QA (headless Chromium, no console errors)
+
+| Flow | Verified |
+|---|---|
+| World Lab shell | renders, nav works, empty state shown |
+| Launch preset → world | organisms and amber food render on canvas; grid and bounds correct |
+| Start / pause / step | status pill RUNNING → PAUSED, tick advances exactly 1 on step |
+| Keyboard | `Space` toggles, `S` steps, `Esc` clears selection |
+| Organisms census → inspector | row selection shows energy 50/100, health 65, traits, lineage |
+| Analytics | 6 SVG charts with live data, event timeline, trait selector |
+| Replay from seed | new run at tick 0 with same seed |
+| Tablet 900×760 | rail collapses to 56 px icons, inspector stacks, no horizontal overflow |
+| Debug overlay | draw latency ~1.2 ms, draw rate, entity counts |
+
+Screenshots of the verified states live in `docs/screenshots/`.
+
+## Performance (this laptop, Intel i5-8265U)
+
+| Benchmark | Result |
+|---|---|
+| `TickOnce` with 1,000 organisms | ~0.55 ms/tick |
+| State hash, ~2,000+ organisms | ~0.6 ms |
+| Spatial food query | ~0.1 µs |
+
+The blueprint's 1,000-organism interactive target is met with large headroom.
+
+## Not yet verified / known gaps
+
+- No Playwright suite: browser QA is currently scripted manually per change.
+- WebSocket transport not implemented (SSE + polling per `docs/DECISIONS.md`).
+- Predator species, lineage explorer and batch parameter sweeps are post-V1.
+- The 2,000-commit ledger is an ongoing multi-session build
+  (`docs/COMMIT_PLAN.md`), not a finished claim.
