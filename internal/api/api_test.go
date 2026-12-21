@@ -2,10 +2,12 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -138,5 +140,43 @@ func TestAPIValidationErrors(t *testing.T) {
 	_, list := doJSON(t, "GET", srv.URL+"/api/runs", nil)
 	if len(list["runs"].([]any)) != 0 {
 		t.Fatal("failed creates must not register runs")
+	}
+}
+
+func TestAPIStreamSSEDeliversSnapshots(t *testing.T) {
+	srv := testServer(t)
+	_, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "balanced-meadow", "seed": 5})
+	id := created["id"].(string)
+	req, _ := http.NewRequest("GET", srv.URL+"/api/runs/"+id+"/stream", nil)
+	ctx, cancel := context.WithCancel(req.Context())
+	defer cancel()
+	resp, err := http.DefaultClient.Do(req.WithContext(ctx))
+	if err != nil {
+		t.Fatalf("stream: %v", err)
+	}
+	defer resp.Body.Close()
+	if ct := resp.Header.Get("Content-Type"); !strings.HasPrefix(ct, "text/event-stream") {
+		t.Fatalf("want text/event-stream, got %q", ct)
+	}
+	buf := make([]byte, 4096)
+	n, _ := resp.Body.Read(buf)
+	payload := string(buf[:n])
+	if !strings.Contains(payload, "event: snapshot") || !strings.Contains(payload, `"run_id":"`+id+`"`) {
+		t.Fatalf("unexpected SSE payload: %q", payload)
+	}
+}
+
+func TestAPIStepLimitsAndSpeedValidation(t *testing.T) {
+	srv := testServer(t)
+	_, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "balanced-meadow", "seed": 6})
+	id := created["id"].(string)
+	if code, _ := doJSON(t, "POST", srv.URL+"/api/runs/"+id+"/step", map[string]any{"ticks": 100000}); code != 400 {
+		t.Fatalf("oversized step must be 400, got %d", code)
+	}
+	if code, _ := doJSON(t, "POST", srv.URL+"/api/runs/"+id+"/start", map[string]any{"ticks_per_second": 99999}); code != 400 {
+		t.Fatalf("oversized speed must be 400, got %d", code)
+	}
+	if code, _ := doJSON(t, "POST", srv.URL+"/api/runs/"+id+"/pause", nil); code != 200 {
+		t.Fatalf("pause idle run must be 200, got %d", code)
 	}
 }
