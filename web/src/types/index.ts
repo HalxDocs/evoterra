@@ -103,6 +103,7 @@ export interface Snapshot {
   engine_version: string;
   width: number;
   height: number;
+  energy_capacity: number;
   organisms: Organism[];
   food: FoodPatch[];
   births_total: number;
