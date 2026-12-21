@@ -30,6 +30,11 @@ func main() {
 			fmt.Fprintln(os.Stderr, "error:", err)
 			os.Exit(1)
 		}
+	case "sweep":
+		if err := cmdSweep(os.Args[2:], os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, "error:", err)
+			os.Exit(1)
+		}
 	case "serve":
 		if err := cmdServe(os.Args[2:]); err != nil {
 			fmt.Fprintln(os.Stderr, "error:", err)
@@ -49,6 +54,7 @@ func usage() {
 
 Usage:
   evoterra demo    [--seed N] [--ticks N] [--preset NAME] [--format text|json|csv]
+  evoterra sweep   [--preset NAME] [--seeds N] [--first-seed S] [--ticks N] [--format table|json|csv]
   evoterra serve   [--addr 127.0.0.1:8080]
   evoterra version`)
 }
