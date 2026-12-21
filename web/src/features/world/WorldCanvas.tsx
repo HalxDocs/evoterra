@@ -26,6 +26,12 @@ interface HoverState {
   screenY: number;
 }
 
+interface DebugInfo {
+  drawMs: number;
+  drawsPerSec: number;
+  lastDrawAt: number;
+}
+
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 8;
 
@@ -36,6 +42,10 @@ export function WorldCanvas({ snapshot, selectedId, onSelect }: Props) {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [hover, setHover] = useState<HoverState | null>(null);
   const dragRef = useRef<{ startX: number; startY: number; panX: number; panY: number } | null>(null);
+  // Developer observability (blueprint §9): draw latency + draw rate.
+  const [showDebug, setShowDebug] = useState(false);
+  const [debug, setDebug] = useState<DebugInfo>({ drawMs: 0, drawsPerSec: 0, lastDrawAt: 0 });
+  const drawTimesRef = useRef<number[]>([]);
 
   // Fit the world into the canvas, preserving aspect ratio, then apply zoom/pan.
   const view = useMemo<View>(() => {
@@ -80,6 +90,7 @@ export function WorldCanvas({ snapshot, selectedId, onSelect }: Props) {
     if (!snapshot) return;
 
     const { scale, offsetX, offsetY } = view;
+    const t0 = performance.now();
     ctx.strokeStyle = 'rgba(38, 54, 64, 0.55)';
     ctx.lineWidth = 1;
     const gridStep = 100 * scale;
@@ -138,7 +149,17 @@ export function WorldCanvas({ snapshot, selectedId, onSelect }: Props) {
         ctx.stroke();
       }
     }
-  }, [snapshot, size, view, selectedId]);
+
+    // Developer observability: measure this draw and expose it in the overlay.
+    const now = performance.now();
+    const times = drawTimesRef.current;
+    times.push(now);
+    while (times.length > 0 && times[0] < now - 2000) times.shift();
+    const drawsPerSec = times.length > 1 ? ((times.length - 1) * 1000) / (now - times[0]) : 0;
+    if (showDebug) {
+      setDebug({ drawMs: now - t0, drawsPerSec, lastDrawAt: now });
+    }
+  }, [snapshot, size, view, selectedId, showDebug]);
 
   const pickOrganism = useCallback(
     (sx: number, sy: number): Organism | null => {
@@ -241,10 +262,34 @@ export function WorldCanvas({ snapshot, selectedId, onSelect }: Props) {
       )}
       <div style={{ position: 'absolute', right: 10, top: 10, display: 'flex', gap: 6 }}>
         <span className="mono muted" style={{ fontSize: 11, alignSelf: 'center' }}>{zoom.toFixed(1)}×</span>
+        <button
+          onClick={() => setShowDebug((v) => !v)}
+          aria-pressed={showDebug}
+          title="Toggle developer overlay (draw latency, draw rate, entity counts)"
+        >
+          Debug
+        </button>
         <button onClick={resetView} disabled={zoom === 1 && pan.x === 0 && pan.y === 0} aria-label="Reset view">
           Reset view
         </button>
       </div>
+      {showDebug && (
+        <div
+          className="mono"
+          aria-label="Debug overlay"
+          style={{
+            position: 'absolute', left: 10, top: 10, pointerEvents: 'none',
+            background: 'rgba(17, 26, 34, 0.9)', border: '1px solid var(--border)',
+            borderRadius: 6, padding: '6px 10px', fontSize: 11, lineHeight: 1.7,
+            color: 'var(--muted)',
+          }}
+        >
+          <div>tick <b style={{ color: 'var(--text)' }}>{snapshot?.tick ?? 0}</b></div>
+          <div>organisms <b style={{ color: 'var(--text)' }}>{snapshot?.organisms.length ?? 0}</b> · food {snapshot?.food.length ?? 0}</div>
+          <div>draw <b style={{ color: 'var(--text)' }}>{debug.drawMs.toFixed(2)} ms</b> · {debug.drawsPerSec.toFixed(1)} draws/s</div>
+          <div>view {zoom.toFixed(2)}× · pan {Math.round(pan.x)},{Math.round(pan.y)}</div>
+        </div>
+      )}
       {!snapshot && (
         <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--muted)' }}>
           Create a world to begin observing.
