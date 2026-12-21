@@ -1,0 +1,41 @@
+/* Left navigation rail. */
+.leftrail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 8px;
+  width: 176px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+.leftrail .rail-label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 8px 10px 4px;
+}
+.leftrail button.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+}
+.leftrail button.nav:hover { background: var(--surface-raised); border-color: var(--border); }
+.leftrail button.nav[aria-current='page'] {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  color: var(--primary);
+}
+.leftrail .icon { width: 16px; text-align: center; opacity: 0.9; }
+.leftrail .foot {
+  margin-top: auto;
+  padding: 10px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--muted);
+}
