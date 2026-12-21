@@ -301,3 +301,28 @@ func TestPopulationCanGrowAndDecline(t *testing.T) {
 		t.Fatal("population exceeded hard cap")
 	}
 }
+
+func TestDeathPrecedenceStarvationOverOldAge(t *testing.T) {
+	// An organism that is both past max_age and out of energy must record
+	// starvation (documented precedence), not old_age.
+	w := singleOrganismWorld(t, testConfig())
+	o := w.Organisms[0]
+	f := w.Food[0]
+	o.X, o.Y = 400, 300
+	f.X, f.Y = 0, 0
+	o.Energy = 0.01
+	o.Age = o.Genome.MaxAge + 5
+	w.TickOnce()
+	if w.Population() != 0 {
+		t.Fatalf("organism should be dead, pop=%d", w.Population())
+	}
+	var causes []string
+	for _, e := range w.Events() {
+		if e.Type == EventDied && e.EntityID == o.ID {
+			causes = append(causes, e.Cause)
+		}
+	}
+	if len(causes) != 1 || causes[0] != CauseStarvation {
+		t.Fatalf("want exactly one starvation death, got %v", causes)
+	}
+}
