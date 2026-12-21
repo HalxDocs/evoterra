@@ -20,7 +20,7 @@ const LIMITS: [string, string][] = [
 
 export function Settings({ run, controller }: Props) {
   return (
-    <div style={{ padding: 18, overflowY: 'auto', display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))' }}>
+    <div style={{ padding: 18, overflowY: 'auto', display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))' }}>
       <section className="panel" style={{ padding: 16 }}>
         <h3 style={{ marginTop: 0, fontSize: 14 }}>Engine</h3>
         <dl className="mono" style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 6, fontSize: 12, margin: 0 }}>

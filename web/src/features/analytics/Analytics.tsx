@@ -61,7 +61,7 @@ export function Analytics({ run }: Props) {
   }
 
   return (
-    <div style={{ display: 'grid', gap: 18, padding: 18, overflowY: 'auto', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))' }}>
+    <div style={{ display: 'grid', gap: 18, padding: 18, overflowY: 'auto', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))' }}>
       <LineChart
         ariaLabel="Population over time"
         yLabel="Population"

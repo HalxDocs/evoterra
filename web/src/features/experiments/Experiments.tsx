@@ -76,7 +76,7 @@ export function Experiments({ controller }: Props) {
         Each run records its seed and configuration, so any result can be reproduced exactly:
         same seed + same configuration + same engine version ⇒ same run.
       </p>
-      <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))' }}>
+      <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))' }}>
         {presets.map((p) => (
           <PresetCard key={p.name} preset={p} base={base} onLaunch={(preset, seed) => void createRun(preset.name, seed)} />
         ))}
