@@ -1,0 +1,63 @@
+# Changelog
+
+All notable changes to EvoTerra. Format: [Keep a Changelog](https://keepachangelog.com/),
+versioning [SemVer](https://semver.org/).
+
+## [0.1.0] — 2026-12-21
+
+First complete vertical slice of the blueprint (engine → API → UI → persistence).
+
+### Added
+
+- **Simulation engine** (`internal/simulation`, pure Go, no UI/HTTP/storage imports):
+  - Deterministic PCG32 RNG owned by the world; full state is snapshot-able.
+  - Versioned genome with clamped mutation, validation and a normalised genetic
+    distance for display.
+  - Deterministic world construction from seed + `WorldConfig`; hard resource
+    limits enforced by `Validate` (world ≤ 4000², ≤ 5,000 organisms, ≤ 2,000
+    food patches, …).
+  - Stable tick order: food regrowth → perception → movement → consumption →
+    metabolism → reproduction → ageing/death.
+  - Energy-conserving economy: food gain, baseline + movement costs, and
+    reproduction as an energy *transfer*, all attributable.
+  - Lineage (parent, generation), cause of death, extinction events, sampled
+    metrics, bounded event log, seasonal regrowth.
+  - Canonical state hash for determinism tests; JSON snapshots with engine
+    version check, 64 MiB size cap and full state validation on import.
+  - Five experiment presets.
+- **Persistence** (`internal/storage`): SQLite (pure Go, no CGO) for runs,
+  snapshots, sampled metrics and events; transactional snapshot saves; run
+  rehydration on startup; autosave every 1,000 ticks.
+- **Application layer** (`internal/app`): run lifecycle (create/start/pause/
+  step/reset/save), speed control, persistence coordination.
+- **HTTP API** (`internal/api`, stdlib only): health, presets, runs CRUD,
+  start/pause/step/reset, compact render snapshots, organism detail, metrics,
+  events, save, JSON/CSV export, SSE stream, SPA serving with CSP. Structured
+  error codes; validated numeric inputs.
+- **Web UI** (`web/`, React + TypeScript + Vite + Canvas 2D): dark scientific
+  console per the blueprint palette; world canvas with grid, food, organisms,
+  hover tooltip, click selection, zoom/pan/reset; organism inspector (energy,
+  derived health, traits, lineage, recent events); transport bar (start, pause,
+  step, reset with confirmation, speed, save); analytics (population, births/
+  deaths, energy, food, trait averages, speed histogram, event timeline);
+  experiments (preset cards with exact parameter diffs, seed entry, launch);
+  organisms census table; settings (engine limits, exports, scientific status).
+- **CLI**: `demo` (text/JSON/CSV), `serve`, `version`.
+- **Docs**: product spec, architecture, normative simulation rules, API
+  contract, decision log, commit plan.
+
+### Verification
+
+- `go test ./...` green across simulation, storage, app, api, config, CLI.
+- Determinism proven: identical seed+config reproduces identical state hashes
+  at checkpoints and after snapshot restore.
+- UI verified in a real headless browser: world renders, simulation runs,
+  pause/step work, census selection populates the inspector, no console errors.
+- Engine throughput measured: ~0.55 ms/tick at 1,000 organisms (well above the
+  interactive target), spatial food query ~100 ns.
+
+### Known limitations
+
+- Herbivore-only V1 (no predators); species is a founding-lineage label.
+- Single in-process run store; no accounts, cloud sync or multiplayer.
+- Educational sandbox: simplified rules, not a validated model of biology.
