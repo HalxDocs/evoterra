@@ -45,6 +45,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Customize parameters | mutation 0.2 launched → stored run config has 0.2 |
 | First-run seeding | "Seed life" creates a run; canvas appears, status CREATED |
 | Settings database footprint | row counts per table render from `/api/stats` |
+| Speciation | forced-threshold run shows 7 species (`sp-1`…`sp-11`) rendered in distinct colours |
 | Download links | export anchors carry `href` + `download`, no nested interactive elements |
 | Tablet 900×760 | rail collapses to 56 px icons, inspector stacks, no horizontal overflow |
 | Debug overlay | draw latency ~1.2 ms, draw rate, entity counts |

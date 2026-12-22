@@ -69,7 +69,7 @@ _Demo: Fast World, seed 746529 — the population spreads and grows over ~320 ti
 |---|---|
 | ![World Lab with a running simulation](docs/screenshots/running-world.png) | ![Organisms census with inspector](docs/screenshots/organisms-inspector.png) |
 
-Empty World Lab shell: `docs/screenshots/world-lab.png` · Analytics: `docs/screenshots/analytics.png` · Tablet layout: `docs/screenshots/tablet.png`.
+Empty World Lab shell: `docs/screenshots/world-lab.png` · Analytics: `docs/screenshots/analytics.png` · Tablet layout: `docs/screenshots/tablet.png` · Multiple species: `docs/screenshots/species.png`.
 
 ## Determinism
 
