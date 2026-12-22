@@ -64,6 +64,15 @@ export function Inspector({ organism, energyCapacity, events, runId, onClose }: 
       </section>
 
       <section>
+        <div className="section-title">Current action</div>
+        <div className="lineage">
+          <b>{organism.last_action ?? 'idle'}</b>
+          {organism.target_food_id ? <> · targeting food <b>#{organism.target_food_id}</b></> : null}
+          {' '}· heading <b>{organism.heading.toFixed(2)}</b> rad
+        </div>
+      </section>
+
+      <section>
         <div className="section-title">Inherited traits</div>
         <dl className="traits">
           <dt>speed</dt><dd>{fmt(organism.genome.speed, 3)}</dd>

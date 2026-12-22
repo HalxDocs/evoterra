@@ -44,6 +44,21 @@ describe('Inspector', () => {
     expect(screen.queryByText('ate')).not.toBeInTheDocument();
   });
 
+  it('shows the current action and target', () => {
+    render(
+      <Inspector
+        organism={organism({ last_action: 'seek', target_food_id: 12, heading: 1.5 })}
+        energyCapacity={100}
+        events={[]}
+        runId={null}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByText('seek')).toBeInTheDocument();
+    expect(screen.getByText(/targeting food/i)).toBeInTheDocument();
+    expect(screen.getByText('1.50')).toBeInTheDocument();
+  });
+
   it('calls onClose from the close button', async () => {
     const onClose = vi.fn();
     render(<Inspector organism={organism()} energyCapacity={100} events={[]} runId={null} onClose={onClose} />);
