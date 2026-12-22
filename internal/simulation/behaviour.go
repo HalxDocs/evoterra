@@ -3,26 +3,48 @@ package simulation
 import "math"
 
 // act runs one organism's behaviour for this tick (rules §3a–g).
-func (w *World) act(o *Organism, grid *spatialGrid, born *[]*Organism) {
+// food indexes food patches; prey indexes living herbivores (nil when the
+// world has no carnivores). killed records prey ID -> predator ID so a prey
+// cannot be hunted twice and does not act after being killed.
+func (w *World) act(o *Organism, food *foodGrid, prey *preyGrid, born *[]*Organism, killed map[uint64]uint64) {
 	cfg := w.Config
 	o.LastAction = "idle"
 	o.TargetFoodID = 0
 
-	// a+b. Perception & decision: nearest visible food, else wander.
-	target := grid.nearestFoodWithin(o.X, o.Y, o.Genome.Vision)
-	var tx, ty float64
-	if target != nil {
-		tx, ty = target.X, target.Y
-		o.TargetFoodID = target.ID
-		o.LastAction = "seek"
-	} else {
-		// Wander with a persistent heading: turn by a seeded random amount
-		// (exactly one draw) and keep travelling. A fresh random angle every
-		// tick is a slow random walk that rarely reaches distant patches.
+	wander := func() (float64, float64) {
+		// Persistent heading: turn by a seeded random amount (exactly one
+		// draw) and keep travelling. A fresh random angle every tick is a
+		// slow random walk that rarely reaches distant targets.
 		o.Heading += w.RNG.Range(-0.6, 0.6)
 		step := o.Genome.Vision
-		tx, ty = o.X+math.Cos(o.Heading)*step, o.Y+math.Sin(o.Heading)*step
 		o.LastAction = "wander"
+		return o.X + math.Cos(o.Heading)*step, o.Y + math.Sin(o.Heading)*step
+	}
+
+	// a+b. Perception & decision.
+	var tx, ty float64
+	var foodTarget *FoodPatch
+	var preyTarget *Organism
+	if o.Diet == DietCarnivore {
+		if prey != nil {
+			preyTarget = prey.nearestPreyWithin(o.X, o.Y, o.Genome.Vision)
+		}
+		if preyTarget != nil && killed[preyTarget.ID] == 0 {
+			tx, ty = preyTarget.X, preyTarget.Y
+			o.LastAction = "hunt"
+		} else {
+			preyTarget = nil
+			tx, ty = wander()
+		}
+	} else {
+		foodTarget = food.nearestFoodWithin(o.X, o.Y, o.Genome.Vision)
+		if foodTarget != nil {
+			tx, ty = foodTarget.X, foodTarget.Y
+			o.TargetFoodID = foodTarget.ID
+			o.LastAction = "seek"
+		} else {
+			tx, ty = wander()
+		}
 	}
 
 	// c. Movement (at most speed, clamped in-bounds).
@@ -37,9 +59,23 @@ func (w *World) act(o *Organism, grid *spatialGrid, born *[]*Organism) {
 		moved = move
 	}
 
-	// d. Consumption within eat radius of the pursued patch.
-	if target != nil && dist(o.X, o.Y, target.X, target.Y) <= cfg.EatRadius {
-		eaten := target.Eat(cfg.EatPerTick)
+	// d. Consumption after moving.
+	if o.Diet == DietCarnivore {
+		if preyTarget != nil && killed[preyTarget.ID] == 0 &&
+			dist(o.X, o.Y, preyTarget.X, preyTarget.Y) <= cfg.EatRadius {
+			// Predation: the prey dies this tick and the predator gains at
+			// most the prey's stored energy (efficiency capped at 1, so no
+			// energy is ever created).
+			gain := preyTarget.Energy * math.Min(o.Genome.Efficiency, 1.0)
+			o.Energy += gain
+			if o.Energy > cfg.EnergyCapacity {
+				o.Energy = cfg.EnergyCapacity
+			}
+			killed[preyTarget.ID] = o.ID
+			o.LastAction = "kill"
+		}
+	} else if foodTarget != nil && dist(o.X, o.Y, foodTarget.X, foodTarget.Y) <= cfg.EatRadius {
+		eaten := foodTarget.Eat(cfg.EatPerTick)
 		if eaten > 0 {
 			gain := eaten * o.Genome.Efficiency
 			o.Energy += gain
@@ -61,7 +97,7 @@ func (w *World) act(o *Organism, grid *spatialGrid, born *[]*Organism) {
 	moveCost := moved * cfg.MovementCostFactor * o.Genome.Metabolism * 10
 	o.Energy -= baseline + moveCost
 
-	// f. Reproduction (energy transferred parent -> offspring).
+	// f. Reproduction (energy transferred parent -> offspring; diet inherits).
 	if o.Energy >= o.Genome.ReproductionThreshold &&
 		o.Age >= cfg.MinReproAge &&
 		len(w.Organisms)+len(*born) < cfg.MaxOrganisms {
@@ -77,6 +113,7 @@ func (w *World) act(o *Organism, grid *spatialGrid, born *[]*Organism) {
 			Energy:     cfg.ReproductionCost,
 			Alive:      true,
 			Genome:     childGenome,
+			Diet:       o.Diet, // diet is inherited, like any other lineage trait
 		}
 		child.X, child.Y = w.ClampPosition(child.X, child.Y)
 		w.nextOrganismID++

@@ -34,26 +34,40 @@ func (w *World) TickOnce() {
 		w.foodRegrown += f.Regrow(cfg.FoodRegrowthPerTick * factor)
 	}
 
-	// 2. Spatial index for perception.
+	// 2. Spatial indexes for perception. The prey index is only built when
+	// carnivores exist, so herbivore-only runs pay nothing extra.
 	grid := buildSpatialGrid(w)
+	var prey *preyGrid
+	if w.hasCarnivores {
+		prey = buildPreyGrid(w)
+	}
+	killed := make(map[uint64]uint64)
 
 	// 3. Organisms in ID (slice) order. Offspring are collected and
 	// appended after the loop so they never act in their birth tick.
+	// Organisms killed earlier in this tick do not act.
 	born := make([]*Organism, 0)
 	for _, o := range w.Organisms {
-		w.act(o, grid, &born)
+		if _, dead := killed[o.ID]; dead {
+			continue
+		}
+		w.act(o, grid, prey, &born, killed)
 	}
 	if len(born) > 0 {
 		w.Organisms = append(w.Organisms, born...)
 	}
 
-	// 4. Death sweep: starvation takes precedence over old age when both hit.
+	// 4. Death sweep. Precedence: predation (decided this tick), then
+	// starvation, then old age.
 	alive := w.Organisms[:0]
 	// NOTE: reusing the backing array is safe: we only shrink it, and the
 	// events below capture IDs/causes, not pointers into the slice.
+	carnivoreAlive := false
 	for _, o := range w.Organisms {
 		cause := ""
 		switch {
+		case killed[o.ID] != 0:
+			cause = CausePredation
 		case o.Energy <= 0:
 			cause = CauseStarvation
 			o.Energy = 0
@@ -64,11 +78,21 @@ func (w *World) TickOnce() {
 			o.Alive = false
 			w.deathsTotal++
 			w.intervalDeaths++
-			w.emit(Event{Type: EventDied, EntityID: o.ID, Cause: cause,
-				Detail: "age=" + itoa(int(o.Age)) + " energy=" + ftoa(o.Energy)})
+			detail := "age=" + itoa(int(o.Age)) + " energy=" + ftoa(o.Energy)
+			if predator := killed[o.ID]; predator != 0 {
+				detail += " by=#" + itoa(int(predator))
+			}
+			w.emit(Event{Type: EventDied, EntityID: o.ID, Cause: cause, Detail: detail})
 			continue
 		}
+		if o.Diet == DietCarnivore {
+			carnivoreAlive = true
+		}
 		alive = append(alive, o)
+	}
+	if w.hasCarnivores {
+		// Keep the prey-index shortcut honest after the last predator dies.
+		w.hasCarnivores = carnivoreAlive
 	}
 	// Zero the tail so dead pointers are not retained.
 	for i := len(alive); i < len(w.Organisms); i++ {
