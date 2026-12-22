@@ -125,3 +125,19 @@ func TestStoreMetricsAndEventsReadable(t *testing.T) {
 		t.Fatalf("event type not persisted: %+v", events[0])
 	}
 }
+
+func TestStoreRejectsCorruptedConfigJSON(t *testing.T) {
+	s, _ := Open(":memory:")
+	defer s.Close()
+	_, err := s.db.Exec(`INSERT INTO runs(id,name,created_at,seed,preset,config_json,status)
+		VALUES('bad','bad run','2026-01-01T00:00:00Z',1,'x','{not json', 'created')`)
+	if err != nil {
+		t.Fatalf("seed corrupt row: %v", err)
+	}
+	if _, _, err := s.GetRun("bad"); err == nil {
+		t.Fatal("corrupted config json must surface an error, not silent zero config")
+	}
+	if _, err := s.ListRuns(); err == nil {
+		t.Fatal("list must surface the corrupted row error")
+	}
+}
