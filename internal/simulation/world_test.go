@@ -190,3 +190,34 @@ func TestTickZeroSnapshotRoundTrips(t *testing.T) {
 		t.Fatal("tick-0 restored world diverged")
 	}
 }
+
+func TestSpatialGridBoundaries(t *testing.T) {
+	cfg := testConfig()
+	cfg.FoodPatches = 3
+	w := mustWorld(t, 1, cfg)
+	// Exactly at the search radius: inclusive (d <= radius).
+	w.Food[0].X, w.Food[0].Y, w.Food[0].Amount = 17, 10, 5
+	w.Food[1].X, w.Food[1].Y, w.Food[1].Amount = 17.0001, 10, 5
+	w.Food[2].X, w.Food[2].Y, w.Food[2].Amount = 1000, 1000, 5
+	grid := buildSpatialGrid(w)
+	if got := grid.nearestFoodWithin(10, 10, 7); got == nil || got.ID != w.Food[0].ID {
+		t.Fatalf("patch exactly at radius must be included, got %+v", got)
+	}
+	// Just outside (7.0001 > 7): excluded. Deplete the exact-radius patch so
+	// the next-nearest is the only candidate.
+	w.Food[0].Amount = 0
+	if got := grid.nearestFoodWithin(10, 10, 7); got != nil {
+		t.Fatalf("patch just outside the radius must be excluded, got %+v", got)
+	}
+	if got := grid.nearestFoodWithin(10, 10, 7.0002); got == nil || got.ID != w.Food[1].ID {
+		t.Fatalf("expected the slightly farther patch at a larger radius, got %+v", got)
+	}
+	// Query at the far corner of the world clamps cell indices safely.
+	if got := grid.nearestFoodWithin(w.Config.Width, w.Config.Height, 7); got != nil {
+		t.Fatalf("no patch near far corner, got %+v", got)
+	}
+	// Negative coordinates clamp without panicking.
+	if got := grid.nearestFoodWithin(-5, -5, 7); got != nil {
+		t.Fatalf("no patch near negative corner, got %+v", got)
+	}
+}
