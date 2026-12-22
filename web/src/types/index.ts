@@ -98,6 +98,8 @@ export interface Run {
   population: number;
   config: WorldConfig;
   engine_version: string;
+  /** True when the backend lost progress and rebuilt the run from its seed. */
+  rebuilt?: boolean;
 }
 
 export interface Snapshot {
