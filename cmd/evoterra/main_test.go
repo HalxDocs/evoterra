@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/csv"
 	"encoding/json"
+	"net/http"
 	"os"
 	"strings"
 	"testing"
@@ -103,5 +104,24 @@ func TestGoldenArtifactsReproduce(t *testing.T) {
 		if !bytes.Equal(out.Bytes(), want) {
 			t.Fatalf("%s output diverged from %s: the engine is no longer reproducible for this seed/config (or the golden needs an intentional update)", tc.format, tc.file)
 		}
+	}
+}
+
+func TestNewServerHasDefensiveTimeouts(t *testing.T) {
+	srv := newServer("127.0.0.1:0", http.NewServeMux())
+	if srv.ReadHeaderTimeout <= 0 {
+		t.Fatal("ReadHeaderTimeout must be set (slowloris protection)")
+	}
+	if srv.ReadTimeout <= 0 {
+		t.Fatal("ReadTimeout must be set")
+	}
+	if srv.IdleTimeout <= 0 {
+		t.Fatal("IdleTimeout must be set")
+	}
+	if srv.WriteTimeout != 0 {
+		t.Fatal("WriteTimeout must stay 0: the SSE stream is long-lived by design")
+	}
+	if srv.Addr != "127.0.0.1:0" {
+		t.Fatalf("addr not applied: %q", srv.Addr)
 	}
 }
