@@ -5,6 +5,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"github.com/HalxDocs/evoterra/internal/simulation"
+	"os"
 	"strings"
 	"testing"
 )
@@ -86,5 +87,52 @@ func TestSweepRejectsBadFlags(t *testing.T) {
 		if err := cmdSweep(args, &out); err == nil {
 			t.Fatalf("args %v: expected error", args)
 		}
+	}
+}
+
+func TestSweepConfigFile(t *testing.T) {
+	dir := t.TempDir()
+	cfg := simulation.DefaultWorldConfig()
+	cfg.InitialOrganisms = 0
+	data, _ := json.Marshal(cfg)
+	path := dir + "/config.json"
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := cmdSweep([]string{"--seeds", "2", "--ticks", "5", "--config-file", path, "--format", "json"}, &out); err != nil {
+		t.Fatalf("sweep with config: %v", err)
+	}
+	var decoded struct {
+		Runs []simulation.SweepRow `json:"runs"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &decoded); err != nil {
+		t.Fatalf("invalid json: %v", err)
+	}
+	for _, r := range decoded.Runs {
+		if r.Population != 0 {
+			t.Fatalf("empty-world config not applied: %+v", r)
+		}
+	}
+
+	// Invalid JSON and oversized files are rejected.
+	if err := os.WriteFile(path, []byte("{not json"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := cmdSweep([]string{"--config-file", path}, &bytes.Buffer{}); err == nil {
+		t.Fatal("invalid config JSON must be rejected")
+	}
+	big := make([]byte, 2<<20)
+	for i := range big {
+		big[i] = 'x'
+	}
+	if err := os.WriteFile(path, big, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := cmdSweep([]string{"--config-file", path}, &bytes.Buffer{}); err == nil {
+		t.Fatal("oversized config file must be rejected")
+	}
+	if err := cmdSweep([]string{"--config-file", dir + "/missing.json"}, &bytes.Buffer{}); err == nil {
+		t.Fatal("missing config file must error")
 	}
 }
