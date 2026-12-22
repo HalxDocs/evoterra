@@ -102,6 +102,22 @@ describe('useRun', () => {
     expect(result.current.run?.speed).toBe(120);
   });
 
+  it('keeps the old speed when restarting at a new speed fails', async () => {
+    mockedApi.snapshot.mockResolvedValue({ ...snapshot, status: 'running' } as unknown as Snapshot);
+    mockedApi.createRun.mockResolvedValue(run({ status: 'running', speed: 30 }));
+    mockedApi.pause.mockResolvedValue(run({ status: 'paused' }));
+    mockedApi.start.mockRejectedValue(new Error('invalid_speed'));
+    const { result } = renderHook(() => useRun());
+    await act(async () => {
+      await result.current.createRun('balanced-meadow', 1);
+    });
+    await act(async () => {
+      await result.current.setSpeed(120);
+    });
+    expect(result.current.error).toContain('invalid_speed');
+    expect(result.current.run?.speed).toBe(30); // unchanged on failure
+  });
+
   it('saves the run and records the save time', async () => {
     mockedApi.createRun.mockResolvedValue(run());
     mockedApi.save.mockResolvedValue({ saved_tick: 10, checksum: 'abc' });

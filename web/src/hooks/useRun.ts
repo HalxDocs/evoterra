@@ -155,12 +155,14 @@ export function useRun(): RunController {
   const setSpeed = useCallback(
     (tps: number) =>
       guard(async () => {
-        setSpeedState(tps);
+        // Apply optimistically only after the server accepted the change,
+        // so a failed restart cannot leave the slider lying.
         if (run?.status === 'running') {
           await api.pause(run.id);
           const updated = await api.start(run.id, tps);
           setRun(updated);
         }
+        setSpeedState(tps);
       }),
     [guard, run],
   );
