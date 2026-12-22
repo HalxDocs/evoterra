@@ -68,3 +68,35 @@ func TestSummariseSweepExtinctionRate(t *testing.T) {
 		t.Fatalf("empty summary must be zero-valued: %+v", empty)
 	}
 }
+
+func TestRunSweepConfigOverride(t *testing.T) {
+	base := SweepRequest{Preset: PresetBalancedMeadow, Seeds: 2, FirstSeed: 1, Ticks: 30}
+	plain, _, err := RunSweep(base)
+	if err != nil {
+		t.Fatalf("plain sweep: %v", err)
+	}
+	empty := DefaultWorldConfig()
+	empty.InitialOrganisms = 0
+	withOverride := base
+	withOverride.Config = &empty
+	rows, _, err := RunSweep(withOverride)
+	if err != nil {
+		t.Fatalf("override sweep: %v", err)
+	}
+	for i, r := range rows {
+		if r.Population != 0 {
+			t.Fatalf("seed %d: empty world must stay empty, pop=%d", i, r.Population)
+		}
+	}
+	if rows[0] == plain[0] {
+		t.Fatal("override must change the run outcome")
+	}
+	// Invalid override is rejected before running anything.
+	bad := DefaultWorldConfig()
+	bad.Width = 1
+	withBad := base
+	withBad.Config = &bad
+	if _, _, err := RunSweep(withBad); err == nil {
+		t.Fatal("invalid sweep config must be rejected")
+	}
+}
