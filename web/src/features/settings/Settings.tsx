@@ -74,6 +74,9 @@ export function Settings({ run, snapshot, controller }: Props) {
               <a className="button" href={`/api/runs/${run.id}/snapshot`} download={`${run.id}-snapshot.json`}>
                 Export snapshot JSON
               </a>
+              <a className="button" href={`/api/runs/${run.id}/export?format=config`} download={`${run.id}-config.json`}>
+                Export config JSON
+              </a>
               <button
                 title="Create a new run with the same preset and seed, from tick 0"
                 onClick={() => void controller.createRun(run.preset, run.seed, `Replay · ${run.name}`)}
