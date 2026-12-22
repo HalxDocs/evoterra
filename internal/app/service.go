@@ -313,6 +313,41 @@ func (r *Run) WithWorld(fn func(w *simulation.World) error) error {
 	return fn(r.world)
 }
 
+// ImportRun restores a run from an exported snapshot and registers it as a
+// paused run that continues exactly where the snapshot left off. Imported
+// data is untrusted: simulation.UnmarshalSnapshot validates size, engine
+// version, config and every organism/food/species record.
+func (s *Service) ImportRun(name string, data []byte) (*Run, error) {
+	world, err := simulation.UnmarshalSnapshot(data)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(name) == "" {
+		name = fmt.Sprintf("Imported · tick %d", world.Tick)
+	}
+	s.mu.Lock()
+	s.counter++
+	id := fmt.Sprintf("run-import-%d-%d", time.Now().UnixNano(), s.counter)
+	s.mu.Unlock()
+	run := &Run{ID: id, Name: name, Preset: "imported", Seed: world.Seed,
+		Config: world.Config, world: world, status: StatusPaused, speed: 30, store: s.store}
+	if s.store != nil {
+		rec := storage.RunRecord{ID: id, Name: name, CreatedAt: time.Now().UTC(),
+			Seed: world.Seed, Preset: "imported", Config: world.Config, Status: StatusPaused}
+		if err := s.store.CreateRun(rec); err != nil {
+			return nil, fmt.Errorf("persist imported run: %w", err)
+		}
+		if _, _, err := run.Save(s.store); err != nil {
+			return nil, fmt.Errorf("persist imported snapshot: %w", err)
+		}
+	}
+	s.mu.Lock()
+	s.runs[id] = run
+	s.order = append(s.order, id)
+	s.mu.Unlock()
+	return run, nil
+}
+
 // SaveRun persists the named run's current world via the service store.
 func (s *Service) SaveRun(id string) (uint64, string, error) {
 	run, err := s.Get(id)

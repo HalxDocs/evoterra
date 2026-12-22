@@ -260,3 +260,55 @@ func TestLoadPersistedMarksRebuiltRuns(t *testing.T) {
 		t.Fatalf("rebuilt run starts at tick 0, got %d", tick)
 	}
 }
+
+func TestImportRunResumesFromSnapshot(t *testing.T) {
+	s := newTestService(t)
+	orig, _ := s.CreateRun("origin", "fast-world", 42, nil)
+	_ = orig.Step(40)
+	var data []byte
+	var wantHash uint64
+	var wantTick uint64
+	_ = orig.WithWorld(func(w *simulation.World) error {
+		var err error
+		data, err = w.MarshalSnapshot()
+		wantHash, wantTick = w.Hash(), w.Tick
+		return err
+	})
+
+	imported, err := s.ImportRun("", data)
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	if imported.Preset != "imported" || imported.Status() != StatusPaused {
+		t.Fatalf("imported run metadata wrong: %+v", imported)
+	}
+	if imported.Name == "" || imported.Seed != 42 {
+		t.Fatalf("imported name/seed wrong: %q %d", imported.Name, imported.Seed)
+	}
+	var gotHash uint64
+	var gotTick uint64
+	_ = imported.WithWorld(func(w *simulation.World) error {
+		gotHash, gotTick = w.Hash(), w.Tick
+		return nil
+	})
+	if gotHash != wantHash || gotTick != wantTick {
+		t.Fatalf("imported state differs: hash %x vs %x tick %d vs %d", gotHash, wantHash, gotTick, wantTick)
+	}
+
+	// It continues identically to the original from here.
+	_ = orig.Step(20)
+	_ = imported.Step(20)
+	_ = orig.WithWorld(func(w *simulation.World) error { wantHash = w.Hash(); return nil })
+	_ = imported.WithWorld(func(w *simulation.World) error { gotHash = w.Hash(); return nil })
+	if gotHash != wantHash {
+		t.Fatal("imported run diverged from the original continuation")
+	}
+
+	// Garbage and oversized input are rejected.
+	if _, err := s.ImportRun("bad", []byte("not a snapshot")); err == nil {
+		t.Fatal("garbage snapshot must be rejected")
+	}
+	if _, err := s.ImportRun("huge", make([]byte, simulation.MaxSnapshotBytes+1)); err == nil {
+		t.Fatal("oversized snapshot must be rejected")
+	}
+}
