@@ -60,6 +60,7 @@ Screenshots of the verified states live in `docs/screenshots/`.
 | `TickOnce` at the 5,000-organism cap | ~0.99 ms/tick (≈1,000 ticks/s) |
 | State hash, ~2,000+ organisms | ~0.6 ms |
 | Spatial food query | ~0.1 µs |
+| Render snapshot (1,000 organisms, deep copy + hash) | ~1.1 ms, 225 KB |
 
 The blueprint's 1,000-organism interactive target is met with large headroom,
 and the 5,000-organism hard cap still sustains ~1,000 ticks/s on this laptop
