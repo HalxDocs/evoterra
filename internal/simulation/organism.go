@@ -31,6 +31,8 @@ type Organism struct {
 	// Diet is inherited: "carnivore" hunts other organisms, empty means
 	// herbivore (grazes food patches).
 	Diet string `json:"diet,omitempty"`
+	// Brain holds NeuralControllers weights (nil = hand-written rules).
+	Brain []float64 `json:"brain,omitempty"`
 
 	// LastAction is updated each tick for the inspector:
 	// "seek", "wander", "eat", "reproduce", "idle".
