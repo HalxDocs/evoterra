@@ -261,8 +261,10 @@ func (a *API) exportRun(w http.ResponseWriter, r *http.Request) {
 		format = "json"
 	}
 	var samples []simulation.MetricsSample
+	var events []simulation.Event
 	_ = run.WithWorld(func(w *simulation.World) error {
 		samples = w.Metrics()
+		events = w.Events()
 		return nil
 	})
 	switch format {
@@ -283,7 +285,7 @@ func (a *API) exportRun(w http.ResponseWriter, r *http.Request) {
 	case "json":
 		dto := toRunDTO(run)
 		writeJSON(w, http.StatusOK, map[string]any{
-			"run": dto, "config": run.Config, "metrics": samples,
+			"run": dto, "config": run.Config, "metrics": samples, "events": events,
 			"reproduce": fmt.Sprintf("seed=%d preset=%s engine=%s", run.Seed, run.Preset, simulation.EngineVersion),
 		})
 	default:

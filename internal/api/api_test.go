@@ -359,3 +359,18 @@ func TestAPISweepEndpoint(t *testing.T) {
 		t.Fatalf("unknown preset sweep must be 400 invalid_sweep: %d %+v", code, body)
 	}
 }
+
+func TestAPIExportJSONIncludesEvents(t *testing.T) {
+	srv := testServer(t)
+	_, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "fast-world", "seed": 3})
+	id := created["id"].(string)
+	_, _ = doJSON(t, "POST", srv.URL+"/api/runs/"+id+"/step", map[string]any{"ticks": 50})
+	_, body := doJSON(t, "GET", srv.URL+"/api/runs/"+id+"/export?format=json", nil)
+	events, ok := body["events"].([]any)
+	if !ok || len(events) == 0 {
+		t.Fatalf("export must include the event window, got %T", body["events"])
+	}
+	if _, ok := events[0].(map[string]any)["type"]; !ok {
+		t.Fatalf("event missing type: %+v", events[0])
+	}
+}
