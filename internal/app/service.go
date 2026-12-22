@@ -294,8 +294,7 @@ func (r *Run) Reset() error {
 	return nil
 }
 
-// World returns the live world under lock via a callback-style snapshot:
-// callers should use Snapshot() for render data instead of holding World.
+// SnapshotData returns the run's tick, population, status and speed under lock.
 func (r *Run) SnapshotData() (tick uint64, population int, status string, speed int) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
