@@ -100,6 +100,26 @@ to range. `mutation_rate` mutates like other traits. Founders (`Generation 0`,
 `FounderJitter` is enabled (default preset behaviour: founders carry the exact
 default genome so experiments are comparable).
 
+## Species (basic classification)
+
+Founders start as `sp-1`, whose reference genome is the first founder's
+genome. On each birth, if `SpeciationThreshold` (normalised genome distance,
+default 0.15; 0 disables) is exceeded by the distance to the **nearest**
+registered species' founding genome, the child founds a new species
+(`sp-N`, parent recorded, `speciation` event). Otherwise it joins the nearest
+species. The registry is capped (`MaxSpecies`) and persisted in snapshots;
+snapshots without species records (older saves) rebuild `sp-1` from the first
+living organism. Species labels are descriptive only: they never change
+behaviour, energy or survival rules.
+
+## Events recorded
+
+Lifecycle events only: `born` (with `gen=` and `mut=` details), `died` (with
+cause), `speciation`, `extinct`, `season_shift`. Eating is **not** a global
+event: it updates the organism's `last_action` and the `food_eaten` metrics.
+Emitting every bite would flood the bounded window and evict the lifecycle
+events the timeline and lineage depend on.
+
 ## Food
 
 Patch: monotonic ID, position, `Amount`, `Capacity`. Placed deterministically
