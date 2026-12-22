@@ -15,7 +15,7 @@ func (w *World) SeasonFactor() float64 {
 	return w.Config.SeasonMinFactor + (1-w.Config.SeasonMinFactor)*c
 }
 
-// Tick advances the world by exactly one discrete tick.
+// TickOnce advances the world by exactly one discrete tick.
 // Order is normative — see docs/SIMULATION_RULES.md §Tick order.
 func (w *World) TickOnce() {
 	cfg := w.Config
