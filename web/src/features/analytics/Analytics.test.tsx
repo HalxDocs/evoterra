@@ -42,6 +42,7 @@ describe('Analytics', () => {
   it('summarises the population peak', async () => {
     render(<Analytics run={run()} />);
     await waitFor(() => expect(screen.getByText('180 @ t20')).toBeInTheDocument());
+    expect(screen.getByText(/population peak/i)).toBeInTheDocument();
   });
 
   it('does not refetch metrics when only the run tick changes', async () => {

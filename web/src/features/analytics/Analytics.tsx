@@ -235,6 +235,13 @@ export function Analytics({ run, snapshot }: Props) {
             ))}
           </div>
         </div>
+        {peak && (
+          <div className="mono" style={{ display: 'flex', gap: 10, fontSize: 12, color: 'var(--mint)', paddingBottom: 6 }}>
+            <span className="muted">t{peak.tick}</span>
+            <span>◆ population peak</span>
+            <span>{peak.population}</span>
+          </div>
+        )}
         <ol className="mono" style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 180, overflowY: 'auto', fontSize: 12 }}>
           {visibleEvents
             .map((e, i) => (
