@@ -44,11 +44,6 @@ func (r *RNG) Uint32() uint32 {
 	return (xorshifted >> rot) | (xorshifted << ((-rot) & 31))
 }
 
-// Uint64 combines two 32-bit outputs.
-func (r *RNG) Uint64() uint64 {
-	return uint64(r.Uint32())<<32 | uint64(r.Uint32())
-}
-
 // Float64 returns a value in [0, 1).
 func (r *RNG) Float64() float64 {
 	return float64(r.Uint32()) / float64(math.MaxUint32+1)
@@ -73,6 +68,3 @@ func (r *RNG) IntN(n int) int {
 // Chance reports true with probability p. It always consumes exactly one
 // draw so the random stream stays stable regardless of the outcome.
 func (r *RNG) Chance(p float64) bool { return r.Float64() < p }
-
-// Angle returns a random direction in radians [0, 2π).
-func (r *RNG) Angle() float64 { return r.Float64() * 2 * math.Pi }

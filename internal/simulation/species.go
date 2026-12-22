@@ -40,15 +40,6 @@ func (w *World) SpeciesCount() int {
 	return len(seen)
 }
 
-func (w *World) speciesByID(id string) *SpeciesRecord {
-	for i := range w.species {
-		if w.species[i].ID == id {
-			return &w.species[i]
-		}
-	}
-	return nil
-}
-
 // registerSpecies adds a species record (deterministic ID from a counter).
 func (w *World) registerSpecies(parentID string, founder Genome) string {
 	w.nextSpeciesID++
