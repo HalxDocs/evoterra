@@ -5,6 +5,7 @@ import { BarChart } from '../../components/charts/BarChart';
 import { LineChart } from '../../components/charts/LineChart';
 import { useEvents } from '../../hooks/useEvents';
 import { api } from '../../lib/api';
+import { downsample, histogram, histogramLabels } from '../../lib/series';
 import { fmt } from '../../lib/format';
 import { palette } from '../../styles/tokens';
 import type { MetricsSample, Run } from '../../types';
@@ -24,12 +25,6 @@ const TRAITS = {
 } as const;
 
 type TraitKey = keyof typeof TRAITS;
-
-function downsample<T>(xs: T[], max: number): T[] {
-  if (xs.length <= max) return xs;
-  const stride = Math.ceil(xs.length / max);
-  return xs.filter((_, i) => i % stride === 0 || i === xs.length - 1);
-}
 
 export function Analytics({ run }: Props) {
   const [metrics, setMetrics] = useState<MetricsSample[]>([]);
@@ -60,15 +55,10 @@ export function Analytics({ run }: Props) {
 
   const traitHistogram = useMemo(() => {
     const trait = TRAITS[traitKey];
-    const span = trait.max - trait.min;
-    const buckets = new Array(10).fill(0);
-    for (const m of points) {
-      const v = trait.get(m);
-      const i = Math.min(9, Math.max(0, Math.floor(((v - trait.min) / span) * 10)));
-      buckets[i] += 1;
-    }
-    return buckets.map((count, i) => ({
-      label: (trait.min + (i / 10) * span).toFixed(2),
+    const counts = histogram(points.map(trait.get), trait.min, trait.max);
+    const labels = histogramLabels(trait.min, trait.max);
+    return counts.map((count, i) => ({
+      label: labels[i],
       values: [{ label: 'samples', color: palette.mint, value: count }],
     }));
   }, [points, traitKey]);
