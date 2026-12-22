@@ -221,3 +221,22 @@ func TestSpatialGridBoundaries(t *testing.T) {
 		t.Fatalf("no patch near negative corner, got %+v", got)
 	}
 }
+
+func TestSeasonPeriodValidation(t *testing.T) {
+	for _, period := range []uint64{1, 9} {
+		cfg := testConfig()
+		cfg.SeasonPeriod = period
+		if err := cfg.Validate(); err == nil {
+			t.Fatalf("season_period %d must be rejected", period)
+		}
+	}
+	cfg := testConfig()
+	cfg.SeasonPeriod = MinSeasonPeriod
+	if err := cfg.Validate(); err != nil {
+		t.Fatalf("minimum season period must be accepted: %v", err)
+	}
+	cfg.SeasonPeriod = 0 // seasons disabled: no constraint
+	if err := cfg.Validate(); err != nil {
+		t.Fatalf("disabled seasons must be valid: %v", err)
+	}
+}

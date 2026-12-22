@@ -394,3 +394,29 @@ func TestSeasonShiftEventsRecorded(t *testing.T) {
 		}
 	}
 }
+
+func TestSeasonEventsOnlyOnBandTransitions(t *testing.T) {
+	p, _ := PresetByName(PresetShortSeason)
+	w := mustWorld(t, 3, p.Config)
+	prev := ""
+	shifts := 0
+	for i := 0; i < int(p.Config.SeasonPeriod)*2; i++ {
+		w.TickOnce()
+		events := w.Events()
+		// Count only new events appended this tick.
+		for _, e := range events {
+			if e.Type != EventSeasonShift || e.Tick != w.Tick-1 {
+				continue
+			}
+			shifts++
+			if e.Detail == prev {
+				t.Fatalf("duplicate season band %q at tick %d", e.Detail, w.Tick)
+			}
+			prev = e.Detail
+		}
+	}
+	// Two full seasons have at most ~7 transitions each; no per-tick churn.
+	if shifts == 0 || shifts > 16 {
+		t.Fatalf("expected a handful of band transitions over two seasons, got %d", shifts)
+	}
+}
