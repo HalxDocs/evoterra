@@ -26,6 +26,10 @@ type RunRecord struct {
 	Status    string                 `json:"status"`
 }
 
+// MaxSnapshotsPerRun bounds snapshot retention per run: autosave every 1,000
+// ticks must not grow the database forever. Older snapshots are pruned on save.
+const MaxSnapshotsPerRun = 5
+
 // Store is a SQLite-backed persistence handle.
 type Store struct {
 	db *sql.DB
@@ -162,6 +166,11 @@ func (s *Store) SaveSnapshot(runID string, tick uint64, stateJSON []byte, checks
 		return err
 	}
 	if _, err := tx.Exec(`DELETE FROM events WHERE run_id=?`, runID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`DELETE FROM snapshots WHERE run_id=? AND id NOT IN (
+		SELECT id FROM snapshots WHERE run_id=? ORDER BY id DESC LIMIT ?)`,
+		runID, runID, MaxSnapshotsPerRun); err != nil {
 		return err
 	}
 	evStmt, err := tx.Prepare(`INSERT INTO events(run_id,seq,tick,entity_id,event_type,payload_json) VALUES(?,?,?,?,?,?)`)
