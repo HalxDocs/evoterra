@@ -2,10 +2,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Inspector } from './Inspector';
+import { useLineage } from '../../hooks/useLineage';
 import { organism } from '../../test/fixtures';
 
 // Lineage polling is network I/O: isolate the component from it.
-vi.mock('../../hooks/useLineage', () => ({ useLineage: () => [] }));
+vi.mock('../../hooks/useLineage', () => ({ useLineage: vi.fn(() => []) }));
 
 describe('Inspector', () => {
   it('shows guidance when nothing is selected', () => {
@@ -57,6 +58,29 @@ describe('Inspector', () => {
     expect(screen.getByText('seek')).toBeInTheDocument();
     expect(screen.getByText(/targeting food/i)).toBeInTheDocument();
     expect(screen.getByText('1.50')).toBeInTheDocument();
+  });
+
+  it('renders the lineage tree with ancestors and descendants', () => {
+    vi.mocked(useLineage).mockReturnValue([
+      { id: 7, parent_id: 3, born_tick: 40, died_tick: 0 },
+      { id: 3, parent_id: 1, born_tick: 10, died_tick: 0 },
+      { id: 1, parent_id: 0, born_tick: 0, died_tick: 90, cause: 'old_age' },
+    ]);
+    render(
+      <Inspector
+        organism={organism({ id: 7 })}
+        energyCapacity={100}
+        events={[{ tick: 55, type: 'born', entity_id: 9, parent_id: 7 }]}
+        runId="r1"
+        onClose={() => {}}
+      />,
+    );
+    const list = screen.getByRole('list', { name: /lineage tree/i });
+    expect(list).toHaveTextContent('#1');
+    expect(list).toHaveTextContent('died t90 (old_age)');
+    expect(list).toHaveTextContent('#7');
+    expect(list).toHaveTextContent('#9'); // descendant from the event window
+    vi.mocked(useLineage).mockReturnValue([]);
   });
 
   it('calls onClose from the close button', async () => {

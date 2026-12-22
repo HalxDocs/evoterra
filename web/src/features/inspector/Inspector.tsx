@@ -3,6 +3,7 @@
 import './Inspector.css';
 import { useLineage } from '../../hooks/useLineage';
 import { energyPct, health } from '../../lib/biology';
+import { layoutLineage } from '../../lib/lineageTree';
 import { fmt } from '../../lib/format';
 import type { Organism, SimEvent } from '../../types';
 
@@ -28,6 +29,7 @@ export function Inspector({ organism, energyCapacity, events, runId, onClose }: 
     );
   }
   const h = health(organism, energyCapacity);
+  const tree = layoutLineage(organism.id, lineage, events);
   const mine = events
     .filter((e) => e.entity_id === organism.id || e.parent_id === organism.id)
     .slice(-12)
@@ -92,24 +94,29 @@ export function Inspector({ organism, energyCapacity, events, runId, onClose }: 
           parent <b>{organism.parent_id === 0 ? 'founder' : `#${organism.parent_id}`}</b> · generation{' '}
           <b>{organism.generation}</b> · species <b>{organism.species_id}</b>
         </div>
-        {lineage.length > 1 && (
-          <ol className="lineage-chain mono">
-            {lineage.slice(1, 9).map((node) => (
-              <li key={node.id}>
-                <span>#{node.id}</span>
-                {node.born_tick > 0 ? (
-                  <span className="muted">born t{node.born_tick}</span>
-                ) : (
-                  <span className="muted">founder</span>
-                )}
-                {node.died_tick > 0 && (
-                  <span className="danger-text">died t{node.died_tick}{node.cause ? ` (${node.cause})` : ''}</span>
+        {tree.rows.length > 1 && (
+          <ol className="lineage-chain mono" aria-label="Lineage tree">
+            {tree.rows.map((row) => (
+              <li
+                key={row.id}
+                data-kind={row.kind}
+                style={{ paddingLeft: 4 + row.depth * 12 }}
+              >
+                <span aria-hidden="true" style={{ color: row.kind === 'self' ? 'var(--primary)' : 'var(--border)' }}>
+                  {row.kind === 'self' ? '●' : row.kind === 'ancestor' ? '└' : '├'}
+                </span>
+                <span style={{ color: row.kind === 'self' ? 'var(--primary)' : row.kind === 'descendant' ? 'var(--mint)' : 'var(--text)' }}>
+                  #{row.id}
+                </span>
+                {row.bornTick !== undefined && <span className="muted">born t{row.bornTick}</span>}
+                {row.diedTick !== undefined && (
+                  <span className="danger-text">died t{row.diedTick}{row.cause ? ` (${row.cause})` : ''}</span>
                 )}
               </li>
             ))}
           </ol>
         )}
-        {lineage.length > 9 && <div className="muted" style={{ fontSize: 11 }}>… {lineage.length - 9} more ancestors</div>}
+        {tree.truncated && <div className="muted" style={{ fontSize: 11 }}>… tree truncated (bounded event window)</div>}
       </section>
 
       <section>

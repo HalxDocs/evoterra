@@ -103,6 +103,14 @@
 .inspector ol.lineage-chain li {
   display: flex;
   gap: 8px;
+  white-space: nowrap;
+}
+.inspector ol.lineage-chain li[data-kind='self'] {
+  border-left: 2px solid var(--primary);
+}
+.inspector ol.lineage-chain li[data-kind='ancestor'] {
   border-left: 2px solid var(--border);
-  padding-left: 8px;
+}
+.inspector ol.lineage-chain li[data-kind='descendant'] {
+  border-left: 2px dashed var(--border);
 }
