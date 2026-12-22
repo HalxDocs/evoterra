@@ -21,6 +21,8 @@ export interface Organism {
   age: number;
   alive: boolean;
   genome: Genome;
+  /** "carnivore" hunts other organisms; absent means herbivore. */
+  diet?: string;
   last_action?: string;
   target_food_id?: number;
   heading: number;
@@ -55,6 +57,8 @@ export interface MetricsSample {
   avg_metabolism: number;
   avg_efficiency: number;
   species_count: number;
+  herbivores: number;
+  carnivores: number;
 }
 
 export interface WorldConfig {
