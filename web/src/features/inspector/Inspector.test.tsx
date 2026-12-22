@@ -2,22 +2,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Inspector } from './Inspector';
-import type { Organism } from '../../types';
+import { organism } from '../../test/fixtures';
 
 // Lineage polling is network I/O: isolate the component from it.
 vi.mock('../../hooks/useLineage', () => ({ useLineage: () => [] }));
-
-function organism(partial: Partial<Organism> = {}): Organism {
-  return {
-    id: 7, parent_id: 3, generation: 2, species_id: 'sp-1', x: 10, y: 10,
-    energy: 50, age: 10, alive: true, heading: 0,
-    genome: {
-      speed: 0.7, vision: 7, metabolism: 0.15, efficiency: 1,
-      reproduction_threshold: 65, max_age: 900, mutation_rate: 0.08,
-    },
-    ...partial,
-  };
-}
 
 describe('Inspector', () => {
   it('shows guidance when nothing is selected', () => {
