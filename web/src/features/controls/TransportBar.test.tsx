@@ -10,7 +10,7 @@ const noop = async () => {};
 function controller(run: Run | null): RunController {
   return {
     run, snapshot: null, presets: [], runs: [], loading: false, error: null, savedAt: null,
-    createRun: noop, openRun: noop, start: vi.fn(noop), pause: vi.fn(noop),
+    createRun: noop, openRun: noop, start: vi.fn(noop), pause: vi.fn(noop), importRun: noop,
     step: vi.fn(noop), reset: vi.fn(noop), save: vi.fn(noop), setSpeed: vi.fn(noop),
     clearError: () => {},
   };

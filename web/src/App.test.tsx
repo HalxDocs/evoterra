@@ -21,7 +21,7 @@ function controller(overrides: Partial<RunController> = {}): RunController {
     run: null, snapshot: null,
     presets: [preset('balanced-meadow', 'Balanced Meadow')],
     runs: [], loading: false, error: null, savedAt: null,
-    createRun: vi.fn(noop), openRun: vi.fn(noop), start: vi.fn(noop), pause: vi.fn(noop),
+    createRun: vi.fn(noop), openRun: vi.fn(noop), start: vi.fn(noop), pause: vi.fn(noop), importRun: noop,
     step: vi.fn(noop), reset: vi.fn(noop), save: vi.fn(noop), setSpeed: vi.fn(noop),
     clearError: () => {},
     ...overrides,
