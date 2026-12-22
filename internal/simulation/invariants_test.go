@@ -112,3 +112,30 @@ func TestOrganismByID(t *testing.T) {
 		t.Fatalf("unknown id must return nil, got %+v", got)
 	}
 }
+
+func TestMetricsHistoryBounded(t *testing.T) {
+	saved := maxMetricsSamples
+	maxMetricsSamples = 10
+	t.Cleanup(func() { maxMetricsSamples = saved })
+
+	cfg := DefaultWorldConfig()
+	cfg.MetricsEveryNTicks = 1
+	w := mustWorld(t, 12, cfg)
+	for i := 0; i < 40; i++ {
+		w.TickOnce()
+		if len(w.Metrics()) > 10 {
+			t.Fatalf("metrics history exceeded cap at tick %d: %d", w.Tick, len(w.Metrics()))
+		}
+	}
+	samples := w.Metrics()
+	if len(samples) == 0 {
+		t.Fatal("expected retained samples")
+	}
+	// The newest sample is always retained; the oldest are the ones dropped.
+	if last := samples[len(samples)-1]; last.Tick != w.Tick {
+		t.Fatalf("newest sample tick %d != world tick %d", last.Tick, w.Tick)
+	}
+	if samples[0].Tick >= samples[len(samples)-1].Tick {
+		t.Fatal("samples must remain in ascending tick order")
+	}
+}
