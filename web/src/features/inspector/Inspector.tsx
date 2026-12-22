@@ -106,7 +106,7 @@ export function Inspector({ organism, energyCapacity, events, runId, onClose }: 
       <section>
         <div className="section-title">Recent events</div>
         {mine.length === 0 ? (
-          <div className="muted" style={{ fontSize: 12 }}>No recorded events yet for this organism.</div>
+          <div className="muted" style={{ fontSize: 12 }}>No events for this organism in the current window (history is bounded).</div>
         ) : (
           <ul className="events">
             {mine.map((e, i) => (
