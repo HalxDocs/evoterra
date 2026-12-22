@@ -18,14 +18,19 @@ describe('diffConfig', () => {
     ]);
   });
 
-  it('detects nested genome changes as a JSON pair', () => {
+  it('recurses into the genome so each changed trait gets its own line', () => {
     const other = baseConfig();
     other.founder_genome.mutation_rate = 0.2;
+    other.founder_genome.vision = 9;
     const diff = diffConfig(baseConfig(), other);
-    expect(diff).toHaveLength(1);
-    expect(diff[0].key).toBe('founder_genome');
-    expect(diff[0].from).toContain('"mutation_rate":0.08');
-    expect(diff[0].to).toContain('"mutation_rate":0.2');
+    expect(diff).toEqual([
+      { key: 'founder_genome.vision', from: '7', to: '9' },
+      { key: 'founder_genome.mutation_rate', from: '0.08', to: '0.2' },
+    ]);
+  });
+
+  it('emits nothing for an unchanged genome', () => {
+    expect(diffConfig(baseConfig(), baseConfig()).filter((d) => d.key.startsWith('founder_genome'))).toEqual([]);
   });
 
   it('detects boolean flips', () => {
