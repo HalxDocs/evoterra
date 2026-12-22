@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { energyPct, health } from './biology';
+import { energyPct, health, speciesColor } from './biology';
 import type { Organism } from '../types';
 
 function organism(partial: Partial<Organism>): Organism {
@@ -44,5 +44,19 @@ describe('energyPct', () => {
     expect(energyPct(organism({ energy: -5 }), 100)).toBe(0);
     expect(energyPct(organism({ energy: 500 }), 100)).toBe(100);
     expect(energyPct(organism({}), 0)).toBe(0);
+  });
+});
+
+describe('speciesColor', () => {
+  it('maps species suffixes to distinct stable colours', () => {
+    expect(speciesColor('sp-1')).toBe(speciesColor('sp-1'));
+    expect(speciesColor('sp-1')).not.toBe(speciesColor('sp-2'));
+    expect(speciesColor('sp-3')).not.toBe(speciesColor('sp-2'));
+  });
+
+  it('cycles for long-lived registries and tolerates malformed labels', () => {
+    expect(speciesColor('sp-8')).toBe(speciesColor('sp-1')); // 7-colour cycle
+    expect(speciesColor('')).toBe(speciesColor('sp-1'));
+    expect(speciesColor('garbage')).toBe(speciesColor('sp-1'));
   });
 });
