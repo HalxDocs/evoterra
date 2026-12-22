@@ -139,7 +139,7 @@ func TestAPIValidationErrors(t *testing.T) {
 		t.Fatalf("missing run must be 404: %d", code)
 	}
 	code, body = doJSON(t, "GET", srv.URL+"/api/presets", nil)
-	if code != 200 || len(body["presets"].([]any)) != 5 {
+	if code != 200 || len(body["presets"].([]any)) != len(simulation.Presets()) {
 		t.Fatalf("presets: %d %+v", code, body)
 	}
 	_, list := doJSON(t, "GET", srv.URL+"/api/runs", nil)

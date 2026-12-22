@@ -2,11 +2,12 @@ package simulation
 
 // Preset names (API-stable identifiers).
 const (
-	PresetBalancedMeadow  = "balanced-meadow"
-	PresetScarceResources = "scarce-resources"
-	PresetFastWorld       = "fast-world"
-	PresetHighMutation    = "high-mutation"
-	PresetShortSeason     = "short-season"
+	PresetBalancedMeadow       = "balanced-meadow"
+	PresetScarceResources      = "scarce-resources"
+	PresetFastWorld            = "fast-world"
+	PresetHighMutation         = "high-mutation"
+	PresetShortSeason          = "short-season"
+	PresetPredatorIntroduction = "predator-introduction"
 )
 
 // Preset describes one named experiment configuration.
@@ -45,6 +46,12 @@ func Presets() []Preset {
 	season.SeasonPeriod = 500
 	season.SeasonMinFactor = 0.10
 
+	predator := base
+	// More plant food sustains the prey base that predators feed on.
+	predator.FoodPatches = 200
+	predator.FoodRegrowthPerTick = 0.35
+	predator.Carnivores = 15
+
 	return []Preset{
 		{Name: PresetBalancedMeadow, Label: "Balanced Meadow",
 			Description: "Moderate food, moderate regrowth.",
@@ -62,6 +69,10 @@ func Presets() []Preset {
 			Description: "Founder mutation rate raised to 0.20.",
 			Question:    "How much trait diversity emerges?",
 			Config:      highMut},
+		{Name: PresetPredatorIntroduction, Label: "Predator Introduction",
+			Description: "Balanced Meadow plus 15 carnivore founders.",
+			Question:    "Do predator and prey populations cycle?",
+			Config:      predator},
 		{Name: PresetShortSeason, Label: "Short Season",
 			Description: "500-tick seasons with deep famine troughs.",
 			Question:    "Can the population survive resource shocks?",
