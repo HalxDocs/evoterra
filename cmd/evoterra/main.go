@@ -111,10 +111,10 @@ func cmdDemo(args []string, stdout io.Writer) error {
 	case "csv":
 		cw := csv.NewWriter(stdout)
 		defer cw.Flush()
-		_ = cw.Write([]string{"tick", "population", "births", "deaths", "avg_energy", "median_energy", "food_total", "food_eaten", "avg_speed", "avg_vision", "avg_metabolism", "avg_efficiency"})
+		_ = cw.Write([]string{"tick", "population", "species", "births", "deaths", "avg_energy", "median_energy", "food_total", "food_eaten", "avg_speed", "avg_vision", "avg_metabolism", "avg_efficiency"})
 		for _, m := range w.Metrics() {
 			_ = cw.Write([]string{
-				strconv.FormatUint(m.Tick, 10), strconv.Itoa(m.Population),
+				strconv.FormatUint(m.Tick, 10), strconv.Itoa(m.Population), strconv.Itoa(m.SpeciesCount),
 				strconv.FormatUint(m.Births, 10), strconv.FormatUint(m.Deaths, 10),
 				strconv.FormatFloat(m.AvgEnergy, 'f', 4, 64),
 				strconv.FormatFloat(m.MedianEnergy, 'f', 4, 64),

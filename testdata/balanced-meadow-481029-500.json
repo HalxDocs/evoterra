@@ -12,7 +12,8 @@
     "avg_speed": 0.6990567221798673,
     "avg_vision": 7.0294709571597584,
     "avg_metabolism": 0.15000000000000013,
-    "avg_efficiency": 1.0102904964763513
+    "avg_efficiency": 1.0102904964763513,
+    "species_count": 1
   },
   "deaths_total": 114,
   "engine": "evoterra-engine/1",
@@ -33,7 +34,8 @@
       "avg_speed": 0.7000000000000013,
       "avg_vision": 7,
       "avg_metabolism": 0.15000000000000024,
-      "avg_efficiency": 1
+      "avg_efficiency": 1,
+      "species_count": 1
     },
     {
       "tick": 10,
@@ -47,7 +49,8 @@
       "avg_speed": 0.7000000000000013,
       "avg_vision": 7,
       "avg_metabolism": 0.15000000000000024,
-      "avg_efficiency": 1
+      "avg_efficiency": 1,
+      "species_count": 1
     },
     {
       "tick": 20,
@@ -61,7 +64,8 @@
       "avg_speed": 0.7000000000000013,
       "avg_vision": 7,
       "avg_metabolism": 0.15000000000000024,
-      "avg_efficiency": 1
+      "avg_efficiency": 1,
+      "species_count": 1
     },
     {
       "tick": 30,
@@ -75,7 +79,8 @@
       "avg_speed": 0.7000000000000014,
       "avg_vision": 7,
       "avg_metabolism": 0.1500877110535902,
-      "avg_efficiency": 0.9996762166368879
+      "avg_efficiency": 0.9996762166368879,
+      "species_count": 1
     },
     {
       "tick": 40,
@@ -89,7 +94,8 @@
       "avg_speed": 0.7000000000000014,
       "avg_vision": 6.998791192268784,
       "avg_metabolism": 0.15008611630716126,
-      "avg_efficiency": 0.9996821036071263
+      "avg_efficiency": 0.9996821036071263,
+      "species_count": 1
     },
     {
       "tick": 50,
@@ -103,7 +109,8 @@
       "avg_speed": 0.7000000000000014,
       "avg_vision": 7.004996416453754,
       "avg_metabolism": 0.15008457851596194,
-      "avg_efficiency": 1.000954298592738
+      "avg_efficiency": 1.000954298592738,
+      "species_count": 1
     },
     {
       "tick": 60,
@@ -117,7 +124,8 @@
       "avg_speed": 0.699465480094984,
       "avg_vision": 7.004782894383081,
       "avg_metabolism": 0.1504057762388571,
-      "avg_efficiency": 1.0009135166015952
+      "avg_efficiency": 1.0009135166015952,
+      "species_count": 1
     },
     {
       "tick": 70,
@@ -131,7 +139,8 @@
       "avg_speed": 0.6994700099246876,
       "avg_vision": 7.004742361379834,
       "avg_metabolism": 0.15040233745717185,
-      "avg_efficiency": 1.0009057749354802
+      "avg_efficiency": 1.0009057749354802,
+      "species_count": 1
     },
     {
       "tick": 80,
@@ -145,7 +154,8 @@
       "avg_speed": 0.6994744636227995,
       "avg_vision": 7.004702509603534,
       "avg_metabolism": 0.15039895647013676,
-      "avg_efficiency": 1.0008981633814005
+      "avg_efficiency": 1.0008981633814005,
+      "species_count": 1
     },
     {
       "tick": 90,
@@ -159,7 +169,8 @@
       "avg_speed": 0.6994831501744888,
       "avg_vision": 7.00462478217207,
       "avg_metabolism": 0.1503923621483163,
-      "avg_efficiency": 1.0008833177056748
+      "avg_efficiency": 1.0008833177056748,
+      "species_count": 1
     },
     {
       "tick": 100,
@@ -173,7 +184,8 @@
       "avg_speed": 0.6994915542366923,
       "avg_vision": 7.004549582461955,
       "avg_metabolism": 0.15038598227598593,
-      "avg_efficiency": 1.0008689548161516
+      "avg_efficiency": 1.0008689548161516,
+      "species_count": 1
     },
     {
       "tick": 110,
@@ -187,7 +199,8 @@
       "avg_speed": 0.6994915542366923,
       "avg_vision": 7.004549582461955,
       "avg_metabolism": 0.15038598227598593,
-      "avg_efficiency": 1.0008689548161516
+      "avg_efficiency": 1.0008689548161516,
+      "species_count": 1
     },
     {
       "tick": 120,
@@ -201,7 +214,8 @@
       "avg_speed": 0.6994956546057512,
       "avg_vision": 7.00451289228081,
       "avg_metabolism": 0.1503828695156957,
-      "avg_efficiency": 1.0008619471160214
+      "avg_efficiency": 1.0008619471160214,
+      "species_count": 1
     },
     {
       "tick": 130,
@@ -215,7 +229,8 @@
       "avg_speed": 0.6995036600881996,
       "avg_vision": 7.004441259070004,
       "avg_metabolism": 0.15037679222179576,
-      "avg_efficiency": 1.000848265415767
+      "avg_efficiency": 1.000848265415767,
+      "species_count": 1
     },
     {
       "tick": 140,
@@ -229,7 +244,8 @@
       "avg_speed": 0.6995036600881996,
       "avg_vision": 7.011458030047397,
       "avg_metabolism": 0.15030161131871864,
-      "avg_efficiency": 1.000848265415767
+      "avg_efficiency": 1.000848265415767,
+      "species_count": 1
     },
     {
       "tick": 150,
@@ -243,7 +259,8 @@
       "avg_speed": 0.6995075682764816,
       "avg_vision": 7.0113678093383625,
       "avg_metabolism": 0.15029923642644524,
-      "avg_efficiency": 1.0008415861605249
+      "avg_efficiency": 1.0008415861605249,
+      "species_count": 1
     },
     {
       "tick": 160,
@@ -257,7 +274,8 @@
       "avg_speed": 0.6995114153993216,
       "avg_vision": 7.0112789983279065,
       "avg_metabolism": 0.15029689864186363,
-      "avg_efficiency": 1.0008350112686457
+      "avg_efficiency": 1.0008350112686457,
+      "species_count": 1
     },
     {
       "tick": 170,
@@ -271,7 +289,8 @@
       "avg_speed": 0.6995114153993216,
       "avg_vision": 7.0112789983279065,
       "avg_metabolism": 0.15029689864186363,
-      "avg_efficiency": 1.0011082034812717
+      "avg_efficiency": 1.0011082034812717,
+      "species_count": 1
     },
     {
       "tick": 180,
@@ -285,7 +304,8 @@
       "avg_speed": 0.6994996893689053,
       "avg_vision": 7.0126134450912465,
       "avg_metabolism": 0.15,
-      "avg_efficiency": 1.0011348003648222
+      "avg_efficiency": 1.0011348003648222,
+      "species_count": 1
     },
     {
       "tick": 190,
@@ -299,7 +319,8 @@
       "avg_speed": 0.6994996893689053,
       "avg_vision": 7.0126134450912465,
       "avg_metabolism": 0.1497715173899755,
-      "avg_efficiency": 1.0011348003648222
+      "avg_efficiency": 1.0011348003648222,
+      "species_count": 1
     },
     {
       "tick": 200,
@@ -313,7 +334,8 @@
       "avg_speed": 0.7000000000000005,
       "avg_vision": 7.03601981158191,
       "avg_metabolism": 0.1495466614880468,
-      "avg_efficiency": 1.0045031760508814
+      "avg_efficiency": 1.0045031760508814,
+      "species_count": 1
     },
     {
       "tick": 210,
@@ -327,7 +349,8 @@
       "avg_speed": 0.7000000000000005,
       "avg_vision": 7.01971869498033,
       "avg_metabolism": 0.1495466614880468,
-      "avg_efficiency": 1.0029773880228665
+      "avg_efficiency": 1.0029773880228665,
+      "species_count": 1
     },
     {
       "tick": 220,
@@ -341,7 +364,8 @@
       "avg_speed": 0.7000000000000004,
       "avg_vision": 7.020365209569849,
       "avg_metabolism": 0.14953179793027782,
-      "avg_efficiency": 1.003075007302305
+      "avg_efficiency": 1.003075007302305,
+      "species_count": 1
     },
     {
       "tick": 230,
@@ -355,7 +379,8 @@
       "avg_speed": 0.7000000000000003,
       "avg_vision": 7.021055555656963,
       "avg_metabolism": 0.14951592667367705,
-      "avg_efficiency": 1.0031792448379762
+      "avg_efficiency": 1.0031792448379762,
+      "species_count": 1
     },
     {
       "tick": 240,
@@ -369,7 +394,8 @@
       "avg_speed": 0.7000000000000003,
       "avg_vision": 7.021418582478635,
       "avg_metabolism": 0.14950758058184388,
-      "avg_efficiency": 1.0032340594041482
+      "avg_efficiency": 1.0032340594041482,
+      "species_count": 1
     },
     {
       "tick": 250,
@@ -383,7 +409,8 @@
       "avg_speed": 0.7000000000000002,
       "avg_vision": 7.006395797153735,
       "avg_metabolism": 0.1494899941740526,
-      "avg_efficiency": 1.0033495615257249
+      "avg_efficiency": 1.0033495615257249,
+      "species_count": 1
     },
     {
       "tick": 260,
@@ -397,7 +424,8 @@
       "avg_speed": 0.7000000000000001,
       "avg_vision": 7.006632678529799,
       "avg_metabolism": 0.14947110506938785,
-      "avg_efficiency": 1.003473619360011
+      "avg_efficiency": 1.003473619360011,
+      "species_count": 1
     },
     {
       "tick": 270,
@@ -411,7 +439,8 @@
       "avg_speed": 0.7000000000000001,
       "avg_vision": 6.9963163970365985,
       "avg_metabolism": 0.14947110506938785,
-      "avg_efficiency": 1.003473619360011
+      "avg_efficiency": 1.003473619360011,
+      "species_count": 1
     },
     {
       "tick": 280,
@@ -425,7 +454,8 @@
       "avg_speed": 0.7000000000000002,
       "avg_vision": 6.9964479542852915,
       "avg_metabolism": 0.1494899941740526,
-      "avg_efficiency": 1.0033495615257249
+      "avg_efficiency": 1.0033495615257249,
+      "species_count": 1
     },
     {
       "tick": 290,
@@ -439,7 +469,8 @@
       "avg_speed": 0.7000000000000002,
       "avg_vision": 6.984080677620035,
       "avg_metabolism": 0.1494899941740526,
-      "avg_efficiency": 1.0008165249971042
+      "avg_efficiency": 1.0008165249971042,
+      "species_count": 1
     },
     {
       "tick": 300,
@@ -453,7 +484,8 @@
       "avg_speed": 0.7000000000000002,
       "avg_vision": 6.984359963977578,
       "avg_metabolism": 0.14949894164468325,
-      "avg_efficiency": 1.0008021999971548
+      "avg_efficiency": 1.0008021999971548,
+      "species_count": 1
     },
     {
       "tick": 310,
@@ -467,7 +499,8 @@
       "avg_speed": 0.7000000000000002,
       "avg_vision": 7.00237698758985,
       "avg_metabolism": 0.14949894164468325,
-      "avg_efficiency": 1.0024885972912765
+      "avg_efficiency": 1.0024885972912765,
+      "species_count": 1
     },
     {
       "tick": 320,
@@ -481,7 +514,8 @@
       "avg_speed": 0.7000000000000003,
       "avg_vision": 7.002296411739347,
       "avg_metabolism": 0.14951592667367705,
-      "avg_efficiency": 1.0024042380610638
+      "avg_efficiency": 1.0024042380610638,
+      "species_count": 1
     },
     {
       "tick": 330,
@@ -495,7 +529,8 @@
       "avg_speed": 0.7000000000000002,
       "avg_vision": 7.00237698758985,
       "avg_metabolism": 0.15000000000000016,
-      "avg_efficiency": 1.0024885972912765
+      "avg_efficiency": 1.0024885972912765,
+      "species_count": 1
     },
     {
       "tick": 340,
@@ -509,7 +544,8 @@
       "avg_speed": 0.7000000000000003,
       "avg_vision": 7.002336005045198,
       "avg_metabolism": 0.15000000000000016,
-      "avg_efficiency": 1.002445690441427
+      "avg_efficiency": 1.002445690441427,
+      "species_count": 1
     },
     {
       "tick": 350,
@@ -523,7 +559,8 @@
       "avg_speed": 0.7000000000000002,
       "avg_vision": 7.00237698758985,
       "avg_metabolism": 0.15000000000000016,
-      "avg_efficiency": 1.0024885972912765
+      "avg_efficiency": 1.0024885972912765,
+      "species_count": 1
     },
     {
       "tick": 360,
@@ -537,7 +574,8 @@
       "avg_speed": 0.7000000000000002,
       "avg_vision": 7.0024194337968115,
       "avg_metabolism": 0.15000000000000016,
-      "avg_efficiency": 1.002533036528621
+      "avg_efficiency": 1.002533036528621,
+      "species_count": 1
     },
     {
       "tick": 370,
@@ -551,7 +589,8 @@
       "avg_speed": 0.7000000000000002,
       "avg_vision": 7.012367276665256,
       "avg_metabolism": 0.15000000000000016,
-      "avg_efficiency": 1.002533036528621
+      "avg_efficiency": 1.002533036528621,
+      "species_count": 1
     },
     {
       "tick": 380,
@@ -565,7 +604,8 @@
       "avg_speed": 0.7000000000000001,
       "avg_vision": 7.012825323949154,
       "avg_metabolism": 0.15000000000000016,
-      "avg_efficiency": 1.0026268526963475
+      "avg_efficiency": 1.0026268526963475,
+      "species_count": 1
     },
     {
       "tick": 390,
@@ -579,7 +619,8 @@
       "avg_speed": 0.7000000000000001,
       "avg_vision": 7.013067311193478,
       "avg_metabolism": 0.15000000000000016,
-      "avg_efficiency": 1.0026764159547692
+      "avg_efficiency": 1.0026764159547692,
+      "species_count": 1
     },
     {
       "tick": 400,
@@ -593,7 +634,8 @@
       "avg_speed": 0.7,
       "avg_vision": 7.013579754769693,
       "avg_metabolism": 0.15000000000000013,
-      "avg_efficiency": 1.0027813734431914
+      "avg_efficiency": 1.0027813734431914,
+      "species_count": 1
     },
     {
       "tick": 410,
@@ -607,7 +649,8 @@
       "avg_speed": 0.6999999999999997,
       "avg_vision": 7.014428489442799,
       "avg_metabolism": 0.15000000000000013,
-      "avg_efficiency": 1.0029552092833909
+      "avg_efficiency": 1.0029552092833909,
+      "species_count": 1
     },
     {
       "tick": 420,
@@ -621,7 +664,8 @@
       "avg_speed": 0.6999999999999996,
       "avg_vision": 7.01473547857988,
       "avg_metabolism": 0.15000000000000013,
-      "avg_efficiency": 1.0030180860766547
+      "avg_efficiency": 1.0030180860766547,
+      "species_count": 1
     },
     {
       "tick": 430,
@@ -635,7 +679,8 @@
       "avg_speed": 0.6990362161402991,
       "avg_vision": 7.015055815070746,
       "avg_metabolism": 0.15000000000000013,
-      "avg_efficiency": 1.0030836966435384
+      "avg_efficiency": 1.0030836966435384,
+      "species_count": 1
     },
     {
       "tick": 440,
@@ -649,7 +694,8 @@
       "avg_speed": 0.6990362161402991,
       "avg_vision": 7.015055815070746,
       "avg_metabolism": 0.15000000000000013,
-      "avg_efficiency": 1.006186775818629
+      "avg_efficiency": 1.006186775818629,
+      "species_count": 1
     },
     {
       "tick": 450,
@@ -663,7 +709,8 @@
       "avg_speed": 0.6990362161402991,
       "avg_vision": 7.015055815070746,
       "avg_metabolism": 0.15000000000000013,
-      "avg_efficiency": 1.006186775818629
+      "avg_efficiency": 1.006186775818629,
+      "species_count": 1
     },
     {
       "tick": 460,
@@ -677,7 +724,8 @@
       "avg_speed": 0.6990362161402991,
       "avg_vision": 7.015055815070746,
       "avg_metabolism": 0.15000000000000013,
-      "avg_efficiency": 1.006186775818629
+      "avg_efficiency": 1.006186775818629,
+      "species_count": 1
     },
     {
       "tick": 470,
@@ -691,7 +739,8 @@
       "avg_speed": 0.6990147987211947,
       "avg_vision": 7.015390388738985,
       "avg_metabolism": 0.1500000000000001,
-      "avg_efficiency": 1.0063242597257096
+      "avg_efficiency": 1.0063242597257096,
+      "species_count": 1
     },
     {
       "tick": 480,
@@ -705,7 +754,8 @@
       "avg_speed": 0.6990362161402991,
       "avg_vision": 7.0301116301414925,
       "avg_metabolism": 0.15000000000000013,
-      "avg_efficiency": 1.0105142029214893
+      "avg_efficiency": 1.0105142029214893,
+      "species_count": 1
     },
     {
       "tick": 490,
@@ -719,7 +769,8 @@
       "avg_speed": 0.6990362161402991,
       "avg_vision": 7.0301116301414925,
       "avg_metabolism": 0.15000000000000013,
-      "avg_efficiency": 1.0105142029214893
+      "avg_efficiency": 1.0105142029214893,
+      "species_count": 1
     },
     {
       "tick": 500,
@@ -733,7 +784,8 @@
       "avg_speed": 0.6990567221798673,
       "avg_vision": 7.0294709571597584,
       "avg_metabolism": 0.15000000000000013,
-      "avg_efficiency": 1.0102904964763513
+      "avg_efficiency": 1.0102904964763513,
+      "species_count": 1
     }
   ],
   "population": 47,

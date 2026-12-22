@@ -222,7 +222,7 @@ func (s *Store) SaveSnapshot(runID string, tick uint64, stateJSON []byte, checks
 		traits, _ := json.Marshal(map[string]float64{
 			"avg_speed": m.AvgSpeed, "avg_vision": m.AvgVision,
 			"avg_metabolism": m.AvgMetabolism, "avg_efficiency": m.AvgEfficiency,
-			"median_energy": m.MedianEnergy, "food_eaten": m.FoodEaten,
+			"median_energy": m.MedianEnergy, "food_eaten": m.FoodEaten, "species_count": float64(m.SpeciesCount),
 		})
 		if _, err := mStmt.Exec(runID, int64(m.Tick), m.Population, int64(m.Births), int64(m.Deaths),
 			m.AvgEnergy, m.FoodTotal, string(traits)); err != nil {
