@@ -1,4 +1,4 @@
-.PHONY: build test vet fmt cover bench check demo run web-install web-build web-test clean
+.PHONY: build test vet fmt cover bench check demo run web-install web-build web-test py-test clean
 
 build:
 	mkdir -p bin
@@ -22,6 +22,9 @@ check:
 
 web-test:
 	cd web && npm test
+
+py-test:
+	python3 -m unittest discover -s tools/analysis -v
 
 fmt:
 	gofmt -w cmd internal
