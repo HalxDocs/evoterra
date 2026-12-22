@@ -30,3 +30,7 @@ data/
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
