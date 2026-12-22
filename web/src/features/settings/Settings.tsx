@@ -2,6 +2,7 @@
 // export actions for the active run (blueprint §2/§10/§14).
 import type { Run } from '../../types';
 import type { RunController } from '../../hooks/useRun';
+import { StorageStats } from './StorageStats';
 
 interface Props {
   run: Run | null;
@@ -29,6 +30,13 @@ export function Settings({ run, controller }: Props) {
           <dt className="muted">PRNG</dt><dd style={{ margin: 0 }}>PCG32 (state snapshot-able)</dd>
           <dt className="muted">tick order</dt><dd style={{ margin: 0 }}>regrowth → perceive → move → eat → metabolise → reproduce → age/die</dd>
         </dl>
+      </section>
+      <section className="panel" style={{ padding: 16 }}>
+        <h3 style={{ marginTop: 0, fontSize: 14 }}>Local database</h3>
+        <StorageStats />
+        <p className="muted" style={{ fontSize: 11, marginBottom: 0 }}>
+          Snapshots keep the newest five per run; metrics and events are the durable experiment record.
+        </p>
       </section>
       <section className="panel" style={{ padding: 16 }}>
         <h3 style={{ marginTop: 0, fontSize: 14 }}>Resource limits</h3>
