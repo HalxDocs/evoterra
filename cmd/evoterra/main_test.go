@@ -2,12 +2,14 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"net/http"
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestDemoTextOutput(t *testing.T) {
@@ -123,5 +125,21 @@ func TestNewServerHasDefensiveTimeouts(t *testing.T) {
 	}
 	if srv.Addr != "127.0.0.1:0" {
 		t.Fatalf("addr not applied: %q", srv.Addr)
+	}
+}
+
+// TestServeShutsDownGracefully starts the real server on an ephemeral port and
+// cancels its context, expecting a clean nil return (graceful shutdown).
+func TestServeShutsDownGracefully(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	defer cancel()
+	dbPath := t.TempDir() + "/serve.db"
+	start := time.Now()
+	err := serve(ctx, []string{"--addr", "127.0.0.1:0", "--db", dbPath, "--web", t.TempDir()})
+	if err != nil {
+		t.Fatalf("serve returned %v, want nil after shutdown", err)
+	}
+	if elapsed := time.Since(start); elapsed > 5*time.Second {
+		t.Fatalf("shutdown took %v", elapsed)
 	}
 }
