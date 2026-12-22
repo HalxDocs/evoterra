@@ -141,3 +141,25 @@ func TestStoreRejectsCorruptedConfigJSON(t *testing.T) {
 		t.Fatal("list must surface the corrupted row error")
 	}
 }
+
+func TestStoreSnapshotRetentionKeepsNewest(t *testing.T) {
+	s, _ := Open(":memory:")
+	defer s.Close()
+	_ = s.CreateRun(newRun("retain"))
+	for tick := uint64(1); tick <= 8; tick++ {
+		if err := s.SaveSnapshot("retain", tick, []byte(`{"tick":1}`), "sum", nil, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var count int
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM snapshots WHERE run_id='retain'`).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
+	if count != MaxSnapshotsPerRun {
+		t.Fatalf("retained %d snapshots, want %d", count, MaxSnapshotsPerRun)
+	}
+	_, tick, ok, err := s.LatestSnapshot("retain")
+	if err != nil || !ok || tick != 8 {
+		t.Fatalf("latest snapshot must survive pruning: tick=%d ok=%v err=%v", tick, ok, err)
+	}
+}
