@@ -171,3 +171,16 @@ func TestRunConcurrentAccessRaceSafe(t *testing.T) {
 		t.Fatalf("pause: %v", err)
 	}
 }
+
+func TestServiceListInCreationOrder(t *testing.T) {
+	s := newTestService(t)
+	if got := s.List(); len(got) != 0 {
+		t.Fatalf("fresh service must list nothing, got %d", len(got))
+	}
+	a, _ := s.CreateRun("a", "balanced-meadow", 1, nil)
+	b, _ := s.CreateRun("b", "fast-world", 2, nil)
+	list := s.List()
+	if len(list) != 2 || list[0].ID != a.ID || list[1].ID != b.ID {
+		t.Fatalf("runs must list in creation order, got %v then %v", list[0].ID, list[1].ID)
+	}
+}
