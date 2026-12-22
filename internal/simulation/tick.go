@@ -23,9 +23,11 @@ func (w *World) TickOnce() {
 	// 1. Food regrowth (external energy input, tracked).
 	factor := w.SeasonFactor()
 	if cfg.SeasonPeriod > 0 {
-		// Record band changes only at quarter phases to keep log readable.
-		if w.Tick%(cfg.SeasonPeriod/4+1) == 0 {
-			w.emit(Event{Type: EventSeasonShift, Detail: seasonBand(factor)})
+		// Emit exactly on band transitions (plenty → normal → lean → famine…),
+		// never on a modulo schedule: a short period would flood the log.
+		if band := seasonBand(factor); band != w.lastSeasonBand {
+			w.lastSeasonBand = band
+			w.emit(Event{Type: EventSeasonShift, Detail: band})
 		}
 	}
 	for _, f := range w.Food {

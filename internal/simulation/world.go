@@ -13,6 +13,9 @@ const (
 	MaxOrganismsCap                = 5000
 	MaxFoodPatches                 = 2000
 	MinFoodPatches                 = 1
+	// MinSeasonPeriod avoids degenerate season cycles (event churn, phase
+	// rounding); 0 still means "no seasons".
+	MinSeasonPeriod = 10
 )
 
 // WorldConfig is the complete, serialisable configuration of a run.
@@ -118,8 +121,13 @@ func (c WorldConfig) Validate() error {
 	if c.MetricsEveryNTicks == 0 || c.MetricsEveryNTicks > 100000 {
 		return bad("metrics_every_n_ticks %d outside [1,100000]", c.MetricsEveryNTicks)
 	}
-	if c.SeasonPeriod > 0 && (c.SeasonMinFactor < 0 || c.SeasonMinFactor > 1) {
-		return bad("season_min_factor %v outside [0,1]", c.SeasonMinFactor)
+	if c.SeasonPeriod > 0 {
+		if c.SeasonPeriod < MinSeasonPeriod {
+			return bad("season_period %d below minimum %d (0 disables seasons)", c.SeasonPeriod, MinSeasonPeriod)
+		}
+		if c.SeasonMinFactor < 0 || c.SeasonMinFactor > 1 {
+			return bad("season_min_factor %v outside [0,1]", c.SeasonMinFactor)
+		}
 	}
 	if c.SpeciationThreshold < 0 || c.SpeciationThreshold > 1 {
 		return bad("speciation_threshold %v outside [0,1]", c.SpeciationThreshold)
@@ -148,6 +156,7 @@ type World struct {
 	foodRegrown    float64 // external energy input, tracked for honesty
 	events         []Event
 	metrics        []MetricsSample
+	lastSeasonBand string
 	species        []SpeciesRecord
 	nextSpeciesID  uint64
 	// per-interval counters reset at each metrics sample
@@ -203,6 +212,9 @@ func NewWorld(seed int64, cfg WorldConfig) (*World, error) {
 		ref = w.Organisms[0].Genome
 	}
 	w.species = append(w.species, SpeciesRecord{ID: "sp-1", FounderGenome: ref})
+	if cfg.SeasonPeriod > 0 {
+		w.lastSeasonBand = seasonBand(w.SeasonFactor())
+	}
 	w.sampleMetrics()
 	return w, nil
 }
