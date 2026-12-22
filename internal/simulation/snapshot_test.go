@@ -134,3 +134,26 @@ func BenchmarkTick5kOrganisms(b *testing.B) {
 		w.TickOnce()
 	}
 }
+
+// BenchmarkTickSpeciationHeavy measures the tick loop once many species have
+// accumulated: classification scans the registry per birth, so this is the
+// worst-case cost that must stay bounded.
+func BenchmarkTickSpeciationHeavy(b *testing.B) {
+	cfg := DefaultWorldConfig()
+	cfg.FounderGenome.MutationRate = 0.25
+	cfg.FoodPatches = 300
+	cfg.FoodRegrowthPerTick = 2
+	cfg.SpeciationThreshold = 0.06
+	w, err := NewWorld(0, cfg)
+	if err != nil {
+		b.Fatal(err)
+	}
+	for i := 0; i < 600; i++ { // warm up: hundreds of species registered
+		w.TickOnce()
+	}
+	b.ReportMetric(float64(len(w.Species())), "species")
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		w.TickOnce()
+	}
+}
