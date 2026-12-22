@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -705,3 +706,44 @@ func TestAPIImportSnapshotRoundTrip(t *testing.T) {
 		t.Fatalf("garbage import: %d %+v", resp.StatusCode, body)
 	}
 }
+
+// TestAPIConcurrentReadsDuringStepping exercises the run lock from many
+// readers while the world advances (meaningful under -race).
+func TestAPIConcurrentReadsDuringStepping(t *testing.T) {
+	srv := testServer(t)
+	_, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "fast-world", "seed": 2})
+	id := created["id"].(string)
+
+	done := make(chan error, 8)
+	for i := 0; i < 8; i++ {
+		go func() {
+			for j := 0; j < 15; j++ {
+				resp, err := http.Get(srv.URL + "/api/runs/" + id + "/snapshot")
+				if err != nil {
+					done <- err
+					return
+				}
+				var body map[string]any
+				_ = json.NewDecoder(resp.Body).Decode(&body)
+				resp.Body.Close()
+				if _, ok := body["organisms"]; !ok {
+					done <- errMissingOrganisms
+					return
+				}
+			}
+			done <- nil
+		}()
+	}
+	for i := 0; i < 5; i++ {
+		if code, _ := doJSON(t, "POST", srv.URL+"/api/runs/"+id+"/step", map[string]any{"ticks": 4}); code != 200 {
+			t.Fatalf("step %d failed", i)
+		}
+	}
+	for i := 0; i < 8; i++ {
+		if err := <-done; err != nil {
+			t.Fatalf("concurrent reader: %v", err)
+		}
+	}
+}
+
+var errMissingOrganisms = fmt.Errorf("snapshot missing organisms")
