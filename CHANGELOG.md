@@ -12,6 +12,8 @@ versioning [SemVer](https://semver.org/).
 - Event-timeline type filters with counts in Analytics, a "current action"
   readout (action, food target, heading) in the inspector, and a full snapshot
   JSON download in Settings.
+- Runs restored without a snapshot are flagged `rebuilt` in the API and marked
+  in the UI, and pausing now autosaves so progress survives restarts.
 - `make cover` (cross-package coverage) and `make bench` targets.
 - Coverage-driven tests: run listing order, season-shift events, graceful
   shutdown on a real listener, CORS preflight origins, storage open failures
