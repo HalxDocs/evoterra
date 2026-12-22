@@ -25,6 +25,7 @@ human-readable message; never a stack trace.
 | `GET /api/runs/{id}/export?format=json\|csv` | Export config + metrics |
 | `GET /api/runs/{id}/stream` | SSE stream of snapshots (`text/event-stream`, ~5/s) |
 | `GET /api/presets` | List experiment presets with differing parameters |
+| `POST /api/sweeps` | Run a bounded seed sweep (`preset`, `seeds` ≤ 20, `first_seed`, `ticks` ≤ 2000) → per-seed rows + aggregates |
 
 Create run request:
 
