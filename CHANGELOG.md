@@ -9,6 +9,10 @@ versioning [SemVer](https://semver.org/).
 
 - `evoterra sweep` CLI: run one preset across N consecutive seeds and aggregate
   population mean/std, extinction rate and per-seed rows (table/JSON/CSV).
+- Batch runner in the engine (`simulation.RunSweep`, shared by the CLI) and a
+  bounded `POST /api/sweeps` endpoint (≤ 20 seeds, ≤ 2000 ticks).
+- Batch sweep panel on the Experiments screen with aggregate chips and a
+  per-seed table.
 - Organism lineage endpoint and inspector ancestor chain (bounded by the event
   window; roots labelled `founder`).
 - Session-runs switcher in Experiments for controlled comparisons.

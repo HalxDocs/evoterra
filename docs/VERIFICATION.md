@@ -39,6 +39,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Multi-run switcher | 9 session runs listed, reopening an older run works |
 | Trait histogram selector | switching to Vision updates the chart label |
 | Lineage chain | gen-2 organism shows `#124 born t66` → `#19 founder` |
+| Batch sweep panel | 4 Fast World seeds → 4 rows + extinction/mean chips |
 | Tablet 900×760 | rail collapses to 56 px icons, inspector stacks, no horizontal overflow |
 | Debug overlay | draw latency ~1.2 ms, draw rate, entity counts |
 
