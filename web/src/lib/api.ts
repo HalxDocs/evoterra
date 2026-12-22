@@ -66,7 +66,7 @@ export const api = {
 
   organism: (id: string, oid: number) => request<OrganismDetail>(`/runs/${id}/organisms/${oid}`),
 
-  sweep: (req: { preset: string; seeds: number; ticks: number; first_seed?: number }) =>
+  sweep: (req: { preset: string; seeds: number; ticks: number; first_seed?: number; config?: WorldConfig }) =>
     post<{ summary: SweepSummary; runs: SweepRow[] }>('/sweeps', req),
 
   lineage: (id: string, oid: number) =>

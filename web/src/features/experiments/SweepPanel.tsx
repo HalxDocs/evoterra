@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError } from '../../lib/api';
 import { fmt } from '../../lib/format';
-import type { Preset, SweepRow, SweepSummary } from '../../types';
+import type { Preset, SweepRow, SweepSummary, WorldConfig } from '../../types';
 
 interface Props {
   presets: Preset[];
@@ -16,6 +16,9 @@ export function SweepPanel({ presets }: Props) {
   const [preset, setPreset] = useState('balanced-meadow');
   const [seeds, setSeeds] = useState(5);
   const [ticks, setTicks] = useState(300);
+  // Empty string = use the preset value; numbers sweep a parameter.
+  const [foodOverride, setFoodOverride] = useState('');
+  const [mutationOverride, setMutationOverride] = useState('');
   const [rows, setRows] = useState<SweepRow[]>([]);
   const [summary, setSummary] = useState<SweepSummary | null>(null);
   const [loading, setLoading] = useState(false);
@@ -25,13 +28,23 @@ export function SweepPanel({ presets }: Props) {
   useEffect(() => {
     setRows([]);
     setSummary(null);
-  }, [preset, seeds, ticks]);
+  }, [preset, seeds, ticks, foodOverride, mutationOverride]);
+
+  // Build the config override only for the parameters the user changed.
+  const buildConfig = (): WorldConfig | undefined => {
+    const base = presets.find((p) => p.name === preset);
+    if (!base || (foodOverride === '' && mutationOverride === '')) return undefined;
+    const cfg: WorldConfig = { ...base.config, founder_genome: { ...base.config.founder_genome } };
+    if (foodOverride !== '') cfg.food_patches = Number(foodOverride);
+    if (mutationOverride !== '') cfg.founder_genome.mutation_rate = Number(mutationOverride);
+    return cfg;
+  };
 
   const runSweep = async () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await api.sweep({ preset, seeds, ticks, first_seed: 1 });
+      const result = await api.sweep({ preset, seeds, ticks, first_seed: 1, config: buildConfig() });
       setRows(result.runs);
       setSummary(result.summary);
     } catch (e) {
@@ -60,6 +73,12 @@ export function SweepPanel({ presets }: Props) {
         <label className="label" htmlFor="sweep-ticks">Ticks</label>
         <input id="sweep-ticks" type="number" min={0} max={MAX_TICKS} value={ticks}
           onChange={(e) => setTicks(Math.max(0, Math.min(MAX_TICKS, Number(e.target.value))))} style={{ width: 90 }} />
+        <label className="label" htmlFor="sweep-food">Food patches</label>
+        <input id="sweep-food" type="number" min={1} max={2000} placeholder="preset" value={foodOverride}
+          onChange={(e) => setFoodOverride(e.target.value)} style={{ width: 80 }} />
+        <label className="label" htmlFor="sweep-mutation">Mutation</label>
+        <input id="sweep-mutation" type="number" min={0} max={0.25} step={0.01} placeholder="preset" value={mutationOverride}
+          onChange={(e) => setMutationOverride(e.target.value)} style={{ width: 80 }} />
         <button className="primary" onClick={() => void runSweep()} disabled={loading}>
           {loading ? 'Running…' : 'Run sweep'}
         </button>
