@@ -3,6 +3,24 @@
 All notable changes to EvoTerra. Format: [Keep a Changelog](https://keepachangelog.com/),
 versioning [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `make cover` (cross-package coverage) and `make bench` targets.
+- Coverage-driven tests: run listing order, season-shift events, and graceful
+  shutdown exercised on a real ephemeral listener.
+- API snapshot-construction benchmark.
+
+### Fixed
+
+- The web UI could briefly show a stale world frame when a snapshot request
+  was still in flight during a reset; a generation guard now discards it.
+
+### Removed
+
+- Dead code: unused RNG helpers and a superseded species lookup.
+
 ## [0.2.0] — 2026-12-22
 
 ### Added
