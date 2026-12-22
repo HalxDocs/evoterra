@@ -115,3 +115,26 @@ func TestMutateWithChangesReport(t *testing.T) {
 		t.Fatalf("Mutate and MutateWithChanges diverged: %+v vs %+v", a, b)
 	}
 }
+
+// FuzzGenomeClampAlwaysValid: whatever numbers arrive, a clamped genome must
+// validate. Run: go test -fuzz FuzzGenomeClampAlwaysValid ./internal/simulation
+func FuzzGenomeClampAlwaysValid(f *testing.F) {
+	d := DefaultGenome()
+	f.Add(d.Speed, d.Vision, d.Metabolism, d.Efficiency, d.ReproductionThreshold, float64(d.MaxAge), d.MutationRate)
+	f.Add(math.NaN(), math.Inf(1), -1.0, 0.0, 1e9, 500.0, 2.0)
+	f.Add(math.Inf(-1), 7.0, math.NaN(), 1.0, -5.0, 0.0, math.NaN())
+	f.Fuzz(func(t *testing.T, speed, vision, metabolism, efficiency, threshold, maxAge, mutationRate float64) {
+		// Guard the float→uint32 conversion (undefined for NaN/huge values
+		// by the Go spec) so the fuzz target stays portable; MaxAge range
+		// handling has its own deterministic cases above.
+		age := int64(MaxAgeMin)
+		if !math.IsNaN(maxAge) && !math.IsInf(maxAge, 0) {
+			age = int64(math.Max(float64(MaxAgeMin), math.Min(float64(MaxAgeMax), maxAge)))
+		}
+		g := Genome{Speed: speed, Vision: vision, Metabolism: metabolism, Efficiency: efficiency,
+			ReproductionThreshold: threshold, MaxAge: uint32(age), MutationRate: mutationRate}.Clamp()
+		if err := g.Validate(); err != nil {
+			t.Fatalf("clamped genome must validate: %v (%+v)", err, g)
+		}
+	})
+}
