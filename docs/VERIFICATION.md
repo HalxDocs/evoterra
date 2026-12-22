@@ -62,6 +62,11 @@ Re-verify any time with `./scripts/check.sh`.
 
 Screenshots of the verified states live in `docs/screenshots/`.
 
+Release smoke (one script, v0.3.0 build, zero console errors): first-run
+seeding → CREATED; Space start → 36 ticks → Space pause → PAUSED; Step → tick
++1 exactly; census row → inspector with traits and lineage; Analytics → 6
+charts + peak marker; Experiments sweep → 5 rows + aggregate summary.
+
 ## Performance (this laptop, Intel i5-8265U)
 
 | Benchmark | Result |
