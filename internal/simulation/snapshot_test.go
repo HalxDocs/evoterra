@@ -110,3 +110,27 @@ func BenchmarkSpatialQuery(b *testing.B) {
 		_ = grid.nearestFoodWithin(400, 300, 7)
 	}
 }
+
+// BenchmarkTick5kOrganisms explores the blueprint's 5,000-organism target
+// without promising it: the loop is measured at the hard cap.
+func BenchmarkTick5kOrganisms(b *testing.B) {
+	cfg := DefaultWorldConfig()
+	cfg.InitialOrganisms = 1
+	cfg.MaxOrganisms = MaxOrganismsCap
+	cfg.FoodPatches = 400
+	w, _ := NewWorld(481029, cfg)
+	// Fill to the hard cap directly: this benchmark measures the tick loop,
+	// not the time it takes natural reproduction to reach the cap.
+	seed := w.Organisms[0]
+	for len(w.Organisms) < MaxOrganismsCap {
+		cp := *seed
+		cp.ID = uint64(len(w.Organisms) + 1)
+		cp.X = w.RNG.Range(0, cfg.Width)
+		cp.Y = w.RNG.Range(0, cfg.Height)
+		w.Organisms = append(w.Organisms, &cp)
+	}
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		w.TickOnce()
+	}
+}
