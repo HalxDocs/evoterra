@@ -49,6 +49,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Settings database footprint | row counts per table render from `/api/stats` |
 | Speciation | forced-threshold run shows 7 species (`sp-1`…`sp-11`) rendered in distinct colours |
 | Compare runs | two live runs charted side by side; 6 differing parameters listed |
+| Event timeline filter | 3 type chips on a 300-tick run; filtering keeps only the chosen type |
 | Download links | export anchors carry `href` + `download`, no nested interactive elements |
 | Tablet 900×760 | rail collapses to 56 px icons, inspector stacks, no horizontal overflow |
 | Debug overlay | draw latency ~1.2 ms, draw rate, entity counts |
