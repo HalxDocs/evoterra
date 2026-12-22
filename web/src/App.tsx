@@ -89,7 +89,7 @@ export default function App() {
                 </div>
               </div>
             )}
-            {screen === 'analytics' && <div style={{ flex: 1, minHeight: 0, display: 'flex' }}><Analytics run={run} /></div>}
+            {screen === 'analytics' && <div style={{ flex: 1, minHeight: 0, display: 'flex' }}><Analytics run={run} snapshot={snapshot} /></div>}
             {screen === 'experiments' && <div style={{ flex: 1, minHeight: 0, display: 'flex' }}><Experiments controller={controller} /></div>}
             {screen === 'settings' && <div style={{ flex: 1, minHeight: 0, display: 'flex' }}><Settings run={run} controller={controller} /></div>}
           </div>

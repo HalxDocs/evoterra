@@ -8,10 +8,12 @@ import { api } from '../../lib/api';
 import { downsample, histogram, histogramLabels } from '../../lib/series';
 import { fmt } from '../../lib/format';
 import { palette } from '../../styles/tokens';
-import type { MetricsSample, Run } from '../../types';
+import { speciesColor } from '../../lib/biology';
+import type { MetricsSample, Run, Snapshot } from '../../types';
 
 interface Props {
   run: Run | null;
+  snapshot?: Snapshot | null;
 }
 
 const MAX_POINTS = 240;
@@ -26,7 +28,7 @@ const TRAITS = {
 
 type TraitKey = keyof typeof TRAITS;
 
-export function Analytics({ run }: Props) {
+export function Analytics({ run, snapshot }: Props) {
   const [metrics, setMetrics] = useState<MetricsSample[]>([]);
   const [traitKey, setTraitKey] = useState<TraitKey>('speed');
   const events = useEvents(run?.id ?? null, 3000, 100);
@@ -62,6 +64,18 @@ export function Analytics({ run }: Props) {
       values: [{ label: 'samples', color: palette.mint, value: count }],
     }));
   }, [points, traitKey]);
+
+  const speciesRows = useMemo(() => {
+    if (!snapshot) return [];
+    const living = new Map<string, number>();
+    for (const o of snapshot.organisms) living.set(o.species_id, (living.get(o.species_id) ?? 0) + 1);
+    const total = snapshot.organisms.length;
+    return snapshot.species.map((sp) => ({
+      ...sp,
+      population: living.get(sp.id) ?? 0,
+      share: total > 0 ? (living.get(sp.id) ?? 0) / total : 0,
+    }));
+  }, [snapshot]);
 
   const peak = useMemo(() => {
     if (points.length === 0) return null;
@@ -145,6 +159,36 @@ export function Analytics({ run }: Props) {
           groups={traitHistogram}
         />
       </section>
+      {speciesRows.length > 0 && (
+        <section className="panel" style={{ gridColumn: '1 / -1', padding: 12 }}>
+          <div className="label" style={{ marginBottom: 8 }}>Species · {speciesRows.length} registered</div>
+          <table className="mono" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+            <thead>
+              <tr style={{ color: 'var(--muted)', textAlign: 'left' }}>
+                <th style={{ padding: '3px 8px' }}>species</th>
+                <th style={{ padding: '3px 8px' }}>living</th>
+                <th style={{ padding: '3px 8px' }}>share</th>
+                <th style={{ padding: '3px 8px' }}>parent</th>
+                <th style={{ padding: '3px 8px' }}>founded t</th>
+              </tr>
+            </thead>
+            <tbody>
+              {speciesRows.map((sp) => (
+                <tr key={sp.id} style={{ borderTop: '1px solid var(--border)' }}>
+                  <td style={{ padding: '3px 8px' }}>
+                    <span aria-hidden="true" style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: speciesColor(sp.id), marginRight: 6 }} />
+                    <span style={{ color: sp.population > 0 ? 'var(--mint)' : 'var(--muted)' }}>{sp.id}</span>
+                  </td>
+                  <td style={{ padding: '3px 8px' }}>{sp.population}</td>
+                  <td style={{ padding: '3px 8px' }}>{(sp.share * 100).toFixed(1)}%</td>
+                  <td style={{ padding: '3px 8px' }}>{sp.parent_id ?? 'founder'}</td>
+                  <td style={{ padding: '3px 8px' }}>{sp.born_tick}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
       <section style={{ gridColumn: '1 / -1' }}>
         <div className="label" style={{ marginBottom: 8 }}>Event timeline</div>
         <ol className="mono" style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 180, overflowY: 'auto', fontSize: 12 }}>
