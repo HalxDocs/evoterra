@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import type { RunController } from '../../hooks/useRun';
 import { diffConfig } from '../../lib/configDiff';
+import { ComparePanel } from './ComparePanel';
 import { SweepPanel } from './SweepPanel';
 import type { Preset, WorldConfig } from '../../types';
 
@@ -184,7 +185,8 @@ export function Experiments({ controller }: Props) {
           </table>
         </section>
       )}
-      <div style={{ marginBottom: 14 }}>
+      <div style={{ display: 'grid', gap: 14, marginBottom: 14 }}>
+        <ComparePanel runs={runs} />
         <SweepPanel presets={presets} />
       </div>
       {presets.length === 0 && (
