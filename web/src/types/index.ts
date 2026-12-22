@@ -128,6 +128,29 @@ export interface SimEvent {
   detail?: string;
 }
 
+export interface SweepRow {
+  seed: number;
+  population: number;
+  births: number;
+  deaths: number;
+  extinct: boolean;
+  food_eaten: number;
+  avg_energy: number;
+}
+
+export interface SweepSummary {
+  seeds: number;
+  ticks: number;
+  preset: string;
+  mean_population: number;
+  std_population: number;
+  mean_births: number;
+  mean_deaths: number;
+  mean_food_eaten: number;
+  extinction_rate: number;
+  surviving_seeds: number;
+}
+
 export interface LineageNode {
   id: number;
   parent_id: number;
