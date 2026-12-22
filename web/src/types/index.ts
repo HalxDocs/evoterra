@@ -47,6 +47,7 @@ export interface MetricsSample {
   avg_vision: number;
   avg_metabolism: number;
   avg_efficiency: number;
+  species_count: number;
 }
 
 export interface WorldConfig {
