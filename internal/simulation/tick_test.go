@@ -326,3 +326,46 @@ func TestDeathPrecedenceStarvationOverOldAge(t *testing.T) {
 		t.Fatalf("want exactly one starvation death, got %v", causes)
 	}
 }
+
+// TestMultiTickEnergyAndFoodConservation tracks exact accounting over 50 ticks:
+// every energy change is explained by eaten food (× efficiency, capped at
+// capacity) minus metabolism, and the food patch balance equals initial +
+// regrowth − eaten. This is the blueprint's "no hidden energy creation" rule.
+func TestMultiTickEnergyAndFoodConservation(t *testing.T) {
+	cfg := testConfig()
+	cfg.InitialOrganisms = 1
+	cfg.FoodPatches = 1
+	w := mustWorld(t, 3, cfg)
+	o := w.Organisms[0]
+	f := w.Food[0]
+	f.X, f.Y = o.X, o.Y
+	f.Amount = f.Capacity
+	o.Energy = 20
+	o.Genome.ReproductionThreshold = ReproductionThresholdMax // no births
+	initialFood := f.Amount
+
+	_, _, eaten0, regrown0 := w.Totals()
+	for i := 0; i < 50; i++ {
+		prevEnergy := o.Energy
+		w.TickOnce()
+		_, _, eatenAfter, _ := w.Totals()
+		gained := (eatenAfter - eaten0) * o.Genome.Efficiency
+		want := prevEnergy + (eatenAfter-eaten0)*o.Genome.Efficiency - o.Genome.Metabolism
+		// movement cost is zero while eating in place (distance 0)
+		if want > cfg.EnergyCapacity {
+			want = cfg.EnergyCapacity
+		}
+		if math.Abs(o.Energy-want) > 1e-9 {
+			t.Fatalf("tick %d: energy %v, want %v (gained %v)", i, o.Energy, want, gained)
+		}
+		eaten0 = eatenAfter
+	}
+	_, _, eatenTotal, regrownTotal := w.Totals()
+	wantFood := initialFood + (regrownTotal - regrown0) - eatenTotal
+	if math.Abs(f.Amount-wantFood) > 1e-9 {
+		t.Fatalf("food %v, want %v (= initial + regrown − eaten)", f.Amount, wantFood)
+	}
+	if eatenTotal <= 0 || regrownTotal <= regrown0 {
+		t.Fatalf("expected real eating and regrowth, eaten=%v regrown=%v", eatenTotal, regrownTotal)
+	}
+}
