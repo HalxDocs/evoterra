@@ -36,12 +36,15 @@ type SweepSummary struct {
 	SurvivingSeeds int     `json:"surviving_seeds"`
 }
 
-// SweepRequest configures a batch run.
+// SweepRequest configures a batch run. Config, when set, replaces the
+// preset configuration entirely (validated like any world config), which is
+// what makes parameter sweeps possible, not just seed sweeps.
 type SweepRequest struct {
-	Preset    string `json:"preset"`
-	Seeds     int    `json:"seeds"`
-	FirstSeed int64  `json:"first_seed"`
-	Ticks     int    `json:"ticks"`
+	Preset    string       `json:"preset"`
+	Seeds     int          `json:"seeds"`
+	FirstSeed int64        `json:"first_seed"`
+	Ticks     int          `json:"ticks"`
+	Config    *WorldConfig `json:"config,omitempty"`
 }
 
 // RunSweep runs one preset across consecutive seeds and aggregates outcomes.
@@ -60,10 +63,17 @@ func RunSweep(req SweepRequest) ([]SweepRow, SweepSummary, error) {
 	if req.Ticks < 0 || req.Ticks > MaxSweepTicks {
 		return nil, SweepSummary{}, fmt.Errorf("ticks %d outside [0,%d]", req.Ticks, MaxSweepTicks)
 	}
+	cfg := preset.Config
+	if req.Config != nil {
+		cfg = *req.Config
+		if err := cfg.Validate(); err != nil {
+			return nil, SweepSummary{}, fmt.Errorf("sweep config: %w", err)
+		}
+	}
 	rows := make([]SweepRow, 0, req.Seeds)
 	for i := 0; i < req.Seeds; i++ {
 		seed := req.FirstSeed + int64(i)
-		w, err := NewWorld(seed, preset.Config)
+		w, err := NewWorld(seed, cfg)
 		if err != nil {
 			return nil, SweepSummary{}, err
 		}
