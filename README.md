@@ -60,6 +60,10 @@ Balanced Meadow · Scarce Resources · Fast World · High Mutation · Short Seas
 
 ## Screenshots
 
+![EvoTerra demo: a Fast World run growing from 100 to 680 organisms](docs/demo.gif)
+
+_Demo: Fast World, seed 746529 — the population spreads and grows over ~320 ticks._
+
 | Running world | Organism inspector |
 |---|---|
 | ![World Lab with a running simulation](docs/screenshots/running-world.png) | ![Organisms census with inspector](docs/screenshots/organisms-inspector.png) |
