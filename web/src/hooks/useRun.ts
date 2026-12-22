@@ -52,23 +52,28 @@ export function useRun(): RunController {
   }, [refreshRuns]);
 
   // Poll the render snapshot; pauses automatically on failure.
+  // A generation counter discards responses that were already in flight when
+  // the world changed underneath them (reset keeps the same run id, so the
+  // runId effect alone would not cancel the old request).
   const runId = run?.id ?? null;
   const pollRef = useRef<number | null>(null);
+  const generationRef = useRef(0);
   useEffect(() => {
     if (!runId) {
       setSnapshot(null);
       return;
     }
     let cancelled = false;
+    const generation = generationRef.current;
     const poll = async () => {
       try {
         const snap = await api.snapshot(runId);
-        if (!cancelled) {
+        if (!cancelled && generation === generationRef.current) {
           setSnapshot(snap);
           setRun((prev) => (prev ? { ...prev, status: snap.status, tick: snap.tick, population: snap.organisms.length } : prev));
         }
       } catch (e) {
-        if (!cancelled) setError(e instanceof ApiError ? e.message : String(e));
+        if (!cancelled && generation === generationRef.current) setError(e instanceof ApiError ? e.message : String(e));
       }
     };
     void poll();
@@ -128,6 +133,10 @@ export function useRun(): RunController {
     () =>
       guard(async () => {
         if (!run) return;
+        // Invalidate in-flight polls and drop the stale frame immediately:
+        // the reset world restarts at tick 0.
+        generationRef.current++;
+        setSnapshot(null);
         const updated = await api.reset(run.id);
         setRun(updated);
         setSavedAt(null);
