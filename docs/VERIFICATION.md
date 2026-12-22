@@ -11,6 +11,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Race detector, all packages | `go test -race ./...` | green (~44 s) |
 | Module tidiness | `go mod tidy -diff` | clean |
 | Python analysis tests | `make py-test` | 9 passed |
+| Plugin contract | `plugin_test.go`, `examples/conservation` tests | green |
 | Cross-package statement coverage | `make cover` | 89.6% |
 | Static analysis | `go vet ./...` + `staticcheck -checks=all ./...` | clean |
 | Determinism: same seed+config ⇒ same hash at checkpoints | `TestDeterminismSameSeedSameHashDifferentSeedDiffers` | green |

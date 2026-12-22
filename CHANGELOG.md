@@ -12,6 +12,9 @@ versioning [SemVer](https://semver.org/).
 - Event-timeline type filters with counts, a population-peak marker, a
   "current action" readout (action, food target, heading) in the inspector,
   and the live state hash in Settings.
+- Plugin/modding API (Go): `simulation.Plugin` hooks at tick start, birth,
+  death and tick end, with `PluginFuncs` adapters, determinism guarantees and
+  a runnable `examples/conservation` monitor.
 - Optional Python analysis tooling (`tools/analysis/`): dependency-free
   summary of exported metrics with unittest coverage and a CI job.
 - Predators (V1.1): inherited carnivore diet, hunting with conserved energy

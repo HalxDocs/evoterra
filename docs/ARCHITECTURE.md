@@ -81,7 +81,8 @@ death sweep, seasons), `behaviour.go` (per-organism perception→reproduction),
 `resources.go` (food patch), `spatial.go` (food grid), `metrics.go` (events +
 samples), `hash.go` (canonical state hash), `snapshot.go` (JSON save/restore
 with import validation), `lineage.go` (ancestor chain from event history),
-`presets.go`, `rng.go` (PCG32), `helpers.go`.
+`plugin.go` (extension point), `presets.go`, `rng.go` (PCG32), `helpers.go`.
+`examples/conservation` shows a plugin consumer.
 
 Test suites: `*_test.go` beside each file, including `regression_test.go`
 (golden hash + invariants), `matrix_test.go` (edge-case matrix), `snapshot_test.go`

@@ -2,6 +2,17 @@
 
 Record important choices and why (blueprint §12). Newest first.
 
+## 2026-12-22 — Plugins are Go interfaces, not user scripts
+
+The "plugin/modding API" is a compile-time Go extension point
+(`simulation.Plugin` with fixed hooks: tick start, birth, death, tick end).
+User-supplied scripts are explicitly out of scope (security boundary), and a
+Go interface keeps the engine free of any interpreter. Determinism is a
+product guarantee, so the contract requires plugins to be read-only and
+deterministic; a read-only plugin is hash-tested to leave the world
+bit-identical. Plugins are code, not state: snapshots do not persist them.
+`examples/conservation` is the reference consumer.
+
 ## 2026-12-22 — Shutdown cancels request contexts
 
 `http.Server.Shutdown` does not cancel active request contexts, and an SSE
