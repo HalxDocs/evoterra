@@ -172,3 +172,20 @@ func TestStoreSchemaVersion(t *testing.T) {
 		t.Fatalf("schema version = %d (err %v), want 1", v, err)
 	}
 }
+
+func TestStoreOperationalPragmas(t *testing.T) {
+	s, _ := Open(":memory:")
+	defer s.Close()
+	var fk int
+	if err := s.db.QueryRow(`PRAGMA foreign_keys`).Scan(&fk); err != nil || fk != 1 {
+		t.Fatalf("foreign_keys = %d (err %v), want 1", fk, err)
+	}
+	var busy int
+	if err := s.db.QueryRow(`PRAGMA busy_timeout`).Scan(&busy); err != nil || busy != 5000 {
+		t.Fatalf("busy_timeout = %d (err %v), want 5000", busy, err)
+	}
+	// Foreign keys are actually enforced: a snapshot for an unknown run fails.
+	if err := s.SaveSnapshot("ghost-run", 1, []byte("{}"), "x", nil, nil); err == nil {
+		t.Fatal("snapshot for unknown run must violate the foreign key")
+	}
+}

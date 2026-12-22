@@ -50,6 +50,20 @@ func Open(path string) (*Store, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1) // serialize writes; local-first single process
+	// Operational pragmas: WAL keeps readers from blocking the autosave
+	// writer, busy_timeout avoids spurious "database is locked" errors, and
+	// foreign keys enforce the snapshots → runs relation.
+	for _, pragma := range []string{
+		`PRAGMA journal_mode=WAL`,
+		`PRAGMA busy_timeout=5000`,
+		`PRAGMA foreign_keys=ON`,
+		`PRAGMA synchronous=NORMAL`,
+	} {
+		if _, err := db.Exec(pragma); err != nil {
+			db.Close()
+			return nil, fmt.Errorf("%s: %w", pragma, err)
+		}
+	}
 	s := &Store{db: db}
 	if err := s.migrate(); err != nil {
 		db.Close()
