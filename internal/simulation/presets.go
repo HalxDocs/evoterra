@@ -8,6 +8,7 @@ const (
 	PresetHighMutation         = "high-mutation"
 	PresetShortSeason          = "short-season"
 	PresetPredatorIntroduction = "predator-introduction"
+	PresetNeuralControllers    = "neural-controllers"
 )
 
 // Preset describes one named experiment configuration.
@@ -46,6 +47,9 @@ func Presets() []Preset {
 	season.SeasonPeriod = 500
 	season.SeasonMinFactor = 0.10
 
+	neural := base
+	neural.NeuralControllers = true
+
 	predator := base
 	// More plant food sustains the prey base that predators feed on.
 	predator.FoodPatches = 200
@@ -69,6 +73,10 @@ func Presets() []Preset {
 			Description: "Founder mutation rate raised to 0.20.",
 			Question:    "How much trait diversity emerges?",
 			Config:      highMut},
+		{Name: PresetNeuralControllers, Label: "Neural Controllers",
+			Description: "Organisms driven by a 16-weight neural brain.",
+			Question:    "What behaviours emerge from selection on brains?",
+			Config:      neural},
 		{Name: PresetPredatorIntroduction, Label: "Predator Introduction",
 			Description: "Balanced Meadow plus 15 carnivore founders.",
 			Question:    "Do predator and prey populations cycle?",
