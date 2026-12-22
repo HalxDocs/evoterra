@@ -5,6 +5,7 @@ import { LeftRail, type Screen } from './components/LeftRail';
 import { TopBar } from './components/TopBar';
 import { ErrorBanner } from './components/ErrorBanner';
 import { TransportBar } from './features/controls/TransportBar';
+import { FirstRun } from './features/world/FirstRun';
 import { WorldCanvas } from './features/world/WorldCanvas';
 import { Inspector } from './features/inspector/Inspector';
 import { Analytics } from './features/analytics/Analytics';
@@ -59,7 +60,8 @@ export default function App() {
         <LeftRail screen={screen} onNavigate={setScreen} />
         <main className="main-col">
           <div className="screen">
-            {screen === 'world' && (
+            {screen === 'world' && !run && <FirstRun controller={controller} />}
+            {screen === 'world' && run && (
               <div className="world-layout">
                 <WorldCanvas snapshot={snapshot} selectedId={selectedId} onSelect={setSelectedId} />
                 <div className="inspector-col">
