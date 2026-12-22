@@ -48,11 +48,14 @@ Screenshots of the verified states live in `docs/screenshots/`.
 
 | Benchmark | Result |
 |---|---|
-| `TickOnce` with 1,000 organisms | ~0.55 ms/tick |
+| `TickOnce` with 1,000 organisms | ~0.55–0.59 ms/tick |
+| `TickOnce` at the 5,000-organism cap | ~0.99 ms/tick (≈1,000 ticks/s) |
 | State hash, ~2,000+ organisms | ~0.6 ms |
 | Spatial food query | ~0.1 µs |
 
-The blueprint's 1,000-organism interactive target is met with large headroom.
+The blueprint's 1,000-organism interactive target is met with large headroom,
+and the 5,000-organism hard cap still sustains ~1,000 ticks/s on this laptop
+(measured with BenchmarkTick5kOrganisms; not a promise for other hardware).
 
 ## Not yet verified / known gaps
 
