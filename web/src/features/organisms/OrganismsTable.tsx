@@ -15,10 +15,19 @@ type SortKey = 'id' | 'energy' | 'age' | 'generation';
 export function OrganismsTable({ snapshot, selectedId, onSelect }: Props) {
   const [sortKey, setSortKey] = useState<SortKey>('id');
   const [desc, setDesc] = useState(false);
+  const [speciesFilter, setSpeciesFilter] = useState('all');
+
+  const speciesOptions = useMemo(() => {
+    if (!snapshot) return [];
+    return [...new Set(snapshot.organisms.map((o) => o.species_id))].sort();
+  }, [snapshot]);
 
   const rows = useMemo(() => {
     if (!snapshot) return [];
-    const sorted = [...snapshot.organisms].sort((a, b) => {
+    const living = speciesFilter === 'all'
+      ? snapshot.organisms
+      : snapshot.organisms.filter((o) => o.species_id === speciesFilter);
+    const sorted = [...living].sort((a, b) => {
       let d = 0;
       switch (sortKey) {
         case 'id': d = a.id - b.id; break;
@@ -29,7 +38,7 @@ export function OrganismsTable({ snapshot, selectedId, onSelect }: Props) {
       return desc ? -d : d;
     });
     return sorted;
-  }, [snapshot, sortKey, desc]);
+  }, [snapshot, sortKey, desc, speciesFilter]);
 
   if (!snapshot) {
     return <div className="muted" style={{ padding: 24 }}>Create a world to list its organisms.</div>;
@@ -60,7 +69,21 @@ export function OrganismsTable({ snapshot, selectedId, onSelect }: Props) {
     <div style={{ overflowY: 'auto', padding: 18 }}>
       <table className="mono" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
         <caption className="label" style={{ textAlign: 'left', paddingBottom: 8 }}>
-          Living organisms · {rows.length} · tick {snapshot.tick}
+          <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 10 }}>
+            Living organisms · {rows.length} · tick {snapshot.tick}
+            <label htmlFor="species-filter">Species</label>
+            <select
+              id="species-filter"
+              value={speciesFilter}
+              onChange={(e) => setSpeciesFilter(e.target.value)}
+              style={{ padding: '2px 8px', fontSize: 12 }}
+            >
+              <option value="all">all</option>
+              {speciesOptions.map((sp) => (
+                <option key={sp} value={sp}>{sp}</option>
+              ))}
+            </select>
+          </span>
         </caption>
         <thead style={{ color: 'var(--muted)', borderBottom: '1px solid var(--border)' }}>
           <tr>
