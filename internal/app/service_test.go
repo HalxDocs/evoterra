@@ -137,3 +137,37 @@ func TestAutosaveEvery1000Ticks(t *testing.T) {
 	}
 	t.Fatal("no autosave snapshot appeared within 5s at 1000 ticks/s")
 }
+
+// TestRunConcurrentAccessRaceSafe hammers a running simulation from many
+// goroutines; with -race this proves the run lock protects shared state.
+func TestRunConcurrentAccessRaceSafe(t *testing.T) {
+	s := newTestService(t)
+	run, err := s.CreateRun("race", "fast-world", 8, nil)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if err := run.Start(500); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	done := make(chan struct{})
+	for i := 0; i < 8; i++ {
+		go func() {
+			defer func() { done <- struct{}{} }()
+			for j := 0; j < 50; j++ {
+				_ = run.WithWorld(func(w *simulation.World) error {
+					_ = w.Hash()
+					_ = w.CurrentMetrics()
+					_ = w.Events()
+					return nil
+				})
+				run.SnapshotData()
+			}
+		}()
+	}
+	for i := 0; i < 8; i++ {
+		<-done
+	}
+	if err := run.Pause(); err != nil {
+		t.Fatalf("pause: %v", err)
+	}
+}
