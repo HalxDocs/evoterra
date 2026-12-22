@@ -1,6 +1,6 @@
 // Typed fetch client for the EvoTerra HTTP API.
 import type {
-  ApiErrorBody, LineageNode, MetricsSample, OrganismDetail, Preset, Run, SimEvent, Snapshot, SweepRow, SweepSummary, WorldConfig,
+  ApiErrorBody, LineageNode, MetricsSample, OrganismDetail, Preset, Run, SimEvent, Snapshot, StorageStats, SweepRow, SweepSummary, WorldConfig,
 } from '../types';
 
 export class ApiError extends Error {
@@ -43,6 +43,8 @@ export const api = {
   health: () => request<{ status: string; engine_version: string }>('/health'),
 
   presets: () => request<{ presets: Preset[] }>('/presets').then((r) => r.presets),
+
+  stats: () => request<StorageStats>('/stats'),
 
   createRun: (name: string, preset: string, seed: number, config?: WorldConfig) =>
     post<Run>('/runs', { name, preset, seed, config }),

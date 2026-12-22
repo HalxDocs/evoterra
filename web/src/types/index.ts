@@ -151,6 +151,13 @@ export interface SweepSummary {
   surviving_seeds: number;
 }
 
+export interface StorageStats {
+  runs: number;
+  snapshots: number;
+  metrics: number;
+  events: number;
+}
+
 export interface LineageNode {
   id: number;
   parent_id: number;
