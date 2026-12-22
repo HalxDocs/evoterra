@@ -7,6 +7,8 @@ versioning [SemVer](https://semver.org/).
 
 ### Added
 
+- Run comparison panel: pick any two session runs, see exactly which
+  configuration parameters differ and aligned population / energy charts.
 - `make cover` (cross-package coverage) and `make bench` targets.
 - Coverage-driven tests: run listing order, season-shift events, graceful
   shutdown on a real listener, CORS preflight origins, storage open failures
