@@ -18,6 +18,7 @@ human-readable message; never a stack trace.
 | `POST /api/runs/{id}/reset` | Reset to initial state (same seed+config) |
 | `GET /api/runs/{id}/snapshot` | Compact render snapshot (organisms, food, tick) |
 | `GET /api/runs/{id}/organisms/{oid}` | Single organism detail (inspector) |
+| `GET /api/runs/{id}/lineage/{oid}` | Ancestor chain, nearest first (bounded by the event window) |
 | `GET /api/runs/{id}/metrics` | Sampled metrics history |
 | `GET /api/runs/{id}/events` | Event timeline |
 | `POST /api/runs/{id}/save` | Persist a snapshot to SQLite |
