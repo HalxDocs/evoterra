@@ -12,6 +12,10 @@ versioning [SemVer](https://semver.org/).
 - Event-timeline type filters with counts, a population-peak marker, a
   "current action" readout (action, food target, heading) in the inspector,
   and the live state hash in Settings.
+- Neural-network controllers (V2.0, optional): a 16-weight brain
+  (8 inputs → turn/thrust) that is inherited, mutated, hashed and snapshotted,
+  with a Neural Controllers preset and an inspector weight view. Off by
+  default; rule-based runs are bit-identical.
 - Plugin/modding API (Go): `simulation.Plugin` hooks at tick start, birth,
   death and tick end, with `PluginFuncs` adapters, determinism guarantees and
   a runnable `examples/conservation` monitor.

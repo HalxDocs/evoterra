@@ -12,6 +12,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Module tidiness | `go mod tidy -diff` | clean |
 | Python analysis tests | `make py-test` | 9 passed |
 | Plugin contract | `plugin_test.go`, `examples/conservation` tests | green |
+| Neural controllers | `brain_test.go` (determinism, movement, inheritance, snapshots); browser: 101/101 organisms with 16-weight brains and inspector bars | green |
 | Cross-package statement coverage | `make cover` | 89.6% |
 | Static analysis | `go vet ./...` + `staticcheck -checks=all ./...` | clean |
 | Determinism: same seed+config ⇒ same hash at checkpoints | `TestDeterminismSameSeedSameHashDifferentSeedDiffers` | green |

@@ -100,6 +100,28 @@ to range. `mutation_rate` mutates like other traits. Founders (`Generation 0`,
 `FounderJitter` is enabled (default preset behaviour: founders carry the exact
 default genome so experiments are comparable).
 
+## Neural controllers (V2.0, optional)
+
+With `NeuralControllers: true` each organism carries a 16-weight brain
+(8 inputs × 2 outputs) instead of using the hand-written movement policy:
+
+- Inputs (normalised): bias 1; target direction (dx, dy unit vector, zero when
+  nothing is in sight); target distance / vision (1 when nothing is in sight);
+  energy / capacity; age / max_age; cos(heading); sin(heading). The target is
+  the nearest prey for carnivores, otherwise the nearest food patch.
+- Outputs: `turn = tanh(Σ w₀ⱼ·xⱼ) · π/4` (at most 45°/tick) and
+  `thrust = sigmoid(Σ w₁ⱼ·xⱼ) · speed`.
+- Weights are clamped to [-5, 5]. Founders draw 16 uniform values from the
+  world RNG (only in this mode, so other modes keep their exact RNG stream).
+- Offspring inherit a copy with each weight perturbed with probability
+  `mutation_rate` by ±0.1 (fixed index order), then clamped.
+- Eating, predation, metabolism, reproduction and death are unchanged; the
+  brain only replaces the movement decision. Brains are included in the state
+  hash and snapshots (validated on import: 16 finite weights in range).
+
+`NeuralControllers: false` (default) runs the rule-based policy and is
+bit-identical to earlier engine versions.
+
 ## Diets and predation (V1.1)
 
 Organisms have an inherited `diet`: empty = herbivore (default), `"carnivore"`

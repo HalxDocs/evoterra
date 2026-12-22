@@ -114,7 +114,7 @@ analytics, snapshots. Planned after it (blueprint §13, not yet built):
 |---|---|
 | V1.1 | ✅ Predators, multiple species, seasonal environments, lineage explorer |
 | V1.2 | ✅ Batch experiments, compare runs, parameter sweeps, CSV export |
-| V2.0 | Neural-network controllers, optional Python analysis tooling, plugin API |
+| V2.0 | ✅ Neural-network controllers, ✅ Python analysis tooling, ✅ plugin/modding API |
 | V2.5 | 3D world, GPU acceleration or distributed batch simulations if justified |
 | V3.0 | Hosted experiment sharing, classroom workspaces, research collaboration |
 
