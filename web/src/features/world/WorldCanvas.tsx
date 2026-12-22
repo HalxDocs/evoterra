@@ -134,7 +134,12 @@ export function WorldCanvas({ snapshot, selectedId, onSelect }: Props) {
       const energyFrac = clamp(o.energy / capacity, 0, 1);
       const r = (1.6 + 2.4 * energyFrac) * clamp(scale / 2, 0.7, 2.4);
       ctx.beginPath();
-      ctx.fillStyle = o.id === selectedId ? palette.mint : speciesColor(o.species_id);
+      ctx.fillStyle =
+        o.id === selectedId
+          ? palette.mint
+          : o.diet === 'carnivore'
+            ? palette.predator
+            : speciesColor(o.species_id);
       ctx.arc(sx, sy, r, 0, Math.PI * 2);
       ctx.fill();
       if (o.id === selectedId) {
@@ -257,7 +262,10 @@ export function WorldCanvas({ snapshot, selectedId, onSelect }: Props) {
             borderRadius: 6, padding: '6px 10px', fontSize: 12, whiteSpace: 'nowrap',
           }}
         >
-          <div>#{hover.organism.id} · {hover.organism.species_id} · gen {hover.organism.generation}</div>
+          <div>
+            #{hover.organism.id} · {hover.organism.species_id} · gen {hover.organism.generation}
+            {hover.organism.diet === 'carnivore' ? ' · carnivore' : ''}
+          </div>
           <div className="muted">energy {hover.organism.energy.toFixed(1)} · age {hover.organism.age}</div>
         </div>
       )}

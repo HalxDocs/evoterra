@@ -92,7 +92,8 @@ export function Inspector({ organism, energyCapacity, events, runId, onClose }: 
         <div className="section-title">Lineage</div>
         <div className="lineage">
           parent <b>{organism.parent_id === 0 ? 'founder' : `#${organism.parent_id}`}</b> · generation{' '}
-          <b>{organism.generation}</b> · species <b>{organism.species_id}</b>
+          <b>{organism.generation}</b> · species <b>{organism.species_id}</b> · diet{' '}
+          <b>{organism.diet === 'carnivore' ? 'carnivore' : 'herbivore'}</b>
         </div>
         {tree.rows.length > 1 && (
           <ol className="lineage-chain mono" aria-label="Lineage tree">
