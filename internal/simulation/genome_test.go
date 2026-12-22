@@ -86,3 +86,32 @@ func TestGenomeDistanceProperties(t *testing.T) {
 		t.Fatal("distance must be symmetric")
 	}
 }
+
+func TestMutateWithChangesReport(t *testing.T) {
+	parent := DefaultGenome()
+	parent.MutationRate = 0
+	if _, changes := parent.MutateWithChanges(NewRNG(1)); len(changes) != 0 {
+		t.Fatalf("zero mutation rate must report no changes, got %v", changes)
+	}
+
+	hot := parent
+	hot.MutationRate = MutationRateMax
+	_, changes := hot.MutateWithChanges(NewRNG(9))
+	if len(changes) == 0 {
+		t.Fatal("max mutation rate should usually change at least one trait")
+	}
+	for _, c := range changes {
+		switch c {
+		case "speed", "vision", "metabolism", "efficiency", "reproduction_threshold", "max_age", "mutation_rate":
+		default:
+			t.Fatalf("unknown trait name reported: %q", c)
+		}
+	}
+
+	// Same draws as Mutate: the genome must be identical for the same seed.
+	a := hot.Mutate(NewRNG(77))
+	b, _ := hot.MutateWithChanges(NewRNG(77))
+	if a != b {
+		t.Fatalf("Mutate and MutateWithChanges diverged: %+v vs %+v", a, b)
+	}
+}
