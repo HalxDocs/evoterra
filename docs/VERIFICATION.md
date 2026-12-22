@@ -16,6 +16,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Golden experiment artifacts regenerate byte-identically | `TestGoldenArtifactsReproduce` (`testdata/*.csv/.json`) | green |
 | Population cap / energy bounds invariants across seeds | `regression_test.go` | green |
 | Autosave at the 1,000-tick boundary | `TestAutosaveEvery1000Ticks` | green |
+| Durability across SIGTERM | manual: create run + save snapshot, `kill -TERM`, restart → run, snapshot, metrics and events all present; graceful shutdown logged | verified |
 
 ## Automated (frontend)
 
@@ -43,6 +44,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Replay from runs table | session run count 18 → 19 after replay |
 | Customize parameters | mutation 0.2 launched → stored run config has 0.2 |
 | First-run seeding | "Seed life" creates a run; canvas appears, status CREATED |
+| Settings database footprint | row counts per table render from `/api/stats` |
 | Download links | export anchors carry `href` + `download`, no nested interactive elements |
 | Tablet 900×760 | rail collapses to 56 px icons, inspector stacks, no horizontal overflow |
 | Debug overlay | draw latency ~1.2 ms, draw rate, entity counts |
