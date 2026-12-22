@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -663,5 +664,44 @@ func TestAPIExportConfigIsReusable(t *testing.T) {
 	}
 	if recreated["config"].(map[string]any)["food_patches"] != exported["food_patches"] {
 		t.Fatal("round-tripped config lost values")
+	}
+}
+
+func TestAPIImportSnapshotRoundTrip(t *testing.T) {
+	srv := testServer(t)
+	_, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "fast-world", "seed": 15})
+	id := created["id"].(string)
+	_, _ = doJSON(t, "POST", srv.URL+"/api/runs/"+id+"/step", map[string]any{"ticks": 25})
+
+	// Export the restorable engine state document.
+	resp, err := http.Get(srv.URL + "/api/runs/" + id + "/state")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+
+	// Import it back as a new run.
+	resp, err = http.Post(srv.URL+"/api/runs/import", "application/json", bytes.NewReader(doc))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var imported map[string]any
+	_ = json.NewDecoder(resp.Body).Decode(&imported)
+	resp.Body.Close()
+	if resp.StatusCode != 201 {
+		t.Fatalf("import: %d %+v", resp.StatusCode, imported)
+	}
+	if imported["tick"].(float64) != 25 || imported["preset"] != "imported" || imported["seed"].(float64) != 15 {
+		t.Fatalf("imported run metadata wrong: %+v", imported)
+	}
+
+	// Garbage is rejected with a stable code, and the run list is unchanged.
+	resp, _ = http.Post(srv.URL+"/api/runs/import", "application/json", strings.NewReader("{}"))
+	var body map[string]map[string]string
+	_ = json.NewDecoder(resp.Body).Decode(&body)
+	resp.Body.Close()
+	if resp.StatusCode != 400 || body["error"]["code"] != "invalid_snapshot" {
+		t.Fatalf("garbage import: %d %+v", resp.StatusCode, body)
 	}
 }

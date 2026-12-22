@@ -79,6 +79,30 @@ func (a *API) createRun(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, toRunDTO(run))
 }
 
+// importRun restores a run from an exported snapshot document. The body is
+// raw snapshot JSON, so it gets its own size bound instead of decodeBody's
+// small command limit.
+func (a *API) importRun(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(r.Body, simulation.MaxSnapshotBytes+1))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_body", err.Error())
+		return
+	}
+	if len(data) > simulation.MaxSnapshotBytes {
+		writeError(w, http.StatusRequestEntityTooLarge, "snapshot_too_large",
+			fmt.Sprintf("snapshot exceeds %d bytes", simulation.MaxSnapshotBytes))
+		return
+	}
+	name := r.URL.Query().Get("name")
+	run, err := a.svc.ImportRun(name, data)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_snapshot", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusCreated, toRunDTO(run))
+}
+
 func (a *API) listRuns(w http.ResponseWriter, r *http.Request) {
 	runs := a.svc.List()
 	out := make([]runDTO, 0, len(runs))
@@ -188,6 +212,27 @@ func (a *API) snapshot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, dto)
+}
+
+// exportState returns the full engine snapshot: the document that
+// POST /api/runs/import can restore into an identical, resumable run.
+func (a *API) exportState(w http.ResponseWriter, r *http.Request) {
+	run, ok := a.mustRun(w, r)
+	if !ok {
+		return
+	}
+	var data []byte
+	if err := run.WithWorld(func(world *simulation.World) error {
+		var err error
+		data, err = world.MarshalSnapshot()
+		return err
+	}); err != nil {
+		writeError(w, http.StatusInternalServerError, "snapshot_failed", err.Error())
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s-state.json"`, run.ID))
+	_, _ = w.Write(data)
 }
 
 func (a *API) getOrganism(w http.ResponseWriter, r *http.Request) {
