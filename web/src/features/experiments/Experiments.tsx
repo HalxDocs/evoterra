@@ -160,7 +160,18 @@ export function Experiments({ controller }: Props) {
                   <td style={{ padding: '4px 8px', color: 'var(--mint)' }}>{r.preset}</td>
                   <td style={{ padding: '4px 8px' }}>{r.seed}</td>
                   <td style={{ padding: '4px 8px' }}>{r.tick}</td>
-                  <td style={{ padding: '4px 8px' }}>{r.status}</td>
+                  <td style={{ padding: '4px 8px' }}>
+                    {r.status}
+                    {r.rebuilt && (
+                      <span
+                        className="muted"
+                        title="No snapshot existed: this run was rebuilt from its seed and configuration, so its progress restarted."
+                        style={{ marginLeft: 6, fontSize: 10, border: '1px solid var(--border)', borderRadius: 999, padding: '0 6px' }}
+                      >
+                        rebuilt
+                      </span>
+                    )}
+                  </td>
                   <td style={{ padding: '4px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                     <button
                       style={{ padding: '1px 10px' }}

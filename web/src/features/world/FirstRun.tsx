@@ -54,8 +54,13 @@ export function FirstRun({ controller }: Props) {
             <div className="label" style={{ marginBottom: 6 }}>Or reopen a saved run</div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {runs.slice(-3).reverse().map((r) => (
-                <button key={r.id} onClick={() => void openRun(r.id)} style={{ padding: '2px 10px', fontSize: 12 }}>
-                  {r.name} · t{r.tick}
+                <button
+                  key={r.id}
+                  onClick={() => void openRun(r.id)}
+                  title={r.rebuilt ? 'Rebuilt from seed: no snapshot was saved' : undefined}
+                  style={{ padding: '2px 10px', fontSize: 12 }}
+                >
+                  {r.name} · t{r.tick}{r.rebuilt ? ' · rebuilt' : ''}
                 </button>
               ))}
             </div>
