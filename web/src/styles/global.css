@@ -58,6 +58,23 @@ button.primary:hover:not(:disabled) { background: var(--mint); border-color: var
 button.danger { border-color: var(--danger); color: var(--danger); }
 button.danger:hover:not(:disabled) { background: var(--danger); color: var(--text); }
 
+/* Links that act as buttons (downloads) must look and focus like buttons
+   without nesting interactive elements inside each other. */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+a.button:hover { border-color: var(--primary); }
+a.button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
 input, select {
   font: inherit;
   color: var(--text);
