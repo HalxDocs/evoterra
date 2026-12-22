@@ -30,8 +30,16 @@ func newServer(addr string, handler http.Handler) *http.Server {
 	}
 }
 
-// cmdServe starts the local-first server: API + (built) web UI on loopback.
+// cmdServe starts the local-first server and stops it on Ctrl-C / SIGTERM.
 func cmdServe(args []string) error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	return serve(ctx, args)
+}
+
+// serve runs the server until ctx is cancelled (graceful shutdown) or the
+// listener fails. Split from cmdServe so tests can cancel it directly.
+func serve(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("serve", flag.ContinueOnError)
 	addr := fs.String("addr", "", "listen address (default from EVOTERRA_ADDR or 127.0.0.1:8080)")
 	dbPath := fs.String("db", "", "SQLite path (default from EVOTERRA_DB_PATH or data/evoterra.db)")
@@ -65,9 +73,7 @@ func cmdServe(args []string) error {
 		log.Printf("note: web build not found at %s — API only. Run: make web-build", cfg.WebDir)
 	}
 
-	// Graceful shutdown on Ctrl-C / SIGTERM: stop accepting, finish requests.
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
+	// Graceful shutdown: stop accepting, finish in-flight requests.
 	errCh := make(chan error, 1)
 	go func() { errCh <- srv.ListenAndServe() }()
 	select {
