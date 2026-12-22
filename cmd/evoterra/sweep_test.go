@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/csv"
 	"encoding/json"
+	"github.com/HalxDocs/evoterra/internal/simulation"
 	"strings"
 	"testing"
 )
@@ -30,8 +31,8 @@ func TestSweepJSONAggregates(t *testing.T) {
 		t.Fatalf("sweep json: %v", err)
 	}
 	var decoded struct {
-		Summary sweepSummary `json:"summary"`
-		Runs    []sweepRow   `json:"runs"`
+		Summary simulation.SweepSummary `json:"summary"`
+		Runs    []simulation.SweepRow   `json:"runs"`
 	}
 	if err := json.Unmarshal(out.Bytes(), &decoded); err != nil {
 		t.Fatalf("invalid json: %v", err)

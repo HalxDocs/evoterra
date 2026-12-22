@@ -6,40 +6,15 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"math"
 	"strconv"
 
 	"github.com/HalxDocs/evoterra/internal/simulation"
 )
 
-// sweepRow is one seed's outcome in a sweep.
-type sweepRow struct {
-	Seed       int64   `json:"seed"`
-	Population int     `json:"population"`
-	Births     uint64  `json:"births"`
-	Deaths     uint64  `json:"deaths"`
-	Extinct    bool    `json:"extinct"`
-	FoodEaten  float64 `json:"food_eaten"`
-	AvgEnergy  float64 `json:"avg_energy"`
-}
-
-// sweepSummary aggregates a sweep across seeds.
-type sweepSummary struct {
-	Seeds          int     `json:"seeds"`
-	Ticks          int     `json:"ticks"`
-	Preset         string  `json:"preset"`
-	MeanPopulation float64 `json:"mean_population"`
-	StdPopulation  float64 `json:"std_population"`
-	MeanBirths     float64 `json:"mean_births"`
-	MeanDeaths     float64 `json:"mean_deaths"`
-	MeanFoodEaten  float64 `json:"mean_food_eaten"`
-	ExtinctionRate float64 `json:"extinction_rate"`
-	SurvivingSeeds int     `json:"surviving_seeds"`
-}
-
 // cmdSweep runs a preset across consecutive seeds and reports aggregates.
 // It answers questions like "what fraction of Balanced Meadow runs go
-// extinct?" with reproducible per-seed rows.
+// extinct?" with reproducible per-seed rows. Execution lives in
+// simulation.RunSweep; this command only parses flags and formats output.
 func cmdSweep(args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("sweep", flag.ContinueOnError)
 	presetName := fs.String("preset", simulation.PresetBalancedMeadow, "experiment preset")
@@ -50,40 +25,16 @@ func cmdSweep(args []string, stdout io.Writer) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	if *seeds < 1 || *seeds > 1000 {
-		return fmt.Errorf("--seeds must be in [1,1000]")
-	}
-	if *ticks < 0 || *ticks > 100000 {
-		return fmt.Errorf("--ticks must be in [0,100000]")
-	}
-	preset, ok := simulation.PresetByName(*presetName)
-	if !ok {
-		return fmt.Errorf("unknown preset %q", *presetName)
+	req := simulation.SweepRequest{Preset: *presetName, Seeds: *seeds, FirstSeed: *firstSeed, Ticks: *ticks}
+	rows, sum, err := simulation.RunSweep(req)
+	if err != nil {
+		return err
 	}
 
-	rows := make([]sweepRow, 0, *seeds)
-	for i := 0; i < *seeds; i++ {
-		seed := *firstSeed + int64(i)
-		w, err := simulation.NewWorld(seed, preset.Config)
-		if err != nil {
-			return err
-		}
-		for t := 0; t < *ticks; t++ {
-			w.TickOnce()
-		}
-		births, deaths, eaten, _ := w.Totals()
-		rows = append(rows, sweepRow{
-			Seed: seed, Population: w.Population(), Births: births, Deaths: deaths,
-			Extinct: w.IsExtinct(), FoodEaten: eaten,
-			AvgEnergy: w.CurrentMetrics().AvgEnergy,
-		})
-	}
-
-	sum := summarise(rows, *ticks, preset.Name)
 	switch *format {
 	case "table":
 		fmt.Fprintf(stdout, "sweep preset=%s ticks=%d seeds=%d..%d\n",
-			preset.Name, *ticks, *firstSeed, *firstSeed+int64(*seeds)-1)
+			sum.Preset, sum.Ticks, *firstSeed, *firstSeed+int64(*seeds)-1)
 		fmt.Fprintf(stdout, "%-10s %8s %7s %7s %8s %10s\n", "seed", "pop", "births", "deaths", "extinct", "avg energy")
 		for _, r := range rows {
 			fmt.Fprintf(stdout, "%-10d %8d %7d %7d %8v %10.2f\n",
@@ -112,35 +63,4 @@ func cmdSweep(args []string, stdout io.Writer) error {
 		return fmt.Errorf("unknown --format %q (want table|json|csv)", *format)
 	}
 	return nil
-}
-
-// summarise aggregates rows deterministically.
-func summarise(rows []sweepRow, ticks int, preset string) sweepSummary {
-	sum := sweepSummary{Seeds: len(rows), Ticks: ticks, Preset: preset}
-	if len(rows) == 0 {
-		return sum
-	}
-	var popSum, birthSum, deathSum, foodSum float64
-	for _, r := range rows {
-		popSum += float64(r.Population)
-		birthSum += float64(r.Births)
-		deathSum += float64(r.Deaths)
-		foodSum += r.FoodEaten
-		if !r.Extinct {
-			sum.SurvivingSeeds++
-		}
-	}
-	n := float64(len(rows))
-	sum.MeanPopulation = popSum / n
-	sum.MeanBirths = birthSum / n
-	sum.MeanDeaths = deathSum / n
-	sum.MeanFoodEaten = foodSum / n
-	sum.ExtinctionRate = float64(len(rows)-sum.SurvivingSeeds) / n
-	var variance float64
-	for _, r := range rows {
-		d := float64(r.Population) - sum.MeanPopulation
-		variance += d * d
-	}
-	sum.StdPopulation = math.Sqrt(variance / n)
-	return sum
 }
