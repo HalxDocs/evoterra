@@ -295,3 +295,39 @@ func TestAPILineageEndpoint(t *testing.T) {
 		t.Fatalf("unknown organism must yield empty chain: %d %+v", code, body)
 	}
 }
+
+// TestAPIMissingRunReturns404OnEveryRoute keeps the error contract uniform.
+func TestAPIMissingRunReturns404OnEveryRoute(t *testing.T) {
+	srv := testServer(t)
+	cases := []struct{ method, path string }{
+		{"GET", "/api/runs/missing"},
+		{"POST", "/api/runs/missing/start"},
+		{"POST", "/api/runs/missing/pause"},
+		{"POST", "/api/runs/missing/step"},
+		{"POST", "/api/runs/missing/reset"},
+		{"POST", "/api/runs/missing/save"},
+		{"GET", "/api/runs/missing/snapshot"},
+		{"GET", "/api/runs/missing/metrics"},
+		{"GET", "/api/runs/missing/events"},
+		{"GET", "/api/runs/missing/export"},
+		{"GET", "/api/runs/missing/organisms/1"},
+		{"GET", "/api/runs/missing/lineage/1"},
+		{"GET", "/api/runs/missing/stream"},
+	}
+	for _, tc := range cases {
+		req, _ := http.NewRequest(tc.method, srv.URL+tc.path, nil)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatalf("%s %s: %v", tc.method, tc.path, err)
+		}
+		var body map[string]map[string]string
+		_ = json.NewDecoder(resp.Body).Decode(&body)
+		resp.Body.Close()
+		if resp.StatusCode != 404 {
+			t.Fatalf("%s %s: status %d, want 404", tc.method, tc.path, resp.StatusCode)
+		}
+		if body["error"]["code"] != "run_not_found" {
+			t.Fatalf("%s %s: code %q, want run_not_found", tc.method, tc.path, body["error"]["code"])
+		}
+	}
+}
