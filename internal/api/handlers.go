@@ -19,6 +19,16 @@ func (a *API) health(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "engine_version": simulation.EngineVersion})
 }
 
+// stats reports local database row counts for the settings screen.
+func (a *API) stats(w http.ResponseWriter, r *http.Request) {
+	st, err := a.svc.Stats()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "stats_failed", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, st)
+}
+
 func (a *API) listPresets(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"presets": simulation.Presets()})
 }

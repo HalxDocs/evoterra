@@ -69,6 +69,14 @@ func NewService(store *storage.Store) *Service {
 	return &Service{store: store, runs: make(map[string]*Run)}
 }
 
+// Stats reports persisted row counts (zero-valued when the service has no store).
+func (s *Service) Stats() (storage.Stats, error) {
+	if s.store == nil {
+		return storage.Stats{}, nil
+	}
+	return s.store.Stats()
+}
+
 // CreateRun builds a world from preset+optional config overrides and seed,
 // persists its metadata, and registers it (not yet running).
 func (s *Service) CreateRun(name, presetName string, seed int64, overrides *simulation.WorldConfig) (*Run, error) {

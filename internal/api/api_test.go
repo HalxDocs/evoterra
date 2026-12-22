@@ -446,3 +446,21 @@ func TestAPICreateRunRejectsOversizedBody(t *testing.T) {
 		t.Fatalf("expected invalid_json, got %+v", body)
 	}
 }
+
+func TestAPIStatsEndpoint(t *testing.T) {
+	srv := testServer(t)
+	code, body := doJSON(t, "GET", srv.URL+"/api/stats", nil)
+	if code != 200 {
+		t.Fatalf("stats: %d %+v", code, body)
+	}
+	for _, key := range []string{"runs", "snapshots", "metrics", "events"} {
+		if _, ok := body[key]; !ok {
+			t.Fatalf("stats missing %q: %+v", key, body)
+		}
+	}
+	_, _ = doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "balanced-meadow", "seed": 2})
+	_, body = doJSON(t, "GET", srv.URL+"/api/stats", nil)
+	if body["runs"].(float64) != 1 {
+		t.Fatalf("stats must count the created run: %+v", body)
+	}
+}

@@ -40,6 +40,7 @@ func New(svc *app.Service, webDir string, opts ...Option) http.Handler {
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", a.health)
+	mux.HandleFunc("GET /api/stats", a.stats)
 	mux.HandleFunc("GET /api/presets", a.listPresets)
 	mux.HandleFunc("POST /api/sweeps", a.createSweep)
 	mux.HandleFunc("POST /api/runs", a.createRun)
