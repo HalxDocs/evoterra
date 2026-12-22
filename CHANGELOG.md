@@ -20,6 +20,8 @@ versioning [SemVer](https://semver.org/).
 - Lineage explorer tree in the inspector: ancestor path plus descendants from
   the bounded event window, laid out by a tested pure function.
 - Species filter for the organisms census and the live state hash in Settings.
+- `evoterra inspect`: summarise an exported state document (file or stdin,
+  text or JSON) with population, species, food, births/deaths and hash.
 - Snapshot import/export round-trip: `GET /api/runs/{id}/state` returns the
   restorable engine state and `POST /api/runs/import` restores it as a paused,
   resumable run (also available from the Experiments file picker). Settings'

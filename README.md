@@ -33,6 +33,7 @@ go run ./cmd/evoterra serve            # http://127.0.0.1:8080
 | `make build` | Build `bin/evoterra` |
 | `make demo` | Headless 500-tick demo run |
 | `go run ./cmd/evoterra sweep --seeds 10` | Batch the default preset across 10 seeds |
+| `go run ./cmd/evoterra inspect state.json` | Summarise an exported state document |
 | `make web-build` | Build the React frontend into `web/dist` |
 | `make run` | Build web (if needed) + serve |
 
