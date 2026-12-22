@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -747,3 +748,54 @@ func TestAPIConcurrentReadsDuringStepping(t *testing.T) {
 }
 
 var errMissingOrganisms = fmt.Errorf("snapshot missing organisms")
+
+// TestAPIStreamAdvancesAfterStep proves the SSE stream is live, not a
+// one-shot dump: after stepping the world, later events show a higher tick.
+func TestAPIStreamAdvancesAfterStep(t *testing.T) {
+	srv := testServer(t)
+	_, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "balanced-meadow", "seed": 5})
+	id := created["id"].(string)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	req, _ := http.NewRequestWithContext(ctx, "GET", srv.URL+"/api/runs/"+id+"/stream", nil)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("stream: %v", err)
+	}
+	defer resp.Body.Close()
+
+	scanner := bufio.NewScanner(resp.Body)
+	scanner.Buffer(make([]byte, 0, 64<<10), 4<<20)
+	readTick := func() (uint64, bool) {
+		for scanner.Scan() {
+			line := scanner.Text()
+			if !strings.HasPrefix(line, "data: ") {
+				continue
+			}
+			var snap struct {
+				Tick uint64 `json:"tick"`
+			}
+			if err := json.Unmarshal([]byte(strings.TrimPrefix(line, "data: ")), &snap); err != nil {
+				t.Fatalf("bad SSE data: %v", err)
+			}
+			return snap.Tick, true // tick 0 is a valid initial value
+		}
+		return 0, false
+	}
+
+	first, ok := readTick()
+	if !ok {
+		t.Fatal("no initial event received")
+	}
+	// Advance the world *after* the first event so the next ones must differ.
+	if code, _ := doJSON(t, "POST", srv.URL+"/api/runs/"+id+"/step", map[string]any{"ticks": 3}); code != 200 {
+		t.Fatalf("step failed: %d", code)
+	}
+	for i := 0; i < 25; i++ { // ~5s of 200ms events
+		if tick, ok := readTick(); ok && tick > first {
+			return // stream advanced: live
+		}
+	}
+	t.Fatalf("stream never advanced past tick %d", first)
+}
