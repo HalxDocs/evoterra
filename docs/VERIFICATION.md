@@ -10,6 +10,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Unit + integration tests, all packages | `go test ./...` | green |
 | Race detector on run lifecycle | `go test ./internal/app/ -race` | green |
 | Cross-package statement coverage | `make cover` | 89.6% |
+| Static analysis | `go vet ./...` + `staticcheck -checks=all ./...` | clean |
 | Determinism: same seed+config ⇒ same hash at checkpoints | `TestDeterminismSameSeedSameHashDifferentSeedDiffers` | green |
 | Golden hash regression (seed 481029 · 500 ticks) | `TestGoldenDeterminismHash` = `f0c86f18c00d8477` | green |
 | Snapshot round-trip + identical continuation | `TestSnapshotRoundTripPreservesHashAndContinuation` | green |
@@ -28,7 +29,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Check | Command | Result |
 |---|---|---|
 | TypeScript strict compile | `cd web && npx tsc -b` | green |
-| Frontend unit + component tests | `cd web && npm test` | 104 passed, 23 files (libs, hooks, screens incl. useRun, App, Analytics, Settings, TopBar, LeftRail, charts, FirstRun) |
+| Frontend unit + component tests | `cd web && npm test` | 105 passed, 23 files (libs, hooks, screens incl. useRun, App, Analytics, Settings, TopBar, LeftRail, charts, FirstRun) |
 | Production bundle | `cd web && npm run build` | green (173 kB JS, 55 kB gzip) |
 
 ## Browser QA (headless Chromium, no console errors)
