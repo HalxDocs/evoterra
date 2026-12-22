@@ -88,7 +88,11 @@ export function Inspector({ organism, energyCapacity, events, runId, onClose }: 
             {lineage.slice(1, 9).map((node) => (
               <li key={node.id}>
                 <span>#{node.id}</span>
-                {node.born_tick > 0 && <span className="muted">born t{node.born_tick}</span>}
+                {node.born_tick > 0 ? (
+                  <span className="muted">born t{node.born_tick}</span>
+                ) : (
+                  <span className="muted">founder</span>
+                )}
                 {node.died_tick > 0 && (
                   <span className="danger-text">died t{node.died_tick}{node.cause ? ` (${node.cause})` : ''}</span>
                 )}
