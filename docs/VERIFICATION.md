@@ -21,6 +21,9 @@ Re-verify any time with `./scripts/check.sh`.
 | Population cap / energy bounds invariants across seeds | `regression_test.go` | green |
 | Autosave at the 1,000-tick boundary | `TestAutosaveEvery1000Ticks` | green |
 | Autosave on pause + rebuilt flag | `TestPausePersistsProgress`, `TestLoadPersistedMarksRebuiltRuns`, `TestAPIMarksRebuiltRuns` | green |
+| 5,000-tick soak with bounds/history caps | `TestSoakInvariants` | green |
+| Concurrent API reads during stepping (race) | `TestAPIConcurrentReadsDuringStepping` | green |
+| SSE stream advances after a step | `TestAPIStreamAdvancesAfterStep` | green |
 | Durability across SIGTERM | manual: create run + save snapshot, `kill -TERM`, restart → run, snapshot, metrics and events all present; graceful shutdown logged | verified |
 | Shutdown with an open SSE stream | manual: stream attached, `kill -TERM` → exits in 17 ms (was 5,088 ms + deadline error) | fixed & verified |
 
