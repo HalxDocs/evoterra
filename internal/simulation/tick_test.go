@@ -369,3 +369,28 @@ func TestMultiTickEnergyAndFoodConservation(t *testing.T) {
 		t.Fatalf("expected real eating and regrowth, eaten=%v regrown=%v", eatenTotal, regrownTotal)
 	}
 }
+
+func TestSeasonShiftEventsRecorded(t *testing.T) {
+	p, _ := PresetByName(PresetShortSeason)
+	w := mustWorld(t, 3, p.Config)
+	// One full season: plenty → famine → plenty.
+	for i := 0; i < int(p.Config.SeasonPeriod)+1; i++ {
+		w.TickOnce()
+	}
+	bands := map[string]bool{}
+	shifts := 0
+	for _, e := range w.Events() {
+		if e.Type == EventSeasonShift {
+			shifts++
+			bands[e.Detail] = true
+		}
+	}
+	if shifts == 0 {
+		t.Fatal("expected season_shift events over a full season")
+	}
+	for _, want := range []string{"plenty", "famine"} {
+		if !bands[want] {
+			t.Fatalf("expected a %q band in season events, got %v", want, bands)
+		}
+	}
+}
