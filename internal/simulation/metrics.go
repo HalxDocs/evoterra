@@ -65,11 +65,10 @@ type MetricsSample struct {
 	SpeciesCount  int     `json:"species_count"`
 }
 
-// speciesAlive counts distinct species labels among living organisms.
-// Counting is order-independent, so it stays deterministic.
-func (w *World) speciesAlive() int { return w.SpeciesCount() }
-
-func (w *World) sampleMetrics() {
+// computeSample derives one metrics sample from the current state without
+// mutating anything. Both the periodic sampler and the live API readout use
+// it, so the two can never drift apart.
+func (w *World) computeSample() MetricsSample {
 	s := MetricsSample{
 		Tick:       w.Tick,
 		Population: len(w.Organisms),
@@ -104,6 +103,13 @@ func (w *World) sampleMetrics() {
 	for _, f := range w.Food {
 		s.FoodTotal += f.Amount
 	}
+	s.SpeciesCount = w.SpeciesCount()
+	return s
+}
+
+func (w *World) sampleMetrics() {
+	s := w.computeSample()
+	// Bound memory: drop the oldest quarter in one amortised copy.
 	if len(w.metrics) >= maxMetricsSamples {
 		drop := maxMetricsSamples / 4
 		if drop < 1 {
@@ -112,7 +118,6 @@ func (w *World) sampleMetrics() {
 		copy(w.metrics, w.metrics[drop:])
 		w.metrics = w.metrics[:len(w.metrics)-drop]
 	}
-	s.SpeciesCount = w.speciesAlive()
 	w.metrics = append(w.metrics, s)
 	w.intervalBirths, w.intervalDeaths, w.intervalEaten = 0, 0, 0
 }
@@ -125,36 +130,4 @@ func (w *World) Metrics() []MetricsSample {
 }
 
 // CurrentMetrics computes a fresh sample without mutating interval counters.
-func (w *World) CurrentMetrics() MetricsSample {
-	s := MetricsSample{Tick: w.Tick, Population: len(w.Organisms),
-		Births: w.intervalBirths, Deaths: w.intervalDeaths, FoodEaten: w.intervalEaten}
-	if len(w.Organisms) > 0 {
-		energies := make([]float64, len(w.Organisms))
-		for i, o := range w.Organisms {
-			energies[i] = o.Energy
-			s.AvgEnergy += o.Energy
-			s.AvgSpeed += o.Genome.Speed
-			s.AvgVision += o.Genome.Vision
-			s.AvgMetabolism += o.Genome.Metabolism
-			s.AvgEfficiency += o.Genome.Efficiency
-		}
-		n := float64(len(w.Organisms))
-		s.AvgEnergy /= n
-		s.AvgSpeed /= n
-		s.AvgVision /= n
-		s.AvgMetabolism /= n
-		s.AvgEfficiency /= n
-		sort.Float64s(energies)
-		mid := len(energies) / 2
-		if len(energies)%2 == 1 {
-			s.MedianEnergy = energies[mid]
-		} else {
-			s.MedianEnergy = (energies[mid-1] + energies[mid]) / 2
-		}
-	}
-	for _, f := range w.Food {
-		s.FoodTotal += f.Amount
-	}
-	s.SpeciesCount = w.speciesAlive()
-	return s
-}
+func (w *World) CurrentMetrics() MetricsSample { return w.computeSample() }
