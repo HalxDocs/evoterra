@@ -3,61 +3,51 @@
 All notable changes to EvoTerra. Format: [Keep a Changelog](https://keepachangelog.com/),
 versioning [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] — 2026-12-22
 
 ### Added
 
 - Run comparison panel: pick any two session runs, see exactly which
   configuration parameters differ and aligned population / energy charts.
-- Event-timeline type filters with counts in Analytics, a "current action"
-  readout (action, food target, heading) in the inspector, and a full snapshot
-  JSON download in Settings.
-- Runs restored without a snapshot are flagged `rebuilt` in the API and marked
-  in the UI, and pausing now autosaves so progress survives restarts.
-- Parameter sweeps: the sweep runner, CLI (`--config-file`), API and panel can
-  override world config values (e.g. food patches, mutation rate), not just
-  seeds.
-- Lineage explorer tree in the inspector: ancestor path plus descendants from
-  the bounded event window, laid out by a tested pure function.
-- Species filter for the organisms census and the live state hash in Settings.
-- `evoterra inspect`: summarise an exported state document (file or stdin,
-  text or JSON) with population, species, food, births/deaths and hash.
+- Event-timeline type filters with counts, a population-peak marker, a
+  "current action" readout (action, food target, heading) in the inspector,
+  and the live state hash in Settings.
 - Snapshot import/export round-trip: `GET /api/runs/{id}/state` returns the
   restorable engine state and `POST /api/runs/import` restores it as a paused,
   resumable run (also available from the Experiments file picker). Settings'
   "Export snapshot JSON" now downloads that restorable document.
 - `format=config` export: a run's `WorldConfig` as a reusable JSON file
-  (accepted by `POST /api/runs` and `evoterra sweep --config-file`), downloadable
-  from Settings.
-- The periodic metrics sampler and the live readout now share one computation,
-  so they can never drift apart.
+  (accepted by `POST /api/runs` and `evoterra sweep --config-file`).
+- Parameter sweeps over config values: the sweep runner, CLI
+  (`--config-file`), API and panel can override world parameters, not just
+  seeds.
+- Lineage explorer tree in the inspector: ancestor path plus descendants from
+  the bounded event window.
+- Species filter for the organisms census.
+- `evoterra inspect`: summarise an exported state document (file or stdin,
+  text or JSON).
+- `staticcheck` (all checks) clean, `CONTRIBUTING.md`, `make check` and
+  `make web-test`, skip-link and landmark accessibility, `FuzzWorldTickInvariants`.
+
+### Changed
+
+- Pausing autosaves, and runs restored without a snapshot are flagged
+  `rebuilt` in the API and UI instead of silently restarting.
+- The periodic metrics sampler and the live readout share one computation.
+- The session-runs table is shown from one run up (was hidden until two).
+- Run names are capped at 120 characters.
+- Coverage-driven tests and benchmarks for shutdown, sweeps, snapshots and
+  speciation-heavy ticks.
 
 ### Fixed
 
-- The session-runs table was hidden when exactly one run existed, leaving no
-  way to reopen it.
-- `make cover` (cross-package coverage) and `make bench` targets.
-- Coverage-driven tests: run listing order, season-shift events, graceful
-  shutdown on a real listener, CORS preflight origins, storage open failures
-  and persistence rehydration de-duplication.
-- Run names are capped at 120 characters (`invalid_name`).
-- API snapshot-construction benchmark.
-
-### Fixed
-
-- The web UI could briefly show a stale world frame when a snapshot request
-  was still in flight during a reset; a generation guard now discards it.
-- Ctrl-C with an open SSE stream used to hang for the full 5s shutdown
-  deadline and exit with `context deadline exceeded`; request contexts now
-  derive from a base context cancelled on shutdown (measured 5,088 ms → 17 ms).
-- Analytics refetched the metrics endpoint on every 250 ms snapshot poll
-  because its effect depended on the changing run object; it now depends on
-  the run ID only.
-- The speed slider applied optimistically even when the server rejected the
-  restart; it now updates only after the server accepts.
-- Tiny `season_period` values flooded the event log; seasons now require a
-  minimum period and events are emitted only on band transitions.
-- Sweep requests defaulted ticks inconsistently (only when seeds was 5).
+- Ctrl-C with an open SSE stream hung for the 5 s shutdown deadline and exited
+  with `context deadline exceeded` (now 17 ms, exit 0).
+- Analytics refetched metrics on every 250 ms snapshot poll.
+- The speed slider updated even when the server rejected the change.
+- Tiny `season_period` values flooded the event log.
+- A stale snapshot frame could appear after a reset.
+- Sweep tick defaults were applied inconsistently.
 
 ### Removed
 
