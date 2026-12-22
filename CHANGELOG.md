@@ -41,6 +41,10 @@ versioning [SemVer](https://semver.org/).
 
 ### Fixed
 
+- Importing a state file through the UI re-serialised it in JavaScript, rounding
+  uint64 fields (`rng_state`, ids, counters) through float64 and silently
+  diverging the restored run. The raw document text is now forwarded, and the
+  imported run's state hash is verified to equal the original's.
 - Ctrl-C with an open SSE stream hung for the 5 s shutdown deadline and exited
   with `context deadline exceeded` (now 17 ms, exit 0).
 - Analytics refetched metrics on every 250 ms snapshot poll.
