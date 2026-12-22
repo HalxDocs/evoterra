@@ -58,7 +58,7 @@ func New(svc *app.Service, webDir string, opts ...Option) http.Handler {
 	mux.HandleFunc("POST /api/runs/{id}/save", a.saveRun)
 	mux.HandleFunc("GET /api/runs/{id}/export", a.exportRun)
 	mux.HandleFunc("GET /api/runs/{id}/stream", a.streamRun)
-	mux.HandleFunc("/", a.serveWeb)
+	mux.HandleFunc("GET /", a.serveWeb) // SPA fallback is read-only
 	return a.middleware(mux)
 }
 

@@ -482,3 +482,40 @@ func TestAPISnapshotIncludesSpeciesRegistry(t *testing.T) {
 		t.Fatalf("species record must include its founding genome: %+v", first)
 	}
 }
+
+// TestAPIMethodNotAllowed: known routes reject the wrong method with 405.
+func TestAPIMethodNotAllowed(t *testing.T) {
+	srv := testServer(t)
+	cases := []struct{ method, path string }{
+		{"POST", "/api/health"},
+		{"DELETE", "/api/runs"},
+		{"PUT", "/api/runs/x"},
+	}
+	for _, tc := range cases {
+		req, _ := http.NewRequest(tc.method, srv.URL+tc.path, nil)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatalf("%s %s: %v", tc.method, tc.path, err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusMethodNotAllowed {
+			t.Fatalf("%s %s: status %d, want 405", tc.method, tc.path, resp.StatusCode)
+		}
+	}
+	// A wrong method on a nested route falls to the /api/ fallback: a
+	// structured 404 rather than an HTML page or a panic.
+	req, _ := http.NewRequest("GET", srv.URL+"/api/runs/x/start", nil)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("GET on a POST-only nested route: status %d, want 404", resp.StatusCode)
+	}
+	var body map[string]map[string]string
+	_ = json.NewDecoder(resp.Body).Decode(&body)
+	if body["error"]["code"] != "not_found" {
+		t.Fatalf("expected structured not_found, got %+v", body)
+	}
+}
