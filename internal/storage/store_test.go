@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -245,5 +246,16 @@ func TestStoreStats(t *testing.T) {
 	}
 	if st.Runs != 1 || st.Snapshots != 1 || st.Metrics == 0 || st.Events == 0 {
 		t.Fatalf("stats after writes = %+v", st)
+	}
+}
+
+func TestStoreOpenFailsWhenDataDirIsAFile(t *testing.T) {
+	blocker := t.TempDir() + "/not-a-dir"
+	if err := os.WriteFile(blocker, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if s, err := Open(blocker + "/evoterra.db"); err == nil {
+		s.Close()
+		t.Fatal("opening a database under a regular file must fail")
 	}
 }
