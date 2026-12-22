@@ -114,3 +114,26 @@
 .inspector ol.lineage-chain li[data-kind='descendant'] {
   border-left: 2px dashed var(--border);
 }
+
+.inspector .brain-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 12px;
+}
+.inspector .brain-weight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+}
+.inspector .brain-weight .bar-mini {
+  flex: 1;
+  height: 4px;
+  background: var(--surface-raised);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.inspector .brain-weight .bar-mini > div {
+  height: 100%;
+  border-radius: 999px;
+}

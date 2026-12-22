@@ -4,6 +4,9 @@ import './Inspector.css';
 import { useLineage } from '../../hooks/useLineage';
 import { energyPct, health } from '../../lib/biology';
 import { layoutLineage } from '../../lib/lineageTree';
+
+// Mirrors the engine's brain input order (internal/simulation/brain.go).
+const BRAIN_INPUTS = ['bias', 'target dx', 'target dy', 'distance', 'energy', 'age', 'heading cos', 'heading sin'] as const;
 import { fmt } from '../../lib/format';
 import type { Organism, SimEvent } from '../../types';
 
@@ -73,6 +76,38 @@ export function Inspector({ organism, energyCapacity, events, runId, onClose }: 
           {' '}· heading <b>{organism.heading.toFixed(2)}</b> rad
         </div>
       </section>
+
+      {organism.brain && organism.brain.length > 0 && (
+        <section>
+          <div className="section-title">Neural controller · {organism.brain.length} weights</div>
+          <div className="brain-grid">
+            {organism.brain.map((weight, i) => {
+              const output = i < BRAIN_INPUTS.length ? 'turn' : 'thrust';
+              const input = BRAIN_INPUTS[i % BRAIN_INPUTS.length];
+              return (
+                <div
+                  key={i}
+                  className="brain-weight"
+                  title={`${output} ← ${input}: ${weight.toFixed(3)}`}
+                >
+                  <div className="bar-mini" aria-hidden="true">
+                    <div
+                      style={{
+                        width: `${(Math.abs(weight) / 5) * 100}%`,
+                        background: weight >= 0 ? 'var(--primary)' : 'var(--predator)',
+                      }}
+                    />
+                  </div>
+                  <span className="mono">{weight.toFixed(2)}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="muted" style={{ fontSize: 10, marginTop: 4 }}>
+            first 8: turn weights · last 8: thrust weights (positive green, negative coral)
+          </div>
+        </section>
+      )}
 
       <section>
         <div className="section-title">Inherited traits</div>

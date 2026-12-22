@@ -23,6 +23,8 @@ export interface Organism {
   genome: Genome;
   /** "carnivore" hunts other organisms; absent means herbivore. */
   diet?: string;
+  /** 16 neural weights when the run uses neural controllers. */
+  brain?: number[];
   last_action?: string;
   target_food_id?: number;
   heading: number;
