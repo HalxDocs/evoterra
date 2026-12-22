@@ -26,6 +26,13 @@ export interface Organism {
   heading: number;
 }
 
+export interface SpeciesRecord {
+  id: string;
+  parent_id?: string;
+  founder_genome: Genome;
+  born_tick: number;
+}
+
 export interface FoodPatch {
   id: number;
   x: number;
@@ -107,6 +114,7 @@ export interface Snapshot {
   energy_capacity: number;
   organisms: Organism[];
   food: FoodPatch[];
+  species: SpeciesRecord[];
   births_total: number;
   deaths_total: number;
   extinct: boolean;
