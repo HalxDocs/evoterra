@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/HalxDocs/evoterra/internal/app"
+	"github.com/HalxDocs/evoterra/internal/simulation"
 	"github.com/HalxDocs/evoterra/internal/storage"
 )
 
@@ -517,5 +518,32 @@ func TestAPIMethodNotAllowed(t *testing.T) {
 	_ = json.NewDecoder(resp.Body).Decode(&body)
 	if body["error"]["code"] != "not_found" {
 		t.Fatalf("expected structured not_found, got %+v", body)
+	}
+}
+
+// BenchmarkSnapshotOf1000Organisms measures building one render snapshot
+// (deep copies + hash) at a typical population.
+func BenchmarkSnapshotOf1000Organisms(b *testing.B) {
+	store, err := storage.Open(":memory:")
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer store.Close()
+	svc := app.NewService(store)
+	cfg := simulation.DefaultWorldConfig()
+	cfg.InitialOrganisms = 1000
+	cfg.FoodPatches = 300
+	run, err := svc.CreateRun("bench", "balanced-meadow", 1, &cfg)
+	if err != nil {
+		b.Fatal(err)
+	}
+	if err := run.Step(50); err != nil {
+		b.Fatal(err)
+	}
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if _, err := snapshotOf(run); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
