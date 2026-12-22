@@ -52,11 +52,11 @@ export function Settings({ run, controller }: Props) {
               <dt className="muted">status</dt><dd style={{ margin: 0 }}>{run.status}</dd>
             </dl>
             <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-              <a href={`/api/runs/${run.id}/export?format=json`} download>
-                <button>Export run JSON</button>
+              <a className="button" href={`/api/runs/${run.id}/export?format=json`} download>
+                Export run JSON
               </a>
-              <a href={`/api/runs/${run.id}/export?format=csv`} download>
-                <button>Export metrics CSV</button>
+              <a className="button" href={`/api/runs/${run.id}/export?format=csv`} download>
+                Export metrics CSV
               </a>
               <button
                 title="Create a new run with the same preset and seed, from tick 0"
