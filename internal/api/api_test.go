@@ -397,3 +397,32 @@ func TestAPIWebServingRejectsPathTraversal(t *testing.T) {
 		}
 	}
 }
+
+func TestAPICreateRunWithConfigOverride(t *testing.T) {
+	srv := testServer(t)
+	code, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{
+		"preset": "balanced-meadow", "seed": 9,
+		"config": map[string]any{
+			"width": 800, "height": 600, "initial_organisms": 30, "max_organisms": 5000,
+			"food_patches": 60, "food_capacity": 50, "food_regrowth_per_tick": 0.1,
+			"energy_capacity": 100, "start_energy": 50, "reproduction_cost": 25,
+			"min_repro_age": 20, "movement_cost_factor": 0.1, "eat_radius": 1.5,
+			"eat_per_tick": 2, "metrics_every_n_ticks": 10, "season_period": 0,
+			"season_min_factor": 0.25, "founder_jitter": false,
+			"founder_genome": map[string]any{
+				"speed": 0.7, "vision": 7, "metabolism": 0.15, "efficiency": 1,
+				"reproduction_threshold": 65, "max_age": 900, "mutation_rate": 0.2,
+			},
+		},
+	})
+	if code != 201 {
+		t.Fatalf("create with override: %d %+v", code, created)
+	}
+	cfg := created["config"].(map[string]any)
+	if cfg["food_patches"].(float64) != 60 {
+		t.Fatalf("override not applied: %+v", cfg)
+	}
+	if cfg["founder_genome"].(map[string]any)["mutation_rate"].(float64) != 0.2 {
+		t.Fatalf("nested override not applied: %+v", cfg["founder_genome"])
+	}
+}
