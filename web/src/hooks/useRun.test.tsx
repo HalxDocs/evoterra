@@ -116,6 +116,28 @@ describe('useRun', () => {
     expect(result.current.savedAt).not.toBeNull();
   });
 
+  it('discards a snapshot that was in flight when the run was reset', async () => {
+    let resolveStale: (value: Snapshot) => void = () => {};
+    const stale = { ...snapshot, tick: 500 } as unknown as Snapshot;
+    mockedApi.snapshot.mockReturnValueOnce(new Promise((resolve) => { resolveStale = resolve; }));
+    mockedApi.createRun.mockResolvedValue(run({ tick: 500 }));
+    mockedApi.reset.mockResolvedValue(run({ tick: 0, status: 'created' }));
+    const { result } = renderHook(() => useRun());
+    await act(async () => {
+      await result.current.createRun('balanced-meadow', 1);
+    });
+    // The first poll is now pending; reset the world underneath it.
+    await act(async () => {
+      await result.current.reset();
+    });
+    await act(async () => {
+      resolveStale(stale); // stale frame arrives late
+      await Promise.resolve();
+    });
+    expect(result.current.snapshot).toBeNull();
+    expect(result.current.run?.tick).toBe(0);
+  });
+
   it('opens another run from the session list', async () => {
     const other = run({ id: 'r2', name: 'Other' });
     mockedApi.createRun.mockResolvedValue(run());
