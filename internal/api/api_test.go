@@ -547,3 +547,44 @@ func BenchmarkSnapshotOf1000Organisms(b *testing.B) {
 		}
 	}
 }
+
+func TestAPICORSPreflightOnlyForLocalOrigins(t *testing.T) {
+	srv := testServer(t)
+	req, _ := http.NewRequest(http.MethodOptions, srv.URL+"/api/runs", nil)
+	req.Header.Set("Origin", "http://localhost:5173")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("preflight status %d, want 204", resp.StatusCode)
+	}
+	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != "http://localhost:5173" {
+		t.Fatalf("ACAO = %q for local origin", got)
+	}
+	if resp.Header.Get("Access-Control-Allow-Methods") == "" {
+		t.Fatal("preflight must advertise allowed methods")
+	}
+
+	// A remote origin gets no CORS grant (localhost tool boundary).
+	req, _ = http.NewRequest(http.MethodOptions, srv.URL+"/api/runs", nil)
+	req.Header.Set("Origin", "https://evil.example")
+	resp, err = http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != "" {
+		t.Fatalf("remote origin must not receive ACAO, got %q", got)
+	}
+}
+
+func TestAPICreateRunRejectsOverlongName(t *testing.T) {
+	srv := testServer(t)
+	code, body := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{
+		"name": strings.Repeat("x", 121), "preset": "balanced-meadow", "seed": 1})
+	if code != 400 || body["error"].(map[string]any)["code"] != "invalid_name" {
+		t.Fatalf("overlong name: %d %+v", code, body)
+	}
+}

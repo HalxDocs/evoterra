@@ -54,6 +54,10 @@ func (a *API) createRun(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_json", err.Error())
 		return
 	}
+	if len(req.Name) > 120 {
+		writeError(w, http.StatusBadRequest, "invalid_name", "run name must be at most 120 characters")
+		return
+	}
 	if req.Preset == "" {
 		req.Preset = simulation.PresetBalancedMeadow
 	}
