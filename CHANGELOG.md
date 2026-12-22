@@ -44,6 +44,8 @@ versioning [SemVer](https://semver.org/).
   threshold (disabled at 0), a capped persisted registry, a `speciation` event,
   a `species_count` metric, species-coloured organisms and an analytics chip.
   High Mutation lowers the threshold so lineage diversity appears sooner.
+  Snapshots expose the registry and Analytics shows a species breakdown with
+  living counts, shares and parent labels.
 
 ### Changed
 
@@ -53,6 +55,8 @@ versioning [SemVer](https://semver.org/).
   grow the database forever.
 - Download actions are real anchors styled as buttons, fixing invalid nested
   interactive elements.
+- The SPA fallback is GET-only, so wrong methods on API routes return 405
+  instead of being swallowed by the catch-all.
 - Per-bite `ate` events removed from the global event log (they evicted
   lifecycle events from the bounded window); consumption remains visible via
   `last_action` and the `food_eaten` metrics, matching SIMULATION_RULES.md.

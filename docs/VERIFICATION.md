@@ -23,7 +23,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Check | Command | Result |
 |---|---|---|
 | TypeScript strict compile | `cd web && npx tsc -b` | green |
-| Frontend unit + component tests | `cd web && npm test` | 66 passed, 16 files (libs, hooks and components incl. useRun, TopBar, LeftRail, BarChart, FirstRun) |
+| Frontend unit + component tests | `cd web && npm test` | 81 passed, 20 files (libs, hooks, screens incl. useRun, App, Analytics, Settings, TopBar, LeftRail, charts, FirstRun) |
 | Production bundle | `cd web && npm run build` | green (173 kB JS, 55 kB gzip) |
 
 ## Browser QA (headless Chromium, no console errors)
