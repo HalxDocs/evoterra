@@ -35,6 +35,9 @@ type WorldConfig struct {
 	MetricsEveryNTicks  uint64  `json:"metrics_every_n_ticks"`
 	SeasonPeriod        uint64  `json:"season_period"` // 0 = no seasons
 	SeasonMinFactor     float64 `json:"season_min_factor"`
+	// SpeciationThreshold is the normalised genetic distance at which an
+	// offspring founds a new species label. 0 disables speciation.
+	SpeciationThreshold float64 `json:"speciation_threshold"`
 	FounderGenome       Genome  `json:"founder_genome"`
 	// FounderJitter, when true, perturbs each founder genome by seed.
 	// Default presets keep it false so experiments start comparable.
@@ -61,6 +64,7 @@ func DefaultWorldConfig() WorldConfig {
 		MetricsEveryNTicks:  10,
 		SeasonPeriod:        0,
 		SeasonMinFactor:     0.25,
+		SpeciationThreshold: 0.15,
 		FounderGenome:       DefaultGenome(),
 		FounderJitter:       false,
 	}
@@ -117,6 +121,9 @@ func (c WorldConfig) Validate() error {
 	if c.SeasonPeriod > 0 && (c.SeasonMinFactor < 0 || c.SeasonMinFactor > 1) {
 		return bad("season_min_factor %v outside [0,1]", c.SeasonMinFactor)
 	}
+	if c.SpeciationThreshold < 0 || c.SpeciationThreshold > 1 {
+		return bad("speciation_threshold %v outside [0,1]", c.SpeciationThreshold)
+	}
 	if err := c.FounderGenome.Validate(); err != nil {
 		return err
 	}
@@ -141,6 +148,8 @@ type World struct {
 	foodRegrown    float64 // external energy input, tracked for honesty
 	events         []Event
 	metrics        []MetricsSample
+	species        []SpeciesRecord
+	nextSpeciesID  uint64
 	// per-interval counters reset at each metrics sample
 	intervalBirths uint64
 	intervalDeaths uint64
@@ -186,6 +195,14 @@ func NewWorld(seed int64, cfg WorldConfig) (*World, error) {
 		})
 		w.nextOrganismID++
 	}
+	// Founding species label: the first founder's genome is the reference
+	// (with jitter disabled this is exactly the configured founder genome).
+	w.nextSpeciesID = 1
+	ref := cfg.FounderGenome
+	if len(w.Organisms) > 0 {
+		ref = w.Organisms[0].Genome
+	}
+	w.species = append(w.species, SpeciesRecord{ID: "sp-1", FounderGenome: ref})
 	w.sampleMetrics()
 	return w, nil
 }

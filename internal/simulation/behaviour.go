@@ -48,8 +48,11 @@ func (w *World) act(o *Organism, grid *spatialGrid, born *[]*Organism) {
 			}
 			w.foodEatenTotal += eaten
 			w.intervalEaten += eaten
+			// Consumption is visible through LastAction and the food_eaten
+			// metrics; it is deliberately not a global event. Emitting every
+			// bite would flood the bounded event window and evict the
+			// lifecycle events (births, deaths, speciation) the timeline needs.
 			o.LastAction = "eat"
-			w.emit(Event{Type: EventAte, EntityID: o.ID, Amount: eaten})
 		}
 	}
 
@@ -68,7 +71,7 @@ func (w *World) act(o *Organism, grid *spatialGrid, born *[]*Organism) {
 			ID:         w.nextOrganismID,
 			ParentID:   o.ID,
 			Generation: o.Generation + 1,
-			SpeciesID:  o.SpeciesID,
+			SpeciesID:  w.classifySpecies(o.SpeciesID, childGenome),
 			X:          o.X,
 			Y:          o.Y,
 			Energy:     cfg.ReproductionCost,

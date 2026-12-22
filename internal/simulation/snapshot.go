@@ -23,6 +23,8 @@ type worldState struct {
 	FoodRegrown    float64         `json:"food_regrown"`
 	Events         []Event         `json:"events"`
 	Metrics        []MetricsSample `json:"metrics"`
+	Species        []SpeciesRecord `json:"species"`
+	NextSpeciesID  uint64          `json:"next_species_id"`
 	Extinct        bool            `json:"extinct"`
 	EngineVersion  string          `json:"engine_version"`
 }
@@ -37,6 +39,7 @@ func (w *World) MarshalSnapshot() ([]byte, error) {
 		BirthsTotal: w.birthsTotal, DeathsTotal: w.deathsTotal,
 		FoodEatenTotal: w.foodEatenTotal, FoodRegrown: w.foodRegrown,
 		Events: w.Events(), Metrics: w.Metrics(),
+		Species: w.Species(), NextSpeciesID: w.nextSpeciesID,
 		Extinct: w.extinct, EngineVersion: EngineVersion,
 	}
 	return json.Marshal(st)
@@ -71,8 +74,15 @@ func UnmarshalSnapshot(data []byte) (*World, error) {
 		birthsTotal: st.BirthsTotal, deathsTotal: st.DeathsTotal,
 		foodEatenTotal: st.FoodEatenTotal, foodRegrown: st.FoodRegrown,
 		events: st.Events, metrics: st.Metrics, extinct: st.Extinct,
+		species: st.Species, nextSpeciesID: st.NextSpeciesID,
 	}
 	w.RNG.SetState(st.RNGState)
+	// Older snapshots predate species records: rebuild the founding label
+	// from the first living organism so the world remains loadable.
+	if len(w.species) == 0 && len(w.Organisms) > 0 {
+		w.species = []SpeciesRecord{{ID: "sp-1", FounderGenome: w.Organisms[0].Genome}}
+		w.nextSpeciesID = 1
+	}
 	if w.Organisms == nil {
 		w.Organisms = []*Organism{}
 	}
@@ -119,6 +129,19 @@ func (w *World) validateState() error {
 	}
 	if len(w.Food) > MaxFoodPatches {
 		return fmt.Errorf("food patch count %d exceeds cap %d", len(w.Food), MaxFoodPatches)
+	}
+	if len(w.species) > MaxSpecies {
+		return fmt.Errorf("species count %d exceeds cap %d", len(w.species), MaxSpecies)
+	}
+	seen := make(map[string]bool, len(w.species))
+	for _, sp := range w.species {
+		if sp.ID == "" || seen[sp.ID] {
+			return fmt.Errorf("invalid or duplicate species id %q", sp.ID)
+		}
+		seen[sp.ID] = true
+		if err := sp.FounderGenome.Validate(); err != nil {
+			return fmt.Errorf("species %s: %w", sp.ID, err)
+		}
 	}
 	return nil
 }

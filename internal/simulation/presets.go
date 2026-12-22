@@ -37,6 +37,9 @@ func Presets() []Preset {
 	highMut := base
 	highMut.FounderGenome = base.FounderGenome
 	highMut.FounderGenome.MutationRate = 0.20
+	// Tighter species threshold: high mutation should produce visible
+	// lineage diversity within a few thousand ticks.
+	highMut.SpeciationThreshold = 0.10
 
 	season := base
 	season.SeasonPeriod = 500

@@ -62,7 +62,12 @@ type MetricsSample struct {
 	AvgVision     float64 `json:"avg_vision"`
 	AvgMetabolism float64 `json:"avg_metabolism"`
 	AvgEfficiency float64 `json:"avg_efficiency"`
+	SpeciesCount  int     `json:"species_count"`
 }
+
+// speciesAlive counts distinct species labels among living organisms.
+// Counting is order-independent, so it stays deterministic.
+func (w *World) speciesAlive() int { return w.SpeciesCount() }
 
 func (w *World) sampleMetrics() {
 	s := MetricsSample{
@@ -107,6 +112,7 @@ func (w *World) sampleMetrics() {
 		copy(w.metrics, w.metrics[drop:])
 		w.metrics = w.metrics[:len(w.metrics)-drop]
 	}
+	s.SpeciesCount = w.speciesAlive()
 	w.metrics = append(w.metrics, s)
 	w.intervalBirths, w.intervalDeaths, w.intervalEaten = 0, 0, 0
 }
@@ -149,5 +155,6 @@ func (w *World) CurrentMetrics() MetricsSample {
 	for _, f := range w.Food {
 		s.FoodTotal += f.Amount
 	}
+	s.SpeciesCount = w.speciesAlive()
 	return s
 }
