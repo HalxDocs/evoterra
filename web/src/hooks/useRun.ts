@@ -2,7 +2,7 @@
 // controls. It is the single source of live simulation state for the UI.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../lib/api';
-import type { Preset, Run, Snapshot } from '../types';
+import type { Preset, Run, Snapshot, WorldConfig } from '../types';
 
 const POLL_MS = 250;
 
@@ -14,7 +14,7 @@ export interface RunController {
   error: string | null;
   savedAt: string | null;
 
-  createRun: (preset: string, seed: number, name?: string) => Promise<void>;
+  createRun: (preset: string, seed: number, name?: string, config?: WorldConfig) => Promise<void>;
   openRun: (id: string) => Promise<void>;
   runs: Run[];
   start: () => Promise<void>;
@@ -91,9 +91,9 @@ export function useRun(): RunController {
   }, []);
 
   const createRun = useCallback(
-    (preset: string, seed: number, name?: string) =>
+    (preset: string, seed: number, name?: string, config?: WorldConfig) =>
       guard(async () => {
-        const created = await api.createRun(name ?? '', preset, seed);
+        const created = await api.createRun(name ?? '', preset, seed, config);
         setSavedAt(null);
         setRun(created);
         await refreshRuns();
