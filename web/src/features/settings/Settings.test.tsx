@@ -32,6 +32,8 @@ describe('Settings', () => {
     expect(json).toHaveAttribute('href', '/api/runs/run-x/export?format=json');
     expect(csv).toHaveAttribute('href', '/api/runs/run-x/export?format=csv');
     expect(json).toHaveAttribute('download');
+    const snap = screen.getByRole('link', { name: /export snapshot json/i });
+    expect(snap).toHaveAttribute('href', '/api/runs/run-x/snapshot');
     await userEvent.click(screen.getByRole('button', { name: /replay from seed/i }));
     expect(createRun).toHaveBeenCalledWith('fast-world', 77, expect.stringContaining('Replay'));
   });
