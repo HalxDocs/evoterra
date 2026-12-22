@@ -24,6 +24,16 @@ versioning [SemVer](https://semver.org/).
 - Responsive tablet layout (icon rail, stacked inspector) with reduced-motion
   and no-JS fallbacks.
 - `docs/VERIFICATION.md` recording checked claims.
+- Per-row replay of any session run from its recorded preset and seed.
+
+### Changed
+
+- In-memory metrics history is bounded (oldest quarter dropped at the cap), so
+  long-running worlds cannot grow without limit.
+- SQLite keeps only the newest five snapshots per run; autosave can no longer
+  grow the database forever.
+- Download actions are real anchors styled as buttons, fixing invalid nested
+  interactive elements.
 
 ## [0.1.0] — 2026-12-21
 
