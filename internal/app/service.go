@@ -45,6 +45,9 @@ type Run struct {
 	doneCh    chan struct{}
 	lastSaved uint64 // tick of last persisted snapshot (autosave bookkeeping)
 	store     *storage.Store
+	// Rebuilt is true when the run was rehydrated from its seed + config
+	// because no snapshot existed: its progress was not preserved.
+	Rebuilt bool
 }
 
 // Status returns the current status label.
@@ -174,7 +177,8 @@ func (s *Service) LoadPersisted() error {
 			}
 		}
 		run := &Run{ID: rec.ID, Name: rec.Name, Preset: rec.Preset, Seed: rec.Seed,
-			Config: rec.Config, world: world, status: StatusPaused, speed: 30, store: s.store}
+			Config: rec.Config, world: world, status: StatusPaused, speed: 30,
+			store: s.store, Rebuilt: !ok}
 		s.mu.Lock()
 		s.runs[rec.ID] = run
 		s.order = append(s.order, rec.ID)
@@ -241,6 +245,15 @@ func (r *Run) Pause() error {
 	r.mu.Unlock()
 	close(stopCh)
 	<-doneCh
+	// Persist on pause so a restart resumes from here instead of rebuilding
+	// from the seed. Best-effort: a failed save must not break pausing.
+	r.mu.Lock()
+	needsSave := r.store != nil && r.world.Tick != r.lastSaved
+	store := r.store
+	r.mu.Unlock()
+	if needsSave {
+		_, _, _ = r.Save(store)
+	}
 	return nil
 }
 

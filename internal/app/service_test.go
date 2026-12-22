@@ -221,3 +221,42 @@ func TestServiceStatsWithoutStoreIsZero(t *testing.T) {
 		t.Fatalf("nil store stats = %+v (err %v)", st, err)
 	}
 }
+
+func TestPausePersistsProgress(t *testing.T) {
+	s := newTestService(t)
+	run, _ := s.CreateRun("pause-save", "fast-world", 5, nil)
+	if err := run.Start(200); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	time.Sleep(60 * time.Millisecond)
+	if err := run.Pause(); err != nil {
+		t.Fatalf("pause: %v", err)
+	}
+	tick, _, status, _ := run.SnapshotData()
+	if status != StatusPaused {
+		t.Fatalf("status = %s", status)
+	}
+	if _, savedTick, ok, err := s.store.LatestSnapshot(run.ID); err != nil || !ok || savedTick != tick {
+		t.Fatalf("pause must persist progress: saved=%d ok=%v err=%v (tick %d)", savedTick, ok, err, tick)
+	}
+}
+
+func TestLoadPersistedMarksRebuiltRuns(t *testing.T) {
+	s := newTestService(t)
+	run, _ := s.CreateRun("unsaved", "balanced-meadow", 9, nil)
+	_ = run.Step(10) // never saved
+	fresh := &Service{store: s.store, runs: map[string]*Run{}}
+	if err := fresh.LoadPersisted(); err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	restored, err := fresh.Get(run.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !restored.Rebuilt {
+		t.Fatal("run without a snapshot must be marked rebuilt")
+	}
+	if tick, _, _, _ := restored.SnapshotData(); tick != 0 {
+		t.Fatalf("rebuilt run starts at tick 0, got %d", tick)
+	}
+}
