@@ -120,10 +120,11 @@ export function useRun(): RunController {
   const importRun = useCallback(
     (stateJSON: string, name?: string) =>
       guard(async () => {
-        // Parse here so a malformed file is reported in the error banner
-        // rather than throwing in a file reader callback.
-        const state: unknown = JSON.parse(stateJSON);
-        const created = await api.importSnapshot(state, name);
+        // Fail fast on malformed files, but forward the raw text: the engine
+        // state contains uint64 values that a parse/stringify round-trip
+        // would corrupt through float64 precision loss.
+        JSON.parse(stateJSON);
+        const created = await api.importSnapshotRaw(stateJSON, name);
         setSavedAt(null);
         setRun(created);
         await refreshRuns();

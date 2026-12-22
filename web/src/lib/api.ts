@@ -49,9 +49,17 @@ export const api = {
   createRun: (name: string, preset: string, seed: number, config?: WorldConfig) =>
     post<Run>('/runs', { name, preset, seed, config }),
 
-  /** Restores a run from an engine state document (GET /runs/{id}/state). */
-  importSnapshot: (state: unknown, name?: string) =>
-    post<Run>(`/runs/import${name ? `?name=${encodeURIComponent(name)}` : ''}`, state),
+  /**
+   * Restores a run from an engine state document (GET /runs/{id}/state).
+   * The document is sent as raw text: parsing and re-serialising it would
+   * round uint64 fields (rng_state, ids, counters) through float64 and lose
+   * precision above 2^53, silently diverging the restored run.
+   */
+  importSnapshotRaw: (stateText: string, name?: string) =>
+    request<Run>(`/runs/import${name ? `?name=${encodeURIComponent(name)}` : ''}`, {
+      method: 'POST',
+      body: stateText,
+    }),
 
   listRuns: () => request<{ runs: Run[] }>('/runs').then((r) => r.runs ?? []),
 
