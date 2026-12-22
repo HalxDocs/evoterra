@@ -426,3 +426,23 @@ func TestAPICreateRunWithConfigOverride(t *testing.T) {
 		t.Fatalf("nested override not applied: %+v", cfg["founder_genome"])
 	}
 }
+
+// TestAPICreateRunRejectsOversizedBody: request bodies are capped at 1 MiB,
+// so a huge payload fails decoding with a structured 400, never OOM.
+func TestAPICreateRunRejectsOversizedBody(t *testing.T) {
+	srv := testServer(t)
+	huge := `{"name":"` + strings.Repeat("x", 2<<20) + `","preset":"balanced-meadow"}`
+	resp, err := http.Post(srv.URL+"/api/runs", "application/json", strings.NewReader(huge))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 400 {
+		t.Fatalf("oversized body: status %d, want 400", resp.StatusCode)
+	}
+	var body map[string]map[string]string
+	_ = json.NewDecoder(resp.Body).Decode(&body)
+	if body["error"]["code"] != "invalid_json" {
+		t.Fatalf("expected invalid_json, got %+v", body)
+	}
+}
