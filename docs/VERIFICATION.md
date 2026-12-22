@@ -9,7 +9,7 @@ Re-verify any time with `./scripts/check.sh`.
 |---|---|---|
 | Unit + integration tests, all packages | `go test ./...` | green |
 | Race detector on run lifecycle | `go test ./internal/app/ -race` | green |
-| Cross-package statement coverage | `make cover` | 88.9% |
+| Cross-package statement coverage | `make cover` | 89.6% |
 | Determinism: same seed+config ⇒ same hash at checkpoints | `TestDeterminismSameSeedSameHashDifferentSeedDiffers` | green |
 | Golden hash regression (seed 481029 · 500 ticks) | `TestGoldenDeterminismHash` = `f0c86f18c00d8477` | green |
 | Snapshot round-trip + identical continuation | `TestSnapshotRoundTripPreservesHashAndContinuation` | green |

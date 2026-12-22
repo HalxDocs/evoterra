@@ -8,8 +8,10 @@ versioning [SemVer](https://semver.org/).
 ### Added
 
 - `make cover` (cross-package coverage) and `make bench` targets.
-- Coverage-driven tests: run listing order, season-shift events, and graceful
-  shutdown exercised on a real ephemeral listener.
+- Coverage-driven tests: run listing order, season-shift events, graceful
+  shutdown on a real listener, CORS preflight origins, storage open failures
+  and persistence rehydration de-duplication.
+- Run names are capped at 120 characters (`invalid_name`).
 - API snapshot-construction benchmark.
 
 ### Fixed
