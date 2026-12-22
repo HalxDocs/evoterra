@@ -19,6 +19,9 @@ func (w *World) SeasonFactor() float64 {
 // Order is normative — see docs/SIMULATION_RULES.md §Tick order.
 func (w *World) TickOnce() {
 	cfg := w.Config
+	for _, p := range w.plugins {
+		p.OnTickStart(w)
+	}
 
 	// 1. Food regrowth (external energy input, tracked).
 	factor := w.SeasonFactor()
@@ -83,6 +86,9 @@ func (w *World) TickOnce() {
 				detail += " by=#" + itoa(int(predator))
 			}
 			w.emit(Event{Type: EventDied, EntityID: o.ID, Cause: cause, Detail: detail})
+			for _, p := range w.plugins {
+				p.OnDeath(w, o, cause)
+			}
 			continue
 		}
 		if o.Diet == DietCarnivore {
@@ -114,6 +120,9 @@ func (w *World) TickOnce() {
 	w.Tick++
 	if cfg.MetricsEveryNTicks > 0 && w.Tick%cfg.MetricsEveryNTicks == 0 {
 		w.sampleMetrics()
+	}
+	for _, p := range w.plugins {
+		p.OnTickEnd(w)
 	}
 }
 

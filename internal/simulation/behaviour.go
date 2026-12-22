@@ -132,6 +132,9 @@ func (w *World) act(o *Organism, food *foodGrid, prey *preyGrid, born *[]*Organi
 			}
 		}
 		w.emit(Event{Type: EventBorn, EntityID: child.ID, ParentID: o.ID, Detail: detail})
+		for _, p := range w.plugins {
+			p.OnBirth(w, child)
+		}
 	}
 
 	// g. Ageing (death evaluated in the sweep).

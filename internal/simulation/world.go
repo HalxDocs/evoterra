@@ -171,6 +171,7 @@ type World struct {
 	metrics        []MetricsSample
 	lastSeasonBand string
 	hasCarnivores  bool
+	plugins        []Plugin
 	species        []SpeciesRecord
 	nextSpeciesID  uint64
 	// per-interval counters reset at each metrics sample
@@ -183,10 +184,16 @@ type World struct {
 // NewWorld builds a world deterministically from seed+config.
 // Food is placed first, then founder organisms — fixed draw order.
 func NewWorld(seed int64, cfg WorldConfig) (*World, error) {
+	return NewWorldWithPlugins(seed, cfg)
+}
+
+// NewWorldWithPlugins is NewWorld plus deterministic observer plugins
+// (see Plugin). Plugins are not persisted in snapshots.
+func NewWorldWithPlugins(seed int64, cfg WorldConfig, plugins ...Plugin) (*World, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
-	w := &World{Config: cfg, Seed: seed, RNG: NewRNG(seed)}
+	w := &World{Config: cfg, Seed: seed, RNG: NewRNG(seed), plugins: plugins}
 	w.nextOrganismID = 1
 	w.nextFoodID = 1
 
