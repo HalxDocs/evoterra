@@ -2,6 +2,14 @@
 
 Record important choices and why (blueprint §12). Newest first.
 
+## 2026-12-22 — Shutdown cancels request contexts
+
+`http.Server.Shutdown` does not cancel active request contexts, and an SSE
+stream never finishes on its own, so a naive graceful shutdown always waited
+for the deadline. The server's `BaseContext` is now a cancellable context;
+shutdown cancels it first (streams end), then drains with a 5s cap, then
+force-closes as a last resort. Ctrl-C always exits 0.
+
 ## 2026-12-22 — Bounded in-memory history and snapshot retention
 
 Long runs must not grow without limit (blueprint §9). In-memory metrics are

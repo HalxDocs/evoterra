@@ -18,6 +18,17 @@ versioning [SemVer](https://semver.org/).
 
 - The web UI could briefly show a stale world frame when a snapshot request
   was still in flight during a reset; a generation guard now discards it.
+- Ctrl-C with an open SSE stream used to hang for the full 5s shutdown
+  deadline and exit with `context deadline exceeded`; request contexts now
+  derive from a base context cancelled on shutdown (measured 5,088 ms → 17 ms).
+- Analytics refetched the metrics endpoint on every 250 ms snapshot poll
+  because its effect depended on the changing run object; it now depends on
+  the run ID only.
+- The speed slider applied optimistically even when the server rejected the
+  restart; it now updates only after the server accepts.
+- Tiny `season_period` values flooded the event log; seasons now require a
+  minimum period and events are emitted only on band transitions.
+- Sweep requests defaulted ticks inconsistently (only when seeds was 5).
 
 ### Removed
 
