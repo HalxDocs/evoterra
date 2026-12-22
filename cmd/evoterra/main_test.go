@@ -110,7 +110,7 @@ func TestGoldenArtifactsReproduce(t *testing.T) {
 }
 
 func TestNewServerHasDefensiveTimeouts(t *testing.T) {
-	srv := newServer("127.0.0.1:0", http.NewServeMux())
+	srv := newServer("127.0.0.1:0", http.NewServeMux(), context.Background())
 	if srv.ReadHeaderTimeout <= 0 {
 		t.Fatal("ReadHeaderTimeout must be set (slowloris protection)")
 	}

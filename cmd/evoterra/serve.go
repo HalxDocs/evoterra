@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -20,13 +21,16 @@ import (
 
 // newServer builds the local HTTP server with defensive timeouts.
 // WriteTimeout is deliberately 0: the SSE snapshot stream is long-lived.
-func newServer(addr string, handler http.Handler) *http.Server {
+// base is the parent of every request context, so cancelling it ends
+// long-lived streams and makes graceful shutdown actually graceful.
+func newServer(addr string, handler http.Handler, base context.Context) *http.Server {
 	return &http.Server{
 		Addr:              addr,
 		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		IdleTimeout:       120 * time.Second,
+		BaseContext:       func(net.Listener) context.Context { return base },
 	}
 }
 
@@ -67,7 +71,11 @@ func serve(ctx context.Context, args []string) error {
 		return fmt.Errorf("load persisted runs: %w", err)
 	}
 	handler := api.New(svc, cfg.WebDir, api.WithDebugSeed(cfg.DebugSeed))
-	srv := newServer(cfg.Addr, handler)
+	// Request contexts derive from baseCtx; cancelling it on shutdown ends
+	// SSE streams instead of blocking until the shutdown deadline.
+	baseCtx, cancelBase := context.WithCancel(context.Background())
+	defer cancelBase()
+	srv := newServer(cfg.Addr, handler, baseCtx)
 	log.Printf("evoterra listening on http://%s (db=%s web=%s)", cfg.Addr, cfg.DBPath, cfg.WebDir)
 	if _, err := os.Stat(cfg.WebDir); err != nil {
 		log.Printf("note: web build not found at %s — API only. Run: make web-build", cfg.WebDir)
@@ -84,8 +92,14 @@ func serve(ctx context.Context, args []string) error {
 		return err
 	case <-ctx.Done():
 		log.Printf("shutting down…")
+		cancelBase() // close long-lived streams (SSE) first
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		return srv.Shutdown(shutdownCtx)
+		if err := srv.Shutdown(shutdownCtx); err != nil {
+			// A stuck client must not block exit or turn Ctrl-C into an error.
+			log.Printf("forced close after shutdown timeout: %v", err)
+			_ = srv.Close()
+		}
+		return nil
 	}
 }
