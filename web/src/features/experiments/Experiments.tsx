@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import type { RunController } from '../../hooks/useRun';
 import { diffConfig } from '../../lib/configDiff';
+import { SweepPanel } from './SweepPanel';
 import type { Preset } from '../../types';
 
 interface Props {
@@ -99,6 +100,9 @@ export function Experiments({ controller }: Props) {
           </table>
         </section>
       )}
+      <div style={{ marginBottom: 14 }}>
+        <SweepPanel presets={presets} />
+      </div>
       <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))' }}>
         {presets.map((p) => (
           <PresetCard key={p.name} preset={p} base={base} onLaunch={(preset, seed) => void createRun(preset.name, seed)} />
