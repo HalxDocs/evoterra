@@ -62,7 +62,7 @@ func (w *World) act(o *Organism, grid *spatialGrid, born *[]*Organism) {
 	if o.Energy >= o.Genome.ReproductionThreshold &&
 		o.Age >= cfg.MinReproAge &&
 		len(w.Organisms)+len(*born) < cfg.MaxOrganisms {
-		childGenome := o.Genome.Mutate(w.RNG)
+		childGenome, mutated := o.Genome.MutateWithChanges(w.RNG)
 		o.Energy -= cfg.ReproductionCost
 		child := &Organism{
 			ID:         w.nextOrganismID,
@@ -81,8 +81,17 @@ func (w *World) act(o *Organism, grid *spatialGrid, born *[]*Organism) {
 		w.birthsTotal++
 		w.intervalBirths++
 		o.LastAction = "reproduce"
-		w.emit(Event{Type: EventBorn, EntityID: child.ID, ParentID: o.ID,
-			Detail: "gen=" + itoa(int(child.Generation))})
+		detail := "gen=" + itoa(int(child.Generation))
+		if len(mutated) > 0 {
+			detail += " mut="
+			for i, name := range mutated {
+				if i > 0 {
+					detail += ","
+				}
+				detail += name
+			}
+		}
+		w.emit(Event{Type: EventBorn, EntityID: child.ID, ParentID: o.ID, Detail: detail})
 	}
 
 	// g. Ageing (death evaluated in the sweep).

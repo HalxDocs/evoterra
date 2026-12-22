@@ -112,24 +112,41 @@ func (g Genome) Validate() error {
 // Draw order is fixed (speed, vision, metabolism, efficiency, threshold,
 // max_age, mutation_rate), which keeps replays identical.
 func (g Genome) Mutate(rng *RNG) Genome {
+	out, _ := g.MutateWithChanges(rng)
+	return out
+}
+
+// MutateWithChanges is Mutate plus the names of the traits that actually
+// changed, so birth events can explain what was inherited differently.
+// It consumes exactly the same random draws as Mutate (the names are
+// collected from the already-computed values).
+func (g Genome) MutateWithChanges(rng *RNG) (Genome, []string) {
 	out := g
-	perturb := func(v, lo, hi float64) float64 {
+	changes := make([]string, 0, 4)
+	perturb := func(name string, v, lo, hi float64) float64 {
 		if !rng.Chance(g.MutationRate) {
 			return v
 		}
-		return v + rng.Range(-0.10, 0.10)*(hi-lo)
+		nv := v + rng.Range(-0.10, 0.10)*(hi-lo)
+		if nv != v {
+			changes = append(changes, name)
+		}
+		return nv
 	}
-	out.Speed = perturb(g.Speed, SpeedMin, SpeedMax)
-	out.Vision = perturb(g.Vision, VisionMin, VisionMax)
-	out.Metabolism = perturb(g.Metabolism, MetabolismMin, MetabolismMax)
-	out.Efficiency = perturb(g.Efficiency, EfficiencyMin, EfficiencyMax)
-	out.ReproductionThreshold = perturb(g.ReproductionThreshold, ReproductionThresholdMin, ReproductionThresholdMax)
+	out.Speed = perturb("speed", g.Speed, SpeedMin, SpeedMax)
+	out.Vision = perturb("vision", g.Vision, VisionMin, VisionMax)
+	out.Metabolism = perturb("metabolism", g.Metabolism, MetabolismMin, MetabolismMax)
+	out.Efficiency = perturb("efficiency", g.Efficiency, EfficiencyMin, EfficiencyMax)
+	out.ReproductionThreshold = perturb("reproduction_threshold", g.ReproductionThreshold, ReproductionThresholdMin, ReproductionThresholdMax)
 	if rng.Chance(g.MutationRate) {
 		delta := rng.Range(-0.10, 0.10) * float64(MaxAgeMax-MaxAgeMin)
 		out.MaxAge = clampAge(int64(float64(g.MaxAge) + delta))
+		if out.MaxAge != g.MaxAge {
+			changes = append(changes, "max_age")
+		}
 	}
-	out.MutationRate = perturb(g.MutationRate, MutationRateMin, MutationRateMax)
-	return out.Clamp()
+	out.MutationRate = perturb("mutation_rate", g.MutationRate, MutationRateMin, MutationRateMax)
+	return out.Clamp(), changes
 }
 
 // Distance is a simple normalised genetic distance in [0, ~1]: mean absolute
