@@ -24,6 +24,8 @@ Re-verify any time with `./scripts/check.sh`.
 | 5,000-tick soak with bounds/history caps | `TestSoakInvariants` | green |
 | Concurrent API reads during stepping (race) | `TestAPIConcurrentReadsDuringStepping` | green |
 | SSE stream advances after a step | `TestAPIStreamAdvancesAfterStep` | green |
+| API metrics CSV == CLI golden CSV | `TestAPIExportCSVMatchesCLIGolden` | green |
+| Every preset changes the trajectory | `TestPresetsProduceDistinctTrajectories` | green |
 | Durability across SIGTERM | manual: create run + save snapshot, `kill -TERM`, restart → run, snapshot, metrics and events all present; graceful shutdown logged | verified |
 | Shutdown with an open SSE stream | manual: stream attached, `kill -TERM` → exits in 17 ms (was 5,088 ms + deadline error) | fixed & verified |
 
