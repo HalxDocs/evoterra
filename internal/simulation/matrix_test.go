@@ -91,3 +91,21 @@ func TestMetricsAverageTraitsExact(t *testing.T) {
 		t.Fatalf("avg vision = %v, want 6", m.AvgVision)
 	}
 }
+
+func TestMutationFromEveryCornerStaysValid(t *testing.T) {
+	corners := []Genome{
+		{Speed: SpeedMin, Vision: VisionMin, Metabolism: MetabolismMin, Efficiency: EfficiencyMin,
+			ReproductionThreshold: ReproductionThresholdMin, MaxAge: MaxAgeMin, MutationRate: MutationRateMax},
+		{Speed: SpeedMax, Vision: VisionMax, Metabolism: MetabolismMax, Efficiency: EfficiencyMax,
+			ReproductionThreshold: ReproductionThresholdMax, MaxAge: MaxAgeMax, MutationRate: MutationRateMax},
+	}
+	rng := NewRNG(88)
+	for ci, parent := range corners {
+		for i := 0; i < 2000; i++ {
+			child := parent.Mutate(rng)
+			if err := child.Validate(); err != nil {
+				t.Fatalf("corner %d mutation %d invalid: %v (%+v)", ci, i, err, child)
+			}
+		}
+	}
+}
