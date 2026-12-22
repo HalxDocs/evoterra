@@ -108,9 +108,12 @@ export function Analytics({ run }: Props) {
         series={[{ label: 'avg energy', color: palette.mint, values: points.map((m) => m.avg_energy) }]}
       />
       <LineChart
-        ariaLabel="Food available over time"
-        yLabel="Food available"
-        series={[{ label: 'food total', color: palette.food, values: points.map((m) => m.food_total) }]}
+        ariaLabel="Food available and consumed over time"
+        yLabel="Food available / eaten"
+        series={[
+          { label: 'food total', color: palette.food, values: points.map((m) => m.food_total) },
+          { label: 'food eaten', color: palette.warning, values: points.map((m) => m.food_eaten) },
+        ]}
       />
       <LineChart
         ariaLabel="Trait averages over time"
