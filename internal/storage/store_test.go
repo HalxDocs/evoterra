@@ -163,3 +163,12 @@ func TestStoreSnapshotRetentionKeepsNewest(t *testing.T) {
 		t.Fatalf("latest snapshot must survive pruning: tick=%d ok=%v err=%v", tick, ok, err)
 	}
 }
+
+func TestStoreSchemaVersion(t *testing.T) {
+	s, _ := Open(":memory:")
+	defer s.Close()
+	v, err := s.SchemaVersion()
+	if err != nil || v != 1 {
+		t.Fatalf("schema version = %d (err %v), want 1", v, err)
+	}
+}

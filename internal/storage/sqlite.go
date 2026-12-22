@@ -89,7 +89,19 @@ func (s *Store) migrate() error {
 			return fmt.Errorf("migrate %q: %w", q, err)
 		}
 	}
+	// Schema version marker (SQLite's built-in user_version) so future
+	// migrations can detect the installed schema instead of guessing.
+	if _, err := s.db.Exec(`PRAGMA user_version = 1`); err != nil {
+		return fmt.Errorf("set schema version: %w", err)
+	}
 	return nil
+}
+
+// SchemaVersion reports the PRAGMA user_version of the database.
+func (s *Store) SchemaVersion() (int, error) {
+	var v int
+	err := s.db.QueryRow(`PRAGMA user_version`).Scan(&v)
+	return v, err
 }
 
 // CreateRun inserts a run row.
