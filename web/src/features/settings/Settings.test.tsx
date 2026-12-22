@@ -10,7 +10,7 @@ const noop = async () => {};
 function controller(createRun = vi.fn(noop)): RunController {
   return {
     run: null, snapshot: null, presets: [], runs: [], loading: false, error: null, savedAt: null,
-    createRun, openRun: vi.fn(noop), start: vi.fn(noop), pause: vi.fn(noop),
+    createRun, openRun: vi.fn(noop), start: vi.fn(noop), pause: vi.fn(noop), importRun: noop,
     step: vi.fn(noop), reset: vi.fn(noop), save: vi.fn(noop), setSpeed: vi.fn(noop),
     clearError: () => {},
   };
@@ -40,7 +40,7 @@ describe('Settings', () => {
     expect(csv).toHaveAttribute('href', '/api/runs/run-x/export?format=csv');
     expect(json).toHaveAttribute('download');
     const snap = screen.getByRole('link', { name: /export snapshot json/i });
-    expect(snap).toHaveAttribute('href', '/api/runs/run-x/snapshot');
+    expect(snap).toHaveAttribute('href', '/api/runs/run-x/state');
     const cfg = screen.getByRole('link', { name: /export config json/i });
     expect(cfg).toHaveAttribute('href', '/api/runs/run-x/export?format=config');
     await userEvent.click(screen.getByRole('button', { name: /replay from seed/i }));

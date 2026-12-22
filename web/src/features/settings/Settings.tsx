@@ -71,7 +71,7 @@ export function Settings({ run, snapshot, controller }: Props) {
               <a className="button" href={`/api/runs/${run.id}/export?format=csv`} download>
                 Export metrics CSV
               </a>
-              <a className="button" href={`/api/runs/${run.id}/snapshot`} download={`${run.id}-snapshot.json`}>
+              <a className="button" href={`/api/runs/${run.id}/state`} download={`${run.id}-state.json`}>
                 Export snapshot JSON
               </a>
               <a className="button" href={`/api/runs/${run.id}/export?format=config`} download={`${run.id}-config.json`}>

@@ -49,6 +49,10 @@ export const api = {
   createRun: (name: string, preset: string, seed: number, config?: WorldConfig) =>
     post<Run>('/runs', { name, preset, seed, config }),
 
+  /** Restores a run from an engine state document (GET /runs/{id}/state). */
+  importSnapshot: (state: unknown, name?: string) =>
+    post<Run>(`/runs/import${name ? `?name=${encodeURIComponent(name)}` : ''}`, state),
+
   listRuns: () => request<{ runs: Run[] }>('/runs').then((r) => r.runs ?? []),
 
   getRun: (id: string) => request<Run>(`/runs/${id}`),
