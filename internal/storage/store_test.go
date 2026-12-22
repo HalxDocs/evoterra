@@ -189,3 +189,34 @@ func TestStoreOperationalPragmas(t *testing.T) {
 		t.Fatal("snapshot for unknown run must violate the foreign key")
 	}
 }
+
+func TestStoreReopenIsIdempotent(t *testing.T) {
+	path := t.TempDir() + "/reopen.db"
+	s1, err := Open(path)
+	if err != nil {
+		t.Fatalf("first open: %v", err)
+	}
+	if err := s1.CreateRun(newRun("persisted")); err != nil {
+		t.Fatal(err)
+	}
+	if err := s1.SaveSnapshot("persisted", 5, []byte(`{"tick":5}`), "sum", nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	s1.Close()
+
+	s2, err := Open(path) // migrations must be idempotent
+	if err != nil {
+		t.Fatalf("second open: %v", err)
+	}
+	defer s2.Close()
+	rec, ok, err := s2.GetRun("persisted")
+	if err != nil || !ok || rec.ID != "persisted" {
+		t.Fatalf("run lost across reopen: ok=%v err=%v", ok, err)
+	}
+	if _, tick, ok, _ := s2.LatestSnapshot("persisted"); !ok || tick != 5 {
+		t.Fatalf("snapshot lost across reopen: tick=%d ok=%v", tick, ok)
+	}
+	if v, err := s2.SchemaVersion(); err != nil || v != 1 {
+		t.Fatalf("schema version after reopen = %d (err %v)", v, err)
+	}
+}
