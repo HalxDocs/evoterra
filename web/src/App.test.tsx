@@ -70,6 +70,17 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: /close inspector/i })).toBeInTheDocument();
   });
 
+  it('provides a skip link, a focusable main landmark and a page heading', async () => {
+    vi.mocked(useRun).mockReturnValue(controller());
+    render(<App />);
+    expect(screen.getByRole('link', { name: /skip to content/i })).toHaveAttribute('href', '#main-content');
+    const main = screen.getByRole('main');
+    expect(main).toHaveAttribute('id', 'main-content');
+    expect(main).toHaveAttribute('tabindex', '-1');
+    await userEvent.click(screen.getByRole('button', { name: 'Analytics' }));
+    expect(screen.getByRole('heading', { level: 1, name: /analytics/i })).toBeInTheDocument();
+  });
+
   it('shows API errors from the controller in the banner', () => {
     const clearError = vi.fn();
     vi.mocked(useRun).mockReturnValue(controller({ error: 'invalid_config: width out of range', clearError }));

@@ -17,6 +17,14 @@ import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useRun } from './hooks/useRun';
 import './styles/layout.css';
 
+const SCREEN_TITLES: Record<Screen, string> = {
+  world: 'World Lab',
+  organisms: 'Organisms',
+  analytics: 'Analytics',
+  experiments: 'Experiments',
+  settings: 'Settings',
+};
+
 export default function App() {
   const controller = useRun();
   const { run, snapshot, error, savedAt, clearError } = controller;
@@ -50,6 +58,7 @@ export default function App() {
 
   return (
     <div className="shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <TopBar run={run} savedAt={savedAt} />
       <ErrorBanner message={error} onDismiss={clearError} />
       <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
@@ -58,7 +67,8 @@ export default function App() {
       </div>
       <div className="shell-body">
         <LeftRail screen={screen} onNavigate={setScreen} />
-        <main className="main-col">
+        <main className="main-col" id="main-content" tabIndex={-1}>
+          <h1 className="sr-only">EvoTerra · {SCREEN_TITLES[screen]}</h1>
           <div className="screen">
             {screen === 'world' && !run && <FirstRun controller={controller} />}
             {screen === 'world' && run && (
