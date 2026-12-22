@@ -148,24 +148,25 @@ func toRunDTO(r *app.Run) runDTO {
 
 // snapshotDTO is the compact render snapshot sent to the UI.
 type snapshotDTO struct {
-	RunID     string                   `json:"run_id"`
-	Name      string                   `json:"name"`
-	Preset    string                   `json:"preset"`
-	Seed      int64                    `json:"seed"`
-	Status    string                   `json:"status"`
-	Speed     int                      `json:"speed"`
-	Tick      uint64                   `json:"tick"`
-	Engine    string                   `json:"engine_version"`
-	Width     float64                  `json:"width"`
-	Height    float64                  `json:"height"`
-	EnergyCap float64                  `json:"energy_capacity"`
-	Organisms []*simulation.Organism   `json:"organisms"`
-	Food      []*simulation.FoodPatch  `json:"food"`
-	Births    uint64                   `json:"births_total"`
-	Deaths    uint64                   `json:"deaths_total"`
-	Extinct   bool                     `json:"extinct"`
-	Current   simulation.MetricsSample `json:"current_metrics"`
-	Hash      string                   `json:"hash"`
+	RunID     string                     `json:"run_id"`
+	Name      string                     `json:"name"`
+	Preset    string                     `json:"preset"`
+	Seed      int64                      `json:"seed"`
+	Status    string                     `json:"status"`
+	Speed     int                        `json:"speed"`
+	Tick      uint64                     `json:"tick"`
+	Engine    string                     `json:"engine_version"`
+	Width     float64                    `json:"width"`
+	Height    float64                    `json:"height"`
+	EnergyCap float64                    `json:"energy_capacity"`
+	Organisms []*simulation.Organism     `json:"organisms"`
+	Food      []*simulation.FoodPatch    `json:"food"`
+	Species   []simulation.SpeciesRecord `json:"species"`
+	Births    uint64                     `json:"births_total"`
+	Deaths    uint64                     `json:"deaths_total"`
+	Extinct   bool                       `json:"extinct"`
+	Current   simulation.MetricsSample   `json:"current_metrics"`
+	Hash      string                     `json:"hash"`
 }
 
 func snapshotOf(r *app.Run) (snapshotDTO, error) {
@@ -178,7 +179,7 @@ func snapshotOf(r *app.Run) (snapshotDTO, error) {
 			Engine: simulation.EngineVersion,
 			Width:  w.Config.Width, Height: w.Config.Height,
 			EnergyCap: w.Config.EnergyCapacity,
-			Organisms: w.Organisms, Food: w.Food, Extinct: w.IsExtinct(),
+			Organisms: w.Organisms, Food: w.Food, Species: w.Species(), Extinct: w.IsExtinct(),
 			Current: w.CurrentMetrics(),
 		}
 		dto.Births, dto.Deaths, _, _ = w.Totals()

@@ -464,3 +464,21 @@ func TestAPIStatsEndpoint(t *testing.T) {
 		t.Fatalf("stats must count the created run: %+v", body)
 	}
 }
+
+func TestAPISnapshotIncludesSpeciesRegistry(t *testing.T) {
+	srv := testServer(t)
+	_, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "balanced-meadow", "seed": 4})
+	id := created["id"].(string)
+	_, snap := doJSON(t, "GET", srv.URL+"/api/runs/"+id+"/snapshot", nil)
+	species, ok := snap["species"].([]any)
+	if !ok || len(species) == 0 {
+		t.Fatalf("snapshot must expose the species registry, got %T", snap["species"])
+	}
+	first := species[0].(map[string]any)
+	if first["id"] != "sp-1" {
+		t.Fatalf("founding species id = %v, want sp-1", first["id"])
+	}
+	if _, ok := first["founder_genome"].(map[string]any); !ok {
+		t.Fatalf("species record must include its founding genome: %+v", first)
+	}
+}
