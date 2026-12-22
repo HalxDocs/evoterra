@@ -31,6 +31,7 @@ type TraitKey = keyof typeof TRAITS;
 export function Analytics({ run, snapshot }: Props) {
   const [metrics, setMetrics] = useState<MetricsSample[]>([]);
   const [traitKey, setTraitKey] = useState<TraitKey>('speed');
+  const [eventFilter, setEventFilter] = useState<string>('all');
   const events = useEvents(run?.id ?? null, 3000, 100);
 
   // Depend on the run ID only: the run object changes on every snapshot poll
@@ -79,6 +80,25 @@ export function Analytics({ run, snapshot }: Props) {
       share: total > 0 ? (living.get(sp.id) ?? 0) / total : 0,
     }));
   }, [snapshot]);
+
+  // Event types present in the window, with counts, for the filter chips.
+  const eventTypeCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const e of events) {
+      if (e.type === 'ate') continue; // consumption is metric-only by design
+      counts.set(e.type, (counts.get(e.type) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }, [events]);
+
+  const visibleEvents = useMemo(
+    () =>
+      events
+        .filter((e) => e.type !== 'ate' && (eventFilter === 'all' || e.type === eventFilter))
+        .slice(-60)
+        .reverse(),
+    [events, eventFilter],
+  );
 
   const peak = useMemo(() => {
     if (points.length === 0) return null;
@@ -193,12 +213,30 @@ export function Analytics({ run, snapshot }: Props) {
         </section>
       )}
       <section style={{ gridColumn: '1 / -1' }}>
-        <div className="label" style={{ marginBottom: 8 }}>Event timeline</div>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
+          <span className="label">Event timeline</span>
+          <div role="group" aria-label="Filter events by type" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+            <button
+              aria-pressed={eventFilter === 'all'}
+              onClick={() => setEventFilter('all')}
+              style={{ padding: '1px 8px', fontSize: 11, borderColor: eventFilter === 'all' ? 'var(--primary)' : undefined }}
+            >
+              all
+            </button>
+            {eventTypeCounts.map(([type, count]) => (
+              <button
+                key={type}
+                aria-pressed={eventFilter === type}
+                onClick={() => setEventFilter(eventFilter === type ? 'all' : type)}
+                style={{ padding: '1px 8px', fontSize: 11, borderColor: eventFilter === type ? 'var(--primary)' : undefined }}
+              >
+                {type} <span className="muted">{count}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <ol className="mono" style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 180, overflowY: 'auto', fontSize: 12 }}>
-          {events
-            .filter((e) => e.type !== 'ate')
-            .slice(-60)
-            .reverse()
+          {visibleEvents
             .map((e, i) => (
               <li key={`${e.tick}-${i}`} style={{ display: 'flex', gap: 10, padding: '3px 0', borderBottom: '1px dashed var(--border)' }}>
                 <span className="muted">t{e.tick}</span>
@@ -210,6 +248,9 @@ export function Analytics({ run, snapshot }: Props) {
             ))}
         </ol>
         {events.length === 0 && <div className="muted" style={{ fontSize: 12 }}>No events recorded yet.</div>}
+        {events.length > 0 && visibleEvents.length === 0 && (
+          <div className="muted" style={{ fontSize: 12 }}>No {eventFilter} events in the current window.</div>
+        )}
       </section>
       {points.length > 0 && (
         <div className="mono muted" style={{ fontSize: 11, gridColumn: '1 / -1' }}>

@@ -10,7 +10,8 @@ vi.mock('../../lib/api', () => ({
   api: { metrics: vi.fn() },
   ApiError: class ApiError extends Error {},
 }));
-vi.mock('../../hooks/useEvents', () => ({ useEvents: () => [] }));
+vi.mock('../../hooks/useEvents', () => ({ useEvents: vi.fn(() => []) }));
+import { useEvents } from '../../hooks/useEvents';
 
 const sample = (tick: number, extra: Partial<MetricsSample> = {}): MetricsSample => ({
   tick, population: 100 + tick, births: 2, deaths: 1,
@@ -74,6 +75,25 @@ describe('Analytics', () => {
     expect(screen.getByText('66.7%')).toBeInTheDocument(); // sp-1 share
     expect(screen.getByText('33.3%')).toBeInTheDocument(); // sp-2 share
     expect(screen.getByText('founder')).toBeInTheDocument();
+  });
+
+  it('filters the event timeline by type with counts', async () => {
+    vi.mocked(useEvents).mockReturnValue([
+      { tick: 1, type: 'born', entity_id: 5 },
+      { tick: 2, type: 'born', entity_id: 6 },
+      { tick: 3, type: 'died', entity_id: 5, cause: 'starvation' },
+    ]);
+    render(<Analytics run={run()} />);
+    const bornChip = screen.getByRole('button', { name: /born 2/i });
+    expect(screen.getByRole('button', { name: /died 1/i })).toBeInTheDocument();
+    await userEvent.click(bornChip);
+    expect(bornChip).toHaveAttribute('aria-pressed', 'true');
+    const filtered = screen.getAllByRole('listitem');
+    expect(filtered).toHaveLength(2);
+    expect(filtered.every((li) => li.textContent?.includes('born'))).toBe(true);
+    await userEvent.click(bornChip); // toggle back to all
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    vi.mocked(useEvents).mockReturnValue([]);
   });
 
   it('switches the trait histogram', async () => {
