@@ -100,6 +100,30 @@ to range. `mutation_rate` mutates like other traits. Founders (`Generation 0`,
 `FounderJitter` is enabled (default preset behaviour: founders carry the exact
 default genome so experiments are comparable).
 
+## Diets and predation (V1.1)
+
+Organisms have an inherited `diet`: empty = herbivore (default), `"carnivore"`
+= predator. `WorldConfig.Carnivores` (0 default, ≤ 500) seeds carnivore
+founders with the same genome distribution as herbivores; with 0 carnivores
+no extra random draws happen and herbivore-only runs are bit-identical to V1.
+
+Per tick, in the same stable order as everything else:
+
+- A carnivore perceives the nearest living herbivore within `vision`
+  (prey spatial index, built only while carnivores exist).
+- It moves toward it at most `speed`; if within `EatRadius` after moving, the
+  prey is marked killed.
+- Energy transfer: predator gains `prey_energy × min(efficiency, 1.0)`,
+  capped at `EnergyCapacity`. Predation therefore never creates energy, and
+  the prey's remaining energy dissipates on death (like starvation waste).
+- A prey killed earlier in the tick does not act later in that tick
+  (organisms are processed in slice order), and can be killed only once.
+- Death precedence in the sweep: predation → starvation → old age.
+  Predation deaths are logged as `died` with `cause=predation` and `by=#id`.
+- Diet is inherited on reproduction exactly like any lineage trait.
+
+Metrics record `herbivores` and `carnivores` counts per sample.
+
 ## Species (basic classification)
 
 Founders start as `sp-1`, whose reference genome is the first founder's

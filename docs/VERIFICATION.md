@@ -27,6 +27,8 @@ Re-verify any time with `./scripts/check.sh`.
 | SSE stream advances after a step | `TestAPIStreamAdvancesAfterStep` | green |
 | API metrics CSV == CLI golden CSV | `TestAPIExportCSVMatchesCLIGolden` | green |
 | Every preset changes the trajectory | `TestPresetsProduceDistinctTrajectories` | green |
+| Predation rules (kill once, no energy creation, diet inheritance, killed prey does not act, snapshot continuation) | `predation_test.go` | green |
+| Predator world in the browser | 121 ticks → 20 carnivores, 136 herbivores, 8 predation deaths | verified |
 | Durability across SIGTERM | manual: create run + save snapshot, `kill -TERM`, restart → run, snapshot, metrics and events all present; graceful shutdown logged | verified |
 | Shutdown with an open SSE stream | manual: stream attached, `kill -TERM` → exits in 17 ms (was 5,088 ms + deadline error) | fixed & verified |
 

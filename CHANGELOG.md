@@ -12,6 +12,10 @@ versioning [SemVer](https://semver.org/).
 - Event-timeline type filters with counts, a population-peak marker, a
   "current action" readout (action, food target, heading) in the inspector,
   and the live state hash in Settings.
+- Predators (V1.1): inherited carnivore diet, hunting with conserved energy
+  transfer, predation deaths with the killer recorded, herbivore/carnivore
+  metrics, a Predator Introduction preset, coral rendering and diet labels.
+  Herbivore-only runs are bit-identical (golden hash unchanged).
 - Snapshot import/export round-trip: `GET /api/runs/{id}/state` returns the
   restorable engine state and `POST /api/runs/import` restores it as a paused,
   resumable run (also available from the Experiments file picker). Settings'
