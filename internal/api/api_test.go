@@ -222,7 +222,10 @@ func TestAPIWebServingSPAFallbackAndCSP(t *testing.T) {
 	if resp.StatusCode != 200 || resp.Header.Get("Content-Security-Policy") == "" {
 		t.Fatalf("SPA fallback: status=%d csp=%q", resp.StatusCode, resp.Header.Get("Content-Security-Policy"))
 	}
-	resp2, _ := http.Get(srv.URL + "/api/does-not-exist")
+	resp2, err := http.Get(srv.URL + "/api/does-not-exist")
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer resp2.Body.Close()
 	if resp2.StatusCode != 404 {
 		t.Fatalf("unknown API route must be 404, got %d", resp2.StatusCode)
