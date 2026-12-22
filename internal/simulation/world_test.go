@@ -240,3 +240,20 @@ func TestSeasonPeriodValidation(t *testing.T) {
 		t.Fatalf("disabled seasons must be valid: %v", err)
 	}
 }
+
+func TestPresetsProduceDistinctTrajectories(t *testing.T) {
+	// Each preset must actually change the dynamics: same seed, different
+	// preset => different state hash after 150 ticks (deterministic check).
+	seen := map[uint64]string{}
+	for _, p := range Presets() {
+		w := mustWorld(t, 481029, p.Config)
+		for i := 0; i < 150; i++ {
+			w.TickOnce()
+		}
+		h := w.Hash()
+		if other, dup := seen[h]; dup {
+			t.Fatalf("presets %q and %q produced identical worlds", other, p.Name)
+		}
+		seen[h] = p.Name
+	}
+}
