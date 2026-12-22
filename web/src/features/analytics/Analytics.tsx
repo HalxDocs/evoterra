@@ -33,13 +33,16 @@ export function Analytics({ run, snapshot }: Props) {
   const [traitKey, setTraitKey] = useState<TraitKey>('speed');
   const events = useEvents(run?.id ?? null, 3000, 100);
 
+  // Depend on the run ID only: the run object changes on every snapshot poll
+  // and would otherwise re-create this effect (and refetch) 4 times a second.
+  const runId = run?.id ?? null;
   useEffect(() => {
     setMetrics([]);
-    if (!run) return;
+    if (!runId) return;
     let cancelled = false;
     const load = async () => {
       try {
-        const m = await api.metrics(run.id);
+        const m = await api.metrics(runId);
         if (!cancelled) setMetrics(m);
       } catch {
         /* run may be resetting; next poll recovers */
@@ -51,7 +54,7 @@ export function Analytics({ run, snapshot }: Props) {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [run?.id, run]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [runId]);
 
   const points = useMemo(() => downsample(metrics, MAX_POINTS), [metrics]);
 

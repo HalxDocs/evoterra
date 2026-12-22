@@ -43,6 +43,15 @@ describe('Analytics', () => {
     await waitFor(() => expect(screen.getByText('180 @ t20')).toBeInTheDocument());
   });
 
+  it('does not refetch metrics when only the run tick changes', async () => {
+    const { rerender } = render(<Analytics run={run({ tick: 10 })} />);
+    await waitFor(() => expect(api.metrics).toHaveBeenCalledTimes(1));
+    rerender(<Analytics run={run({ tick: 11 })} />); // same id, new object (poll)
+    rerender(<Analytics run={run({ tick: 12 })} />);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(api.metrics).toHaveBeenCalledTimes(1);
+  });
+
   it('breaks down living species when a snapshot is available', async () => {
     const base = organism().genome;
     render(
