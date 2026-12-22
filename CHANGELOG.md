@@ -40,6 +40,11 @@ versioning [SemVer](https://semver.org/).
 - SQLite operational pragmas: WAL journal, 5s busy timeout, foreign keys
   enforced, NORMAL synchronous mode.
 
+- Basic speciation: nearest-founding-genome clustering with a configurable
+  threshold (disabled at 0), a capped persisted registry, a `speciation` event,
+  a `species_count` metric, species-coloured organisms and an analytics chip.
+  High Mutation lowers the threshold so lineage diversity appears sooner.
+
 ### Changed
 
 - In-memory metrics history is bounded (oldest quarter dropped at the cap), so
@@ -48,6 +53,9 @@ versioning [SemVer](https://semver.org/).
   grow the database forever.
 - Download actions are real anchors styled as buttons, fixing invalid nested
   interactive elements.
+- Per-bite `ate` events removed from the global event log (they evicted
+  lifecycle events from the bounded window); consumption remains visible via
+  `last_action` and the `food_eaten` metrics, matching SIMULATION_RULES.md.
 
 ## [0.1.0] — 2026-12-21
 
