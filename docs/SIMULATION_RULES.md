@@ -85,6 +85,11 @@ Random draws happen in a fixed order per organism (one wander-turn draw only
 when no food is visible; mutation draws only on reproduction), which is what
 makes replays bit-identical.
 
+Birth events carry `gen=N` and, when traits actually changed, `mut=trait,…`
+listing the mutated trait names. This is explanatory metadata only: it is
+derived from the same draws that produced the child genome and never affects
+the simulation stream.
+
 ## Inheritance & mutation
 
 Offspring genome = copy of parent genome. For each mutable trait, with
@@ -102,6 +107,10 @@ by seed at world creation (`FoodPatches` count, initial amount = capacity×0.8
 unless configured). Eating never makes Amount negative.
 
 ## Metrics & events
+
+Metrics history in memory is bounded (`maxMetricsSamples`, 100k by default:
+the oldest quarter is dropped when full); persisted SQLite snapshots are the
+durable record of long experiments.
 
 Sampled metrics: tick, population, births/deaths (since last sample),
 avg+median energy, food total, food eaten (since last sample), avg traits
