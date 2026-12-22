@@ -78,6 +78,7 @@ export function Analytics({ run }: Props) {
         {[
           ['population', `${points.at(-1)?.population ?? 0}`],
           ['peak', peak ? `${peak.population} @ t${peak.tick}` : '—'],
+          ['species', `${points.at(-1)?.species_count ?? 1}`],
           ['tick', `${run.tick}`],
           ['status', run.status],
         ].map(([label, value]) => (

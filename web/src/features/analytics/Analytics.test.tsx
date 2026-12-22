@@ -15,7 +15,7 @@ vi.mock('../../hooks/useEvents', () => ({ useEvents: () => [] }));
 const sample = (tick: number, extra: Partial<MetricsSample> = {}): MetricsSample => ({
   tick, population: 100 + tick, births: 2, deaths: 1,
   avg_energy: 40, median_energy: 38, food_total: 1000, food_eaten: 5,
-  avg_speed: 0.7, avg_vision: 7, avg_metabolism: 0.15, avg_efficiency: 1,
+  avg_speed: 0.7, avg_vision: 7, avg_metabolism: 0.15, avg_efficiency: 1, species_count: 2,
   ...extra,
 });
 
