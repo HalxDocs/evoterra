@@ -16,6 +16,7 @@ export interface RunController {
 
   createRun: (preset: string, seed: number, name?: string, config?: WorldConfig) => Promise<void>;
   openRun: (id: string) => Promise<void>;
+  importRun: (stateJSON: string, name?: string) => Promise<void>;
   runs: Run[];
   start: () => Promise<void>;
   pause: () => Promise<void>;
@@ -116,6 +117,20 @@ export function useRun(): RunController {
     [guard],
   );
 
+  const importRun = useCallback(
+    (stateJSON: string, name?: string) =>
+      guard(async () => {
+        // Parse here so a malformed file is reported in the error banner
+        // rather than throwing in a file reader callback.
+        const state: unknown = JSON.parse(stateJSON);
+        const created = await api.importSnapshot(state, name);
+        setSavedAt(null);
+        setRun(created);
+        await refreshRuns();
+      }),
+    [guard, refreshRuns],
+  );
+
   const withRun = useCallback(
     (fn: (r: Run) => Promise<Run>) =>
       guard(async () => {
@@ -169,7 +184,7 @@ export function useRun(): RunController {
 
   return {
     run, snapshot, presets, runs, loading, error, savedAt,
-    createRun, openRun, start, pause, step, reset, save, setSpeed,
+    createRun, openRun, importRun, start, pause, step, reset, save, setSpeed,
     clearError: () => setError(null),
   };
 }

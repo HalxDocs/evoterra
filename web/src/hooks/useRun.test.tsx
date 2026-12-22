@@ -14,6 +14,7 @@ vi.mock('../lib/api', () => ({
     start: vi.fn(),
     pause: vi.fn(),
     step: vi.fn(),
+    importSnapshot: vi.fn(),
     reset: vi.fn(),
     save: vi.fn(),
   },
@@ -152,6 +153,25 @@ describe('useRun', () => {
     });
     expect(result.current.snapshot).toBeNull();
     expect(result.current.run?.tick).toBe(0);
+  });
+
+  it('imports a state document and activates the restored run', async () => {
+    mockedApi.importSnapshot.mockResolvedValue(run({ id: 'imported', preset: 'imported', tick: 500 }));
+    const { result } = renderHook(() => useRun());
+    await act(async () => {
+      await result.current.importRun('{"tick":500}', 'My import');
+    });
+    expect(mockedApi.importSnapshot).toHaveBeenCalledWith({ tick: 500 }, 'My import');
+    expect(result.current.run?.id).toBe('imported');
+  });
+
+  it('reports malformed import files instead of throwing', async () => {
+    const { result } = renderHook(() => useRun());
+    await act(async () => {
+      await result.current.importRun('{not json');
+    });
+    expect(result.current.error).toBeTruthy();
+    expect(mockedApi.importSnapshot).not.toHaveBeenCalled();
   });
 
   it('opens another run from the session list', async () => {
