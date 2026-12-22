@@ -374,3 +374,26 @@ func TestAPIExportJSONIncludesEvents(t *testing.T) {
 		t.Fatalf("event missing type: %+v", events[0])
 	}
 }
+
+// TestAPIWebServingRejectsPathTraversal ensures the SPA file server never
+// escapes the configured web directory.
+func TestAPIWebServingRejectsPathTraversal(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(dir+"/index.html", []byte("<html>EvoTerra</html>"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	store, _ := storage.Open(":memory:")
+	defer store.Close()
+	handler := New(app.NewService(store), dir)
+
+	for _, target := range []string{"/../../etc/passwd", "/..%2f..%2fetc%2fpasswd", "/assets/../../../etc/passwd"} {
+		req := httptest.NewRequest("GET", "http://127.0.0.1/", nil)
+		req.URL.Path = target // bypass client-side path cleaning
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		body := rec.Body.String()
+		if rec.Code == http.StatusOK || strings.Contains(body, "root:") {
+			t.Fatalf("%s escaped the web dir: status=%d body=%q", target, rec.Code, body)
+		}
+	}
+}
