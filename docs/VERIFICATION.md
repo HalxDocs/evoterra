@@ -51,6 +51,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Speciation | forced-threshold run shows 7 species (`sp-1`…`sp-11`) rendered in distinct colours |
 | Compare runs | two live runs charted side by side; 6 differing parameters listed |
 | Event timeline filter | 3 type chips on a 300-tick run; filtering keeps only the chosen type |
+| Lineage tree | gen-7 organism shows the ancestor path with birth ticks (`#33 → #216 t45 → #763 t229 → #1102`) |
 | Download links | export anchors carry `href` + `download`, no nested interactive elements |
 | Tablet 900×760 | rail collapses to 56 px icons, inspector stacks, no horizontal overflow |
 | Debug overlay | draw latency ~1.2 ms, draw rate, entity counts |

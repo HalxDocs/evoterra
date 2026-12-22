@@ -17,6 +17,13 @@ versioning [SemVer](https://semver.org/).
 - Parameter sweeps: the sweep runner, CLI (`--config-file`), API and panel can
   override world config values (e.g. food patches, mutation rate), not just
   seeds.
+- Lineage explorer tree in the inspector: ancestor path plus descendants from
+  the bounded event window, laid out by a tested pure function.
+
+### Fixed
+
+- The session-runs table was hidden when exactly one run existed, leaving no
+  way to reopen it.
 - `make cover` (cross-package coverage) and `make bench` targets.
 - Coverage-driven tests: run listing order, season-shift events, graceful
   shutdown on a real listener, CORS preflight origins, storage open failures
