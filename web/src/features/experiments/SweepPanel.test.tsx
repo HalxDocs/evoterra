@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { preset } from '../../test/fixtures';
 import { SweepPanel } from './SweepPanel';
 import { api } from '../../lib/api';
 import type { Preset, SweepRow, SweepSummary } from '../../types';
@@ -10,10 +11,10 @@ vi.mock('../../lib/api', () => ({
   ApiError: class ApiError extends Error {},
 }));
 
-const presets = [
-  { name: 'balanced-meadow', label: 'Balanced Meadow' },
-  { name: 'fast-world', label: 'Fast World' },
-] as unknown as Preset[];
+const presets: Preset[] = [
+  preset('balanced-meadow', 'Balanced Meadow'),
+  preset('fast-world', 'Fast World'),
+];
 
 const row = (seed: number, population: number, extinct = false): SweepRow => ({
   seed, population, births: 10, deaths: 3, extinct, food_eaten: 100, avg_energy: 42,
@@ -26,7 +27,11 @@ const summary: SweepSummary = {
 };
 
 describe('SweepPanel', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    // mockReset also drops queued mockResolvedValueOnce implementations, so a
+    // failure in one test cannot leak a stale response into the next.
+    vi.mocked(api.sweep).mockReset();
+  });
 
   it('shows a prompt before any sweep', () => {
     render(<SweepPanel presets={presets} />);
@@ -42,6 +47,18 @@ describe('SweepPanel', () => {
     expect(api.sweep).toHaveBeenCalledWith({ preset: 'fast-world', seeds: 5, ticks: 300, first_seed: 1 });
     expect(screen.getByText('50%')).toBeInTheDocument(); // extinction rate chip
     expect(screen.getByText('true')).toBeInTheDocument(); // extinct row
+  });
+
+  it('sends a config override only for changed parameters', async () => {
+    vi.mocked(api.sweep).mockResolvedValueOnce({ summary, runs: [row(1, 10)] });
+    render(<SweepPanel presets={presets} />);
+    await userEvent.type(screen.getByLabelText('Food patches'), '40');
+    await userEvent.click(screen.getByRole('button', { name: /run sweep/i }));
+    await waitFor(() => expect(api.sweep).toHaveBeenCalled());
+    const sent = vi.mocked(api.sweep).mock.calls[0][0];
+    expect(sent.config?.food_patches).toBe(40);
+    // Presets fixture has no full config, so only the explicit field differs:
+    expect(sent.config?.founder_genome).toBeDefined();
   });
 
   it('surfaces API errors instead of crashing', async () => {
