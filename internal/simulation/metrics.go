@@ -15,6 +15,13 @@ const (
 // (Persistence keeps the durable timeline; this is the live window.)
 const MaxEvents = 10000
 
+// maxMetricsSamples bounds in-memory metrics history so a long-running world
+// cannot grow without limit (blueprint §9: bounded resource usage). When the
+// cap is hit, the oldest quarter is dropped in one copy, amortising the cost
+// to O(1) per sample. SQLite snapshots remain the durable record.
+// It is a var so tests can lower it without simulating millions of ticks.
+var maxMetricsSamples = 100000
+
 // Event is one explainable thing that happened: who, when, why.
 type Event struct {
 	Tick     uint64  `json:"tick"`
@@ -91,6 +98,14 @@ func (w *World) sampleMetrics() {
 	}
 	for _, f := range w.Food {
 		s.FoodTotal += f.Amount
+	}
+	if len(w.metrics) >= maxMetricsSamples {
+		drop := maxMetricsSamples / 4
+		if drop < 1 {
+			drop = 1
+		}
+		copy(w.metrics, w.metrics[drop:])
+		w.metrics = w.metrics[:len(w.metrics)-drop]
 	}
 	w.metrics = append(w.metrics, s)
 	w.intervalBirths, w.intervalDeaths, w.intervalEaten = 0, 0, 0
