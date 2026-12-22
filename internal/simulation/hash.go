@@ -38,6 +38,10 @@ func (w *World) Hash() uint64 {
 		putF64(g.ReproductionThreshold)
 		putU64(uint64(g.MaxAge))
 		putF64(g.MutationRate)
+		if o.Diet != "" { // optional field: omitted for herbivores
+			putU64(uint64(len(o.Diet)))
+			_, _ = h.Write([]byte(o.Diet))
+		}
 	}
 	putU64(uint64(len(w.Food)))
 	for _, f := range w.Food {

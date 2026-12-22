@@ -92,6 +92,12 @@ func UnmarshalSnapshot(data []byte) (*World, error) {
 	if err := w.validateState(); err != nil {
 		return nil, fmt.Errorf("snapshot state: %w", err)
 	}
+	for _, o := range w.Organisms {
+		if o.Diet == DietCarnivore {
+			w.hasCarnivores = true
+			break
+		}
+	}
 	return w, nil
 }
 
@@ -111,6 +117,9 @@ func (w *World) validateState() error {
 		}
 		if err := o.Genome.Validate(); err != nil {
 			return fmt.Errorf("organism %d: %w", o.ID, err)
+		}
+		if o.Diet != DietHerbivore && o.Diet != DietCarnivore {
+			return fmt.Errorf("organism %d has unknown diet %q", o.ID, o.Diet)
 		}
 	}
 	for _, f := range w.Food {
