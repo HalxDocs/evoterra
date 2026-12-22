@@ -143,3 +143,36 @@ func TestServeShutsDownGracefully(t *testing.T) {
 		t.Fatalf("shutdown took %v", elapsed)
 	}
 }
+
+func TestRunCLIDispatchAndExitCodes(t *testing.T) {
+	exec := func(args ...string) (code int, stdout, stderr string) {
+		var out, errBuf bytes.Buffer
+		code = runCLI(args, strings.NewReader(""), &out, &errBuf)
+		return code, out.String(), errBuf.String()
+	}
+
+	code, out, _ := exec("version")
+	if code != 0 || !strings.Contains(out, "evoterra-engine/") {
+		t.Fatalf("version: code=%d out=%q", code, out)
+	}
+
+	if code, _, stderr := exec(); code != 2 || !strings.Contains(stderr, "Usage:") {
+		t.Fatalf("no args: code=%d stderr=%q", code, stderr)
+	}
+	if code, _, stderr := exec("nonsense"); code != 2 || !strings.Contains(stderr, `unknown command "nonsense"`) {
+		t.Fatalf("unknown command: code=%d stderr=%q", code, stderr)
+	}
+
+	if code, out, _ := exec("demo", "--ticks", "5", "--seed", "1"); code != 0 || !strings.Contains(out, "EvoTerra demo") {
+		t.Fatalf("demo: code=%d out=%q", code, out)
+	}
+	if code, _, stderr := exec("demo", "--preset", "nope"); code != 1 || !strings.Contains(stderr, "unknown preset") {
+		t.Fatalf("demo error: code=%d stderr=%q", code, stderr)
+	}
+	if code, _, stderr := exec("inspect"); code != 1 || !strings.Contains(stderr, "error:") {
+		t.Fatalf("inspect garbage stdin: code=%d stderr=%q", code, stderr)
+	}
+	if code, out, _ := exec("sweep", "--seeds", "1", "--ticks", "5"); code != 0 || !strings.Contains(out, "sweep preset=") {
+		t.Fatalf("sweep: code=%d out=%q", code, out)
+	}
+}

@@ -20,42 +20,50 @@ import (
 )
 
 func main() {
-	if len(os.Args) < 2 {
-		usage()
-		os.Exit(2)
-	}
-	switch os.Args[1] {
-	case "demo":
-		if err := cmdDemo(os.Args[2:], os.Stdout); err != nil {
-			fmt.Fprintln(os.Stderr, "error:", err)
-			os.Exit(1)
-		}
-	case "inspect":
-		if err := cmdInspect(os.Args[2:], os.Stdin, os.Stdout); err != nil {
-			fmt.Fprintln(os.Stderr, "error:", err)
-			os.Exit(1)
-		}
-	case "sweep":
-		if err := cmdSweep(os.Args[2:], os.Stdout); err != nil {
-			fmt.Fprintln(os.Stderr, "error:", err)
-			os.Exit(1)
-		}
-	case "serve":
-		if err := cmdServe(os.Args[2:]); err != nil {
-			fmt.Fprintln(os.Stderr, "error:", err)
-			os.Exit(1)
-		}
-	case "version":
-		fmt.Println(simulation.EngineVersion)
-	default:
-		fmt.Fprintf(os.Stderr, "unknown command %q\n", os.Args[1])
-		usage()
-		os.Exit(2)
-	}
+	os.Exit(runCLI(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
 
-func usage() {
-	fmt.Fprintln(os.Stderr, `EvoTerra — Artificial Life Laboratory
+// runCLI dispatches a subcommand and returns the process exit code
+// (0 ok, 1 runtime error, 2 usage error). Kept separate from main so the
+// whole CLI surface is testable.
+func runCLI(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		usage(stderr)
+		return 2
+	}
+	fail := func(err error) int {
+		fmt.Fprintln(stderr, "error:", err)
+		return 1
+	}
+	switch args[0] {
+	case "demo":
+		if err := cmdDemo(args[1:], stdout); err != nil {
+			return fail(err)
+		}
+	case "inspect":
+		if err := cmdInspect(args[1:], stdin, stdout); err != nil {
+			return fail(err)
+		}
+	case "sweep":
+		if err := cmdSweep(args[1:], stdout); err != nil {
+			return fail(err)
+		}
+	case "serve":
+		if err := cmdServe(args[1:]); err != nil {
+			return fail(err)
+		}
+	case "version":
+		fmt.Fprintln(stdout, simulation.EngineVersion)
+	default:
+		fmt.Fprintf(stderr, "unknown command %q\n", args[0])
+		usage(stderr)
+		return 2
+	}
+	return 0
+}
+
+func usage(w io.Writer) {
+	fmt.Fprintln(w, `EvoTerra — Artificial Life Laboratory
 
 Usage:
   evoterra demo    [--seed N] [--ticks N] [--preset NAME] [--format text|json|csv]
