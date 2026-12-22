@@ -14,3 +14,14 @@ export function health(o: Organism, energyCapacity: number): number {
 export function energyPct(o: Organism, energyCapacity: number): number {
   return energyCapacity > 0 ? Math.max(0, Math.min(100, (o.energy / energyCapacity) * 100)) : 0;
 }
+
+// Distinct species colours, indexed by the numeric suffix of "sp-N".
+// Colour is never the only signal: labels appear in the inspector, table and
+// tooltip, and the selected organism keeps its mint ring.
+const SPECIES_COLORS = ['#35D07F', '#8BE8B0', '#E5B85C', '#F07869', '#6FA8F0', '#E8A84B', '#B98BE8'];
+
+export function speciesColor(speciesId: string): string {
+  const n = Number.parseInt(speciesId.replace(/^sp-/, ''), 10);
+  const index = Number.isFinite(n) && n > 0 ? n - 1 : 0;
+  return SPECIES_COLORS[index % SPECIES_COLORS.length];
+}

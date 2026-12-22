@@ -4,6 +4,7 @@
 // with a reset-view control. Rendering only: no simulation rules here.
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type WheelEvent as ReactWheelEvent } from 'react';
 import { useElementSize } from '../../hooks/useElementSize';
+import { speciesColor } from '../../lib/biology';
 import { clamp } from '../../lib/format';
 import { palette } from '../../styles/tokens';
 import type { Organism, Snapshot } from '../../types';
@@ -133,7 +134,7 @@ export function WorldCanvas({ snapshot, selectedId, onSelect }: Props) {
       const energyFrac = clamp(o.energy / capacity, 0, 1);
       const r = (1.6 + 2.4 * energyFrac) * clamp(scale / 2, 0.7, 2.4);
       ctx.beginPath();
-      ctx.fillStyle = o.id === selectedId ? palette.mint : palette.primary;
+      ctx.fillStyle = o.id === selectedId ? palette.mint : speciesColor(o.species_id);
       ctx.arc(sx, sy, r, 0, Math.PI * 2);
       ctx.fill();
       if (o.id === selectedId) {
