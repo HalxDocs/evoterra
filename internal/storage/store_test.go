@@ -229,8 +229,12 @@ func TestStoreStats(t *testing.T) {
 		t.Fatalf("empty stats = %+v (err %v)", st, err)
 	}
 	_ = s.CreateRun(newRun("r"))
-	w, _ := simulation.NewWorld(1, simulation.DefaultWorldConfig())
-	for i := 0; i < 20; i++ {
+	cfg := simulation.DefaultWorldConfig()
+	cfg.FoodRegrowthPerTick = 2
+	cfg.InitialOrganisms = 1
+	cfg.MaxOrganisms = 50
+	w, _ := simulation.NewWorld(1, cfg)
+	for i := 0; i < 400; i++ {
 		w.TickOnce()
 	}
 	data, _ := w.MarshalSnapshot()
