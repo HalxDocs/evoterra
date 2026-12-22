@@ -13,6 +13,9 @@ const (
 	MaxOrganismsCap                = 5000
 	MaxFoodPatches                 = 2000
 	MinFoodPatches                 = 1
+	// MaxCarnivores bounds the predator population founders so hunting
+	// cost per tick stays predictable.
+	MaxCarnivores = 500
 	// MinSeasonPeriod avoids degenerate season cycles (event churn, phase
 	// rounding); 0 still means "no seasons".
 	MinSeasonPeriod = 10
@@ -21,9 +24,12 @@ const (
 // WorldConfig is the complete, serialisable configuration of a run.
 // A run is identified by seed + WorldConfig + EngineVersion.
 type WorldConfig struct {
-	Width               float64 `json:"width"`
-	Height              float64 `json:"height"`
-	InitialOrganisms    int     `json:"initial_organisms"`
+	Width            float64 `json:"width"`
+	Height           float64 `json:"height"`
+	InitialOrganisms int     `json:"initial_organisms"`
+	// Carnivores are extra founders with the carnivore diet (0 = none,
+	// the V1 default). They inherit their diet and hunt herbivores.
+	Carnivores          int     `json:"carnivores"`
 	MaxOrganisms        int     `json:"max_organisms"`
 	FoodPatches         int     `json:"food_patches"`
 	FoodCapacity        float64 `json:"food_capacity"`
@@ -53,6 +59,7 @@ func DefaultWorldConfig() WorldConfig {
 		Width:               800,
 		Height:              600,
 		InitialOrganisms:    100,
+		Carnivores:          0,
 		MaxOrganisms:        5000,
 		FoodPatches:         120,
 		FoodCapacity:        50,
@@ -90,6 +97,12 @@ func (c WorldConfig) Validate() error {
 	}
 	if c.InitialOrganisms > c.MaxOrganisms {
 		return bad("initial_organisms %d exceeds max_organisms %d", c.InitialOrganisms, c.MaxOrganisms)
+	}
+	if c.Carnivores < 0 || c.Carnivores > MaxCarnivores {
+		return bad("carnivores %d outside [0,%d]", c.Carnivores, MaxCarnivores)
+	}
+	if c.InitialOrganisms+c.Carnivores > c.MaxOrganisms {
+		return bad("initial organisms + carnivores exceeds max_organisms %d", c.MaxOrganisms)
 	}
 	if c.FoodPatches < MinFoodPatches || c.FoodPatches > MaxFoodPatches {
 		return bad("food_patches %d outside [%d,%d]", c.FoodPatches, MinFoodPatches, MaxFoodPatches)
@@ -157,6 +170,7 @@ type World struct {
 	events         []Event
 	metrics        []MetricsSample
 	lastSeasonBand string
+	hasCarnivores  bool
 	species        []SpeciesRecord
 	nextSpeciesID  uint64
 	// per-interval counters reset at each metrics sample
@@ -204,6 +218,28 @@ func NewWorld(seed int64, cfg WorldConfig) (*World, error) {
 		})
 		w.nextOrganismID++
 	}
+	// Carnivore founders: same genome distribution, different diet. With
+	// Carnivores == 0 this loop consumes no random draws, so herbivore-only
+	// worlds (and their hashes) are exactly unchanged.
+	for i := 0; i < cfg.Carnivores; i++ {
+		genome := cfg.FounderGenome
+		if cfg.FounderJitter {
+			genome = genome.Mutate(w.RNG)
+		}
+		w.Organisms = append(w.Organisms, &Organism{
+			ID:         w.nextOrganismID,
+			ParentID:   0,
+			Generation: 0,
+			SpeciesID:  "sp-1",
+			X:          w.RNG.Range(0, cfg.Width),
+			Y:          w.RNG.Range(0, cfg.Height),
+			Energy:     cfg.StartEnergy,
+			Alive:      true,
+			Genome:     genome,
+			Diet:       DietCarnivore,
+		})
+		w.nextOrganismID++
+	}
 	// Founding species label: the first founder's genome is the reference
 	// (with jitter disabled this is exactly the configured founder genome).
 	w.nextSpeciesID = 1
@@ -212,6 +248,7 @@ func NewWorld(seed int64, cfg WorldConfig) (*World, error) {
 		ref = w.Organisms[0].Genome
 	}
 	w.species = append(w.species, SpeciesRecord{ID: "sp-1", FounderGenome: ref})
+	w.hasCarnivores = cfg.Carnivores > 0
 	if cfg.SeasonPeriod > 0 {
 		w.lastSeasonBand = seasonBand(w.SeasonFactor())
 	}

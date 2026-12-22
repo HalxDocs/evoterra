@@ -4,6 +4,14 @@ package simulation
 const (
 	CauseStarvation = "starvation"
 	CauseOldAge     = "old_age"
+	CausePredation  = "predation"
+)
+
+// Diets. The empty string means herbivore (the V1 default), so existing
+// snapshots and hashes of herbivore-only worlds are unchanged.
+const (
+	DietHerbivore = ""
+	DietCarnivore = "carnivore"
 )
 
 // Organism is one simulated entity. Traits live in Genome; everything else
@@ -20,6 +28,9 @@ type Organism struct {
 	Age        uint32  `json:"age"`
 	Alive      bool    `json:"alive"`
 	Genome     Genome  `json:"genome"`
+	// Diet is inherited: "carnivore" hunts other organisms, empty means
+	// herbivore (grazes food patches).
+	Diet string `json:"diet,omitempty"`
 
 	// LastAction is updated each tick for the inspector:
 	// "seek", "wander", "eat", "reproduce", "idle".
