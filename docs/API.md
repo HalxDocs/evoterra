@@ -22,7 +22,7 @@ human-readable message; never a stack trace.
 | `GET /api/runs/{id}/metrics` | Sampled metrics history |
 | `GET /api/runs/{id}/events` | Event timeline |
 | `POST /api/runs/{id}/save` | Persist a snapshot to SQLite |
-| `GET /api/runs/{id}/export?format=json\|csv` | Export config + metrics (+ events and a reproduce hint in JSON) |
+| `GET /api/runs/{id}/export?format=json\|csv\|config` | Export run data: JSON summary (+ events, reproduce hint), metrics CSV, or a reusable `WorldConfig` file |
 | `GET /api/runs/{id}/stream` | SSE stream of snapshots (`text/event-stream`, ~5/s) |
 | `GET /api/presets` | List experiment presets with differing parameters |
 | `POST /api/sweeps` | Run a bounded sweep (`preset`, `seeds` ≤ 20, `first_seed`, `ticks` ≤ 2000, optional `config` override) → per-seed rows + aggregates |

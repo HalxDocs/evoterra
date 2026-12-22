@@ -14,6 +14,8 @@ Re-verify any time with `./scripts/check.sh`.
 | Golden hash regression (seed 481029 · 500 ticks) | `TestGoldenDeterminismHash` = `f0c86f18c00d8477` | green |
 | Snapshot round-trip + identical continuation | `TestSnapshotRoundTripPreservesHashAndContinuation` | green |
 | Snapshot import hardening (size, engine, bounds) + fuzz corpus | `snapshot_test.go`, `FuzzUnmarshalSnapshot` | green |
+| Genome clamp fuzz | `FuzzGenomeClampAlwaysValid` | 516k execs, no failures |
+| World tick invariants fuzz | `FuzzWorldTickInvariants` | 27k execs, no failures |
 | Golden experiment artifacts regenerate byte-identically | `TestGoldenArtifactsReproduce` (`testdata/*.csv/.json`) | green |
 | Population cap / energy bounds invariants across seeds | `regression_test.go` | green |
 | Autosave at the 1,000-tick boundary | `TestAutosaveEvery1000Ticks` | green |

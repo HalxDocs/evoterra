@@ -20,6 +20,9 @@ versioning [SemVer](https://semver.org/).
 - Lineage explorer tree in the inspector: ancestor path plus descendants from
   the bounded event window, laid out by a tested pure function.
 - Species filter for the organisms census and the live state hash in Settings.
+- `format=config` export: a run's `WorldConfig` as a reusable JSON file
+  (accepted by `POST /api/runs` and `evoterra sweep --config-file`), downloadable
+  from Settings.
 - The periodic metrics sampler and the live readout now share one computation,
   so they can never drift apart.
 
