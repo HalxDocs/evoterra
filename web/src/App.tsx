@@ -91,7 +91,7 @@ export default function App() {
             )}
             {screen === 'analytics' && <div style={{ flex: 1, minHeight: 0, display: 'flex' }}><Analytics run={run} snapshot={snapshot} /></div>}
             {screen === 'experiments' && <div style={{ flex: 1, minHeight: 0, display: 'flex' }}><Experiments controller={controller} /></div>}
-            {screen === 'settings' && <div style={{ flex: 1, minHeight: 0, display: 'flex' }}><Settings run={run} controller={controller} /></div>}
+            {screen === 'settings' && <div style={{ flex: 1, minHeight: 0, display: 'flex' }}><Settings run={run} snapshot={snapshot} controller={controller} /></div>}
           </div>
           <TransportBar controller={controller} snapshot={snapshot} speed={speed} onSpeedChange={handleSpeed} />
         </main>

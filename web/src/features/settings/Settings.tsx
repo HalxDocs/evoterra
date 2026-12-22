@@ -1,11 +1,12 @@
 // Settings screen: engine identity, resource limits, security posture and
 // export actions for the active run (blueprint §2/§10/§14).
-import type { Run } from '../../types';
+import type { Run, Snapshot } from '../../types';
 import type { RunController } from '../../hooks/useRun';
 import { StorageStats } from './StorageStats';
 
 interface Props {
   run: Run | null;
+  snapshot?: Snapshot | null;
   controller: RunController;
 }
 
@@ -19,7 +20,7 @@ const LIMITS: [string, string][] = [
   ['External AI services', 'none required'],
 ];
 
-export function Settings({ run, controller }: Props) {
+export function Settings({ run, snapshot, controller }: Props) {
   return (
     <div style={{ padding: 18, overflowY: 'auto', display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))' }}>
       <section className="panel" style={{ padding: 16 }}>
@@ -58,6 +59,10 @@ export function Settings({ run, controller }: Props) {
               <dt className="muted">preset</dt><dd style={{ margin: 0 }}>{run.preset}</dd>
               <dt className="muted">seed</dt><dd style={{ margin: 0 }}>{run.seed}</dd>
               <dt className="muted">status</dt><dd style={{ margin: 0 }}>{run.status}</dd>
+              <dt className="muted">state hash</dt>
+              <dd style={{ margin: 0 }} title="Canonical hash of the world state: equal hashes mean identical runs">
+                {snapshot?.hash ?? '—'}
+              </dd>
             </dl>
             <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
               <a className="button" href={`/api/runs/${run.id}/export?format=json`} download>

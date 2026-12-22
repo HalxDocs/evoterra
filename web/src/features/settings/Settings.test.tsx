@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Settings } from './Settings';
 import type { RunController } from '../../hooks/useRun';
-import { run } from '../../test/fixtures';
+import { run, snapshot } from '../../test/fixtures';
 
 const noop = async () => {};
 
@@ -26,7 +26,14 @@ describe('Settings', () => {
 
   it('offers export links and replay for the active run', async () => {
     const createRun = vi.fn(noop);
-    render(<Settings run={run({ id: 'run-x', seed: 77, preset: 'fast-world' })} controller={controller(createRun)} />);
+    render(
+      <Settings
+        run={run({ id: 'run-x', seed: 77, preset: 'fast-world' })}
+        snapshot={snapshot({ hash: 'feedfacecafebeef' })}
+        controller={controller(createRun)}
+      />,
+    );
+    expect(screen.getByText('feedfacecafebeef')).toBeInTheDocument();
     const json = screen.getByRole('link', { name: /export run json/i });
     const csv = screen.getByRole('link', { name: /export metrics csv/i });
     expect(json).toHaveAttribute('href', '/api/runs/run-x/export?format=json');
