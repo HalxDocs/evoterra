@@ -600,3 +600,24 @@ func TestAPISweepDefaultsWhenOmitted(t *testing.T) {
 		t.Fatalf("defaults not applied: %+v", sum)
 	}
 }
+
+func TestAPIMarksRebuiltRuns(t *testing.T) {
+	store, _ := storage.Open(":memory:")
+	defer store.Close()
+	svc := app.NewService(store)
+	if _, err := svc.CreateRun("unsaved", "balanced-meadow", 3, nil); err != nil {
+		t.Fatal(err)
+	}
+	// A fresh service over the same store restores the run without a snapshot.
+	rehydrated := app.NewService(store)
+	if err := rehydrated.LoadPersisted(); err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(New(rehydrated, ""))
+	defer srv.Close()
+	_, body := doJSON(t, "GET", srv.URL+"/api/runs", nil)
+	runs := body["runs"].([]any)
+	if len(runs) != 1 || runs[0].(map[string]any)["rebuilt"] != true {
+		t.Fatalf("expected one rebuilt run, got %+v", runs)
+	}
+}

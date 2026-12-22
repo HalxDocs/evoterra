@@ -137,13 +137,15 @@ type runDTO struct {
 	Population int                    `json:"population"`
 	Config     simulation.WorldConfig `json:"config"`
 	Engine     string                 `json:"engine_version"`
+	// Rebuilt is true when progress was lost (restored from seed+config).
+	Rebuilt bool `json:"rebuilt"`
 }
 
 func toRunDTO(r *app.Run) runDTO {
 	tick, pop, status, speed := r.SnapshotData()
 	return runDTO{ID: r.ID, Name: r.Name, Preset: r.Preset, Seed: r.Seed,
 		Status: status, Speed: speed, Tick: tick, Population: pop,
-		Config: r.Config, Engine: simulation.EngineVersion}
+		Config: r.Config, Engine: simulation.EngineVersion, Rebuilt: r.Rebuilt}
 }
 
 // snapshotDTO is the compact render snapshot sent to the UI.
