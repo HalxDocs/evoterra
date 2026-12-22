@@ -334,3 +334,28 @@ func TestAPIMissingRunReturns404OnEveryRoute(t *testing.T) {
 		}
 	}
 }
+
+func TestAPISweepEndpoint(t *testing.T) {
+	srv := testServer(t)
+	code, body := doJSON(t, "POST", srv.URL+"/api/sweeps", map[string]any{
+		"preset": "fast-world", "seeds": 3, "first_seed": 5, "ticks": 30})
+	if code != 200 {
+		t.Fatalf("sweep: %d %+v", code, body)
+	}
+	runs := body["runs"].([]any)
+	if len(runs) != 3 {
+		t.Fatalf("expected 3 runs, got %d", len(runs))
+	}
+	summary := body["summary"].(map[string]any)
+	if summary["seeds"].(float64) != 3 || summary["preset"] != "fast-world" {
+		t.Fatalf("bad summary: %+v", summary)
+	}
+	code, body = doJSON(t, "POST", srv.URL+"/api/sweeps", map[string]any{"seeds": 200})
+	if code != 400 || body["error"].(map[string]any)["code"] != "sweep_too_large" {
+		t.Fatalf("oversized sweep must be 400 sweep_too_large: %d %+v", code, body)
+	}
+	code, body = doJSON(t, "POST", srv.URL+"/api/sweeps", map[string]any{"preset": "nope", "seeds": 2})
+	if code != 400 || body["error"].(map[string]any)["code"] != "invalid_sweep" {
+		t.Fatalf("unknown preset sweep must be 400 invalid_sweep: %d %+v", code, body)
+	}
+}
