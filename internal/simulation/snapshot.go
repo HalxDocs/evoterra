@@ -121,6 +121,14 @@ func (w *World) validateState() error {
 		if o.Diet != DietHerbivore && o.Diet != DietCarnivore {
 			return fmt.Errorf("organism %d has unknown diet %q", o.ID, o.Diet)
 		}
+		if n := len(o.Brain); n != 0 && n != BrainWeights {
+			return fmt.Errorf("organism %d brain has %d weights, want %d", o.ID, n, BrainWeights)
+		}
+		for _, weight := range o.Brain {
+			if !finite(weight) || weight < BrainWeightMin || weight > BrainWeightMax {
+				return fmt.Errorf("organism %d brain weight %v outside [%v,%v]", o.ID, weight, BrainWeightMin, BrainWeightMax)
+			}
+		}
 	}
 	for _, f := range w.Food {
 		if f == nil {

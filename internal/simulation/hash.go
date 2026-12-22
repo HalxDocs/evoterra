@@ -42,6 +42,12 @@ func (w *World) Hash() uint64 {
 			putU64(uint64(len(o.Diet)))
 			_, _ = h.Write([]byte(o.Diet))
 		}
+		if len(o.Brain) > 0 { // optional field: omitted for rule-based organisms
+			putU64(uint64(len(o.Brain)))
+			for _, weight := range o.Brain {
+				putF64(weight)
+			}
+		}
 	}
 	putU64(uint64(len(w.Food)))
 	for _, f := range w.Food {
