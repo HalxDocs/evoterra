@@ -621,3 +621,26 @@ func TestAPIMarksRebuiltRuns(t *testing.T) {
 		t.Fatalf("expected one rebuilt run, got %+v", runs)
 	}
 }
+
+func TestAPISweepWithConfigOverride(t *testing.T) {
+	srv := testServer(t)
+	cfg := simulation.DefaultWorldConfig()
+	cfg.InitialOrganisms = 0
+	cfg.FoodPatches = 1
+	code, body := doJSON(t, "POST", srv.URL+"/api/sweeps", map[string]any{
+		"preset": "balanced-meadow", "seeds": 2, "ticks": 10, "config": cfg})
+	if code != 200 {
+		t.Fatalf("sweep with config: %d %+v", code, body)
+	}
+	for _, r := range body["runs"].([]any) {
+		if row := r.(map[string]any); row["population"].(float64) != 0 {
+			t.Fatalf("override not applied: %+v", row)
+		}
+	}
+	bad := simulation.DefaultWorldConfig()
+	bad.Width = 1
+	code, body = doJSON(t, "POST", srv.URL+"/api/sweeps", map[string]any{"seeds": 1, "config": bad})
+	if code != 400 {
+		t.Fatalf("invalid sweep config must be 400: %d %+v", code, body)
+	}
+}

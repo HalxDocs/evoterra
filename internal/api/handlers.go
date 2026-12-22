@@ -381,10 +381,11 @@ const (
 )
 
 type sweepRequestBody struct {
-	Preset    string `json:"preset"`
-	Seeds     int    `json:"seeds"`
-	FirstSeed int64  `json:"first_seed"`
-	Ticks     int    `json:"ticks"`
+	Preset    string                  `json:"preset"`
+	Seeds     int                     `json:"seeds"`
+	FirstSeed int64                   `json:"first_seed"`
+	Ticks     int                     `json:"ticks"`
+	Config    *simulation.WorldConfig `json:"config,omitempty"`
 }
 
 // createSweep runs a bounded batch of seeds for one preset and returns the
@@ -410,6 +411,7 @@ func (a *API) createSweep(w http.ResponseWriter, r *http.Request) {
 	}
 	rows, sum, err := simulation.RunSweep(simulation.SweepRequest{
 		Preset: req.Preset, Seeds: req.Seeds, FirstSeed: req.FirstSeed, Ticks: req.Ticks,
+		Config: req.Config,
 	})
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_sweep", err.Error())
