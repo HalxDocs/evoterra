@@ -316,3 +316,31 @@ func (s *Store) Events(runID string) ([]EventRow, error) {
 	}
 	return out, rows.Err()
 }
+
+// Stats reports row counts so the UI can show how much a local database holds.
+type Stats struct {
+	Runs      int `json:"runs"`
+	Snapshots int `json:"snapshots"`
+	Metrics   int `json:"metrics"`
+	Events    int `json:"events"`
+}
+
+// Stats counts rows in each table.
+func (s *Store) Stats() (Stats, error) {
+	var st Stats
+	counts := []struct {
+		query string
+		dst   *int
+	}{
+		{`SELECT COUNT(*) FROM runs`, &st.Runs},
+		{`SELECT COUNT(*) FROM snapshots`, &st.Snapshots},
+		{`SELECT COUNT(*) FROM metrics`, &st.Metrics},
+		{`SELECT COUNT(*) FROM events`, &st.Events},
+	}
+	for _, c := range counts {
+		if err := s.db.QueryRow(c.query).Scan(c.dst); err != nil {
+			return st, err
+		}
+	}
+	return st, nil
+}

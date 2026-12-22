@@ -220,3 +220,26 @@ func TestStoreReopenIsIdempotent(t *testing.T) {
 		t.Fatalf("schema version after reopen = %d (err %v)", v, err)
 	}
 }
+
+func TestStoreStats(t *testing.T) {
+	s, _ := Open(":memory:")
+	defer s.Close()
+	st, err := s.Stats()
+	if err != nil || st != (Stats{}) {
+		t.Fatalf("empty stats = %+v (err %v)", st, err)
+	}
+	_ = s.CreateRun(newRun("r"))
+	w, _ := simulation.NewWorld(1, simulation.DefaultWorldConfig())
+	for i := 0; i < 20; i++ {
+		w.TickOnce()
+	}
+	data, _ := w.MarshalSnapshot()
+	_ = s.SaveSnapshot("r", w.Tick, data, "sum", w.Metrics(), w.Events())
+	st, err = s.Stats()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Runs != 1 || st.Snapshots != 1 || st.Metrics == 0 || st.Events == 0 {
+		t.Fatalf("stats after writes = %+v", st)
+	}
+}
