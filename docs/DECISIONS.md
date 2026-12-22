@@ -2,6 +2,26 @@
 
 Record important choices and why (blueprint §12). Newest first.
 
+## 2026-12-22 — Bounded in-memory history and snapshot retention
+
+Long runs must not grow without limit (blueprint §9). In-memory metrics are
+capped at 100k samples, dropping the oldest quarter in one amortised copy;
+SQLite keeps only the newest five snapshots per run. Persistence is the
+durable record of experiments; the live window is for the UI and replay.
+
+## 2026-12-22 — Server timeouts: WriteTimeout deliberately zero
+
+`ReadHeaderTimeout` (5s), `ReadTimeout` (30s) and `IdleTimeout` (120s) protect
+the local API from slow clients. `WriteTimeout` stays 0 because the SSE
+snapshot stream is intentionally long-lived; a write deadline would kill it.
+Graceful shutdown drains requests on SIGINT/SIGTERM.
+
+## 2026-12-22 — Interactive sweep bounds differ from engine bounds
+
+The engine can sweep 1,000 seeds × 100,000 ticks for offline work, but the
+HTTP endpoint caps at 20 seeds × 2,000 ticks so one request always answers
+quickly on a laptop and cannot be used as a denial-of-service knob.
+
 ## 2026-12-21 — Stage-by-stage build with a 2,000-commit ledger
 
 - Build order follows the blueprint exactly: engine → tests → CLI → API →

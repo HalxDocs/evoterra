@@ -41,6 +41,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Lineage chain | gen-2 organism shows `#124 born t66` → `#19 founder` |
 | Batch sweep panel | 4 Fast World seeds → 4 rows + extinction/mean chips |
 | Replay from runs table | session run count 18 → 19 after replay |
+| Customize parameters | mutation 0.2 launched → stored run config has 0.2 |
 | Download links | export anchors carry `href` + `download`, no nested interactive elements |
 | Tablet 900×760 | rail collapses to 56 px icons, inspector stacks, no horizontal overflow |
 | Debug overlay | draw latency ~1.2 ms, draw rate, entity counts |

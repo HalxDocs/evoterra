@@ -26,6 +26,12 @@ versioning [SemVer](https://semver.org/).
 - `docs/VERIFICATION.md` recording checked claims.
 - Per-row replay of any session run from its recorded preset and seed.
 
+- Customization of a safe parameter set (food patches, regrowth, founders,
+  mutation rate) before launching a preset; the API re-validates everything.
+- Defensive HTTP server timeouts (SSE-safe) and graceful shutdown on
+  SIGINT/SIGTERM.
+- SQLite schema version stamp (`PRAGMA user_version`).
+
 ### Changed
 
 - In-memory metrics history is bounded (oldest quarter dropped at the cap), so
