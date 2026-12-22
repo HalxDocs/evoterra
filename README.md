@@ -93,6 +93,12 @@ at every tick. `go test ./internal/simulation/` proves it.
 Binds `127.0.0.1` by default; no accounts, no telemetry, no user-code
 execution; world/organism/food/size limits enforced in validation.
 
+## Offline analysis
+
+`tools/analysis/` has an optional, dependency-free Python script that
+summarises exported metrics (population stats, extinction, trait trends) and
+can plot when matplotlib is installed. See `tools/analysis/README.md`.
+
 ## Documentation
 
 `docs/PRODUCT_SPEC.md` · `docs/ARCHITECTURE.md` · `docs/SIMULATION_RULES.md` ·

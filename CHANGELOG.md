@@ -12,6 +12,8 @@ versioning [SemVer](https://semver.org/).
 - Event-timeline type filters with counts, a population-peak marker, a
   "current action" readout (action, food target, heading) in the inspector,
   and the live state hash in Settings.
+- Optional Python analysis tooling (`tools/analysis/`): dependency-free
+  summary of exported metrics with unittest coverage and a CI job.
 - Predators (V1.1): inherited carnivore diet, hunting with conserved energy
   transfer, predation deaths with the killer recorded, herbivore/carnivore
   metrics, a Predator Introduction preset, coral rendering and diet labels.
