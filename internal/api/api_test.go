@@ -588,3 +588,15 @@ func TestAPICreateRunRejectsOverlongName(t *testing.T) {
 		t.Fatalf("overlong name: %d %+v", code, body)
 	}
 }
+
+func TestAPISweepDefaultsWhenOmitted(t *testing.T) {
+	srv := testServer(t)
+	code, body := doJSON(t, "POST", srv.URL+"/api/sweeps", map[string]any{"preset": "balanced-meadow"})
+	if code != 200 {
+		t.Fatalf("sweep: %d %+v", code, body)
+	}
+	sum := body["summary"].(map[string]any)
+	if sum["seeds"].(float64) != 5 || sum["ticks"].(float64) != 200 {
+		t.Fatalf("defaults not applied: %+v", sum)
+	}
+}

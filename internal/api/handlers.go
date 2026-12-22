@@ -395,10 +395,12 @@ func (a *API) createSweep(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_json", err.Error())
 		return
 	}
+	// JSON zeros mean "omitted" for these knobs: a sweep of 0 ticks is not
+	// an interesting interactive request.
 	if req.Seeds == 0 {
 		req.Seeds = 5
 	}
-	if req.Ticks == 0 && req.Seeds == 5 {
+	if req.Ticks == 0 {
 		req.Ticks = 200
 	}
 	if req.Seeds > apiMaxSweepSeeds || req.Ticks > apiMaxSweepTicks {
