@@ -35,6 +35,11 @@ versioning [SemVer](https://semver.org/).
   SIGINT/SIGTERM.
 - SQLite schema version stamp (`PRAGMA user_version`).
 
+- First-run seeding panel on the World Lab (preset + seed → one click, no
+  setup) with a shortcut to reopen recent runs.
+- SQLite operational pragmas: WAL journal, 5s busy timeout, foreign keys
+  enforced, NORMAL synchronous mode.
+
 ### Changed
 
 - In-memory metrics history is bounded (oldest quarter dropped at the cap), so

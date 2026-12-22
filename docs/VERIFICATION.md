@@ -22,7 +22,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Check | Command | Result |
 |---|---|---|
 | TypeScript strict compile | `cd web && npx tsc -b` | green |
-| Frontend unit + component tests | `cd web && npm test` | 37 passed (format, biology, config diff, series, ErrorBanner, LineChart, Inspector, TransportBar) |
+| Frontend unit + component tests | `cd web && npm test` | 40 passed (format, biology, config diff, series, ErrorBanner, LineChart, Inspector, TransportBar, SweepPanel) |
 | Production bundle | `cd web && npm run build` | green (173 kB JS, 55 kB gzip) |
 
 ## Browser QA (headless Chromium, no console errors)
@@ -42,6 +42,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Batch sweep panel | 4 Fast World seeds → 4 rows + extinction/mean chips |
 | Replay from runs table | session run count 18 → 19 after replay |
 | Customize parameters | mutation 0.2 launched → stored run config has 0.2 |
+| First-run seeding | "Seed life" creates a run; canvas appears, status CREATED |
 | Download links | export anchors carry `href` + `download`, no nested interactive elements |
 | Tablet 900×760 | rail collapses to 56 px icons, inspector stacks, no horizontal overflow |
 | Debug overlay | draw latency ~1.2 ms, draw rate, entity counts |
