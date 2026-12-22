@@ -20,7 +20,7 @@ versioning [SemVer](https://semver.org/).
   plus population peak and status chips.
 - Debug overlay on the world canvas (draw latency, draw rate, entities).
 - `EVOTERRA_DEBUG_SEED` for deterministic development runs.
-- Vitest suite for frontend logic and components (37 tests, jsdom + Testing
+- Vitest suite for frontend logic and components (46 tests, jsdom + Testing
   Library) wired into CI.
 - Birth events now record which traits mutated (`mut=` detail); JSON exports
   include the event window.

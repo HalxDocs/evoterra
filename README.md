@@ -98,6 +98,22 @@ execution; world/organism/food/size limits enforced in validation.
 `docs/API.md` · `docs/DECISIONS.md` · `docs/EXPERIMENTS.md` · `docs/VERIFICATION.md` ·
 `docs/COMMIT_PLAN.md` (stage-by-stage build plan toward 2,000+ meaningful commits).
 
+## Roadmap
+
+V1.0 is this release: 2D ecosystem, energy, food, reproduction, mutation,
+analytics, snapshots. Planned after it (blueprint §13, not yet built):
+
+| Version | Potential additions |
+|---|---|
+| V1.1 | Predators, multiple species, seasonal environments, lineage explorer |
+| V1.2 | Batch experiments, compare runs, parameter sweeps, CSV export |
+| V2.0 | Neural-network controllers, optional Python analysis tooling, plugin API |
+| V2.5 | 3D world, GPU acceleration or distributed batch simulations if justified |
+| V3.0 | Hosted experiment sharing, classroom workspaces, research collaboration |
+
+Monetization ideas (education packs, pro desktop analytics, hosted batch runs)
+are hypotheses only; nothing is built or charged for.
+
 ## Licence
 
 MIT — see `LICENSE`. HALX LAB © 2026.
