@@ -356,3 +356,46 @@ func (a *API) lineage(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"lineage": chain})
 }
+
+// Sweep limits for the interactive API: stricter than the engine's hard
+// bounds so a single request always returns quickly on a laptop.
+const (
+	apiMaxSweepSeeds = 20
+	apiMaxSweepTicks = 2000
+)
+
+type sweepRequestBody struct {
+	Preset    string `json:"preset"`
+	Seeds     int    `json:"seeds"`
+	FirstSeed int64  `json:"first_seed"`
+	Ticks     int    `json:"ticks"`
+}
+
+// createSweep runs a bounded batch of seeds for one preset and returns the
+// per-seed rows plus aggregates. Stateless: nothing is persisted.
+func (a *API) createSweep(w http.ResponseWriter, r *http.Request) {
+	var req sweepRequestBody
+	if err := decodeBody(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_json", err.Error())
+		return
+	}
+	if req.Seeds == 0 {
+		req.Seeds = 5
+	}
+	if req.Ticks == 0 && req.Seeds == 5 {
+		req.Ticks = 200
+	}
+	if req.Seeds > apiMaxSweepSeeds || req.Ticks > apiMaxSweepTicks {
+		writeError(w, http.StatusBadRequest, "sweep_too_large",
+			fmt.Sprintf("interactive sweeps are limited to %d seeds and %d ticks", apiMaxSweepSeeds, apiMaxSweepTicks))
+		return
+	}
+	rows, sum, err := simulation.RunSweep(simulation.SweepRequest{
+		Preset: req.Preset, Seeds: req.Seeds, FirstSeed: req.FirstSeed, Ticks: req.Ticks,
+	})
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_sweep", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"summary": sum, "runs": rows})
+}
