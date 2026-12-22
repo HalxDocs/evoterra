@@ -3,7 +3,7 @@
 All notable changes to EvoTerra. Format: [Keep a Changelog](https://keepachangelog.com/),
 versioning [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] — 2026-12-22
 
 ### Added
 
