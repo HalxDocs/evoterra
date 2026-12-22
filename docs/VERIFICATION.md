@@ -22,6 +22,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Check | Command | Result |
 |---|---|---|
 | TypeScript strict compile | `cd web && npx tsc -b` | green |
+| Frontend unit tests (format, biology, config diff) | `cd web && npm test` | 14 passed |
 | Production bundle | `cd web && npm run build` | green (173 kB JS, 55 kB gzip) |
 
 ## Browser QA (headless Chromium, no console errors)
@@ -35,6 +36,9 @@ Re-verify any time with `./scripts/check.sh`.
 | Organisms census → inspector | row selection shows energy 50/100, health 65, traits, lineage |
 | Analytics | 6 SVG charts with live data, event timeline, trait selector |
 | Replay from seed | new run at tick 0 with same seed |
+| Multi-run switcher | 9 session runs listed, reopening an older run works |
+| Trait histogram selector | switching to Vision updates the chart label |
+| Lineage chain | gen-2 organism shows `#124 born t66` → `#19 founder` |
 | Tablet 900×760 | rail collapses to 56 px icons, inspector stacks, no horizontal overflow |
 | Debug overlay | draw latency ~1.2 ms, draw rate, entity counts |
 
@@ -52,7 +56,8 @@ The blueprint's 1,000-organism interactive target is met with large headroom.
 
 ## Not yet verified / known gaps
 
-- No Playwright suite: browser QA is currently scripted manually per change.
+- No Playwright suite: browser QA is scripted with the in-app browser driver per change,
+  while Vitest covers pure frontend logic.
 - WebSocket transport not implemented (SSE + polling per `docs/DECISIONS.md`).
 - Predator species, lineage explorer and batch parameter sweeps are post-V1.
 - The 2,000-commit ledger is an ongoing multi-session build

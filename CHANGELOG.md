@@ -3,6 +3,24 @@
 All notable changes to EvoTerra. Format: [Keep a Changelog](https://keepachangelog.com/),
 versioning [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `evoterra sweep` CLI: run one preset across N consecutive seeds and aggregate
+  population mean/std, extinction rate and per-seed rows (table/JSON/CSV).
+- Organism lineage endpoint and inspector ancestor chain (bounded by the event
+  window; roots labelled `founder`).
+- Session-runs switcher in Experiments for controlled comparisons.
+- Selectable trait histogram in Analytics (speed/vision/metabolism/efficiency)
+  plus population peak and status chips.
+- Debug overlay on the world canvas (draw latency, draw rate, entities).
+- `EVOTERRA_DEBUG_SEED` for deterministic development runs.
+- Vitest suite for frontend logic (14 tests) wired into CI.
+- Responsive tablet layout (icon rail, stacked inspector) with reduced-motion
+  and no-JS fallbacks.
+- `docs/VERIFICATION.md` recording checked claims.
+
 ## [0.1.0] — 2026-12-21
 
 First complete vertical slice of the blueprint (engine → API → UI → persistence).
