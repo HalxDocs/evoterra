@@ -1,0 +1,53 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Analytics } from './Analytics';
+import { api } from '../../lib/api';
+import { run } from '../../test/fixtures';
+import type { MetricsSample } from '../../types';
+
+vi.mock('../../lib/api', () => ({
+  api: { metrics: vi.fn() },
+  ApiError: class ApiError extends Error {},
+}));
+vi.mock('../../hooks/useEvents', () => ({ useEvents: () => [] }));
+
+const sample = (tick: number, extra: Partial<MetricsSample> = {}): MetricsSample => ({
+  tick, population: 100 + tick, births: 2, deaths: 1,
+  avg_energy: 40, median_energy: 38, food_total: 1000, food_eaten: 5,
+  avg_speed: 0.7, avg_vision: 7, avg_metabolism: 0.15, avg_efficiency: 1,
+  ...extra,
+});
+
+describe('Analytics', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(api.metrics).mockResolvedValue([sample(0), sample(10), sample(20, { population: 180 })]);
+  });
+
+  it('asks for a run when none is active', () => {
+    render(<Analytics run={null} />);
+    expect(screen.getByText(/start or create a run/i)).toBeInTheDocument();
+  });
+
+  it('renders charts from sampled metrics', async () => {
+    render(<Analytics run={run()} />);
+    await waitFor(() => expect(screen.getByRole('img', { name: /population over time/i })).toBeInTheDocument());
+    expect(screen.getByRole('img', { name: /births and deaths/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /average energy/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /food available and consumed/i })).toBeInTheDocument();
+  });
+
+  it('summarises the population peak', async () => {
+    render(<Analytics run={run()} />);
+    await waitFor(() => expect(screen.getByText('180 @ t20')).toBeInTheDocument());
+  });
+
+  it('switches the trait histogram', async () => {
+    render(<Analytics run={run()} />);
+    await waitFor(() => expect(screen.getByLabelText(/trait distribution/i)).toBeInTheDocument());
+    expect(screen.getByRole('img', { name: /speed distribution/i })).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText(/trait distribution/i), 'metabolism');
+    expect(screen.getByRole('img', { name: /metabolism distribution/i })).toBeInTheDocument();
+  });
+});
