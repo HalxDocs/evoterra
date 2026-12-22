@@ -184,3 +184,40 @@ func TestServiceListInCreationOrder(t *testing.T) {
 		t.Fatalf("runs must list in creation order, got %v then %v", list[0].ID, list[1].ID)
 	}
 }
+
+func TestLoadPersistedRestoresSnapshotsAndSkipsExisting(t *testing.T) {
+	s := newTestService(t)
+	run, _ := s.CreateRun("persist-me", "fast-world", 42, nil)
+	_ = run.Step(30)
+	if _, _, err := s.SaveRun(run.ID); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+
+	fresh := &Service{store: s.store, runs: map[string]*Run{}}
+	if err := fresh.LoadPersisted(); err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	restored, err := fresh.Get(run.ID)
+	if err != nil {
+		t.Fatalf("restored run missing: %v", err)
+	}
+	if tick, _, status, _ := restored.SnapshotData(); tick != 30 || status != StatusPaused {
+		t.Fatalf("restored tick/status = %d/%s, want 30/paused", tick, status)
+	}
+
+	// Loading twice must not duplicate runs.
+	if err := fresh.LoadPersisted(); err != nil {
+		t.Fatalf("second load: %v", err)
+	}
+	if got := len(fresh.List()); got != 1 {
+		t.Fatalf("double load duplicated runs: %d", got)
+	}
+}
+
+func TestServiceStatsWithoutStoreIsZero(t *testing.T) {
+	s := NewService(nil)
+	st, err := s.Stats()
+	if err != nil || st.Runs != 0 {
+		t.Fatalf("nil store stats = %+v (err %v)", st, err)
+	}
+}
