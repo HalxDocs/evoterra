@@ -644,3 +644,24 @@ func TestAPISweepWithConfigOverride(t *testing.T) {
 		t.Fatalf("invalid sweep config must be 400: %d %+v", code, body)
 	}
 }
+
+func TestAPIExportConfigIsReusable(t *testing.T) {
+	srv := testServer(t)
+	_, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "fast-world", "seed": 8})
+	id := created["id"].(string)
+	code, exported := doJSON(t, "GET", srv.URL+"/api/runs/"+id+"/export?format=config", nil)
+	if code != 200 {
+		t.Fatalf("config export: %d", code)
+	}
+	if exported["food_patches"].(float64) != created["config"].(map[string]any)["food_patches"].(float64) {
+		t.Fatalf("exported config differs from the run config: %+v", exported)
+	}
+	// Round-trip: the exported config can create a new run unchanged.
+	code, recreated := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{"preset": "balanced-meadow", "seed": 9, "config": exported})
+	if code != 201 {
+		t.Fatalf("re-create from exported config: %d %+v", code, recreated)
+	}
+	if recreated["config"].(map[string]any)["food_patches"] != exported["food_patches"] {
+		t.Fatal("round-tripped config lost values")
+	}
+}

@@ -302,8 +302,14 @@ func (a *API) exportRun(w http.ResponseWriter, r *http.Request) {
 			"run": dto, "config": run.Config, "metrics": samples, "events": events,
 			"reproduce": fmt.Sprintf("seed=%d preset=%s engine=%s", run.Seed, run.Preset, simulation.EngineVersion),
 		})
+	case "config":
+		// A plain WorldConfig file: reusable via POST /api/runs {"config":…}
+		// or `evoterra sweep --config-file`.
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s-config.json"`, run.ID))
+		writeJSON(w, http.StatusOK, run.Config)
 	default:
-		writeError(w, http.StatusBadRequest, "invalid_format", "format must be json or csv")
+		writeError(w, http.StatusBadRequest, "invalid_format", "format must be json, csv or config")
 	}
 }
 
