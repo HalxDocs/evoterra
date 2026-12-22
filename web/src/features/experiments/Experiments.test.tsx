@@ -3,17 +3,18 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Experiments } from './Experiments';
 import type { RunController } from '../../hooks/useRun';
-import { preset } from '../../test/fixtures';
+import type { Run } from '../../types';
+import { preset, run as runFixture } from '../../test/fixtures';
 
 vi.mock('./SweepPanel', () => ({ SweepPanel: () => <div>sweep panel</div> }));
 
 const noop = async () => {};
 
-function controller(createRun = vi.fn(noop)): RunController {
+function controller(createRun = vi.fn(noop), runs: Run[] = []): RunController {
   return {
     run: null, snapshot: null,
     presets: [preset('balanced-meadow', 'Balanced Meadow'), preset('fast-world', 'Fast World')],
-    runs: [], loading: false, error: null, savedAt: null,
+    runs, loading: false, error: null, savedAt: null,
     createRun, openRun: vi.fn(noop), start: vi.fn(noop), pause: vi.fn(noop),
     step: vi.fn(noop), reset: vi.fn(noop), save: vi.fn(noop), setSpeed: vi.fn(noop),
     clearError: () => {},
@@ -27,6 +28,12 @@ describe('Experiments', () => {
     expect(screen.getByText('Fast World')).toBeInTheDocument();
     expect(screen.getByText('sweep panel')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /launch/i })).toHaveLength(2);
+  });
+
+  it('lists a single existing run so it can be reopened', () => {
+    render(<Experiments controller={controller(undefined, [runFixture()])} />);
+    expect(screen.getByText('Session runs · open to compare')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /open run/i })).toBeInTheDocument();
   });
 
   it('launches a preset with its seed and no config override by default', async () => {

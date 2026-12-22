@@ -139,7 +139,7 @@ export function Experiments({ controller }: Props) {
         Each run records its seed and configuration, so any result can be reproduced exactly:
         same seed + same configuration + same engine version ⇒ same run.
       </p>
-      {runs.length > 1 && (
+      {runs.length > 0 && (
         <section className="panel" style={{ padding: 12, marginBottom: 14 }}>
           <div className="label" style={{ marginBottom: 6 }}>Session runs · open to compare</div>
           <table className="mono" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
