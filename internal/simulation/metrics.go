@@ -63,6 +63,8 @@ type MetricsSample struct {
 	AvgMetabolism float64 `json:"avg_metabolism"`
 	AvgEfficiency float64 `json:"avg_efficiency"`
 	SpeciesCount  int     `json:"species_count"`
+	Herbivores    int     `json:"herbivores"`
+	Carnivores    int     `json:"carnivores"`
 }
 
 // computeSample derives one metrics sample from the current state without
@@ -79,6 +81,11 @@ func (w *World) computeSample() MetricsSample {
 	if len(w.Organisms) > 0 {
 		energies := make([]float64, len(w.Organisms))
 		for i, o := range w.Organisms {
+			if o.Diet == DietCarnivore {
+				s.Carnivores++
+			} else {
+				s.Herbivores++
+			}
 			energies[i] = o.Energy
 			s.AvgEnergy += o.Energy
 			s.AvgSpeed += o.Genome.Speed

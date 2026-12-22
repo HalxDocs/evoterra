@@ -331,9 +331,10 @@ func (a *API) exportRun(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/csv")
 		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s-metrics.csv"`, run.ID))
 		cw := csv.NewWriter(w)
-		_ = cw.Write([]string{"tick", "population", "species", "births", "deaths", "avg_energy", "median_energy", "food_total", "food_eaten", "avg_speed", "avg_vision", "avg_metabolism", "avg_efficiency"})
+		_ = cw.Write([]string{"tick", "population", "species", "herbivores", "carnivores", "births", "deaths", "avg_energy", "median_energy", "food_total", "food_eaten", "avg_speed", "avg_vision", "avg_metabolism", "avg_efficiency"})
 		for _, m := range samples {
 			_ = cw.Write([]string{strconv.FormatUint(m.Tick, 10), strconv.Itoa(m.Population), strconv.Itoa(m.SpeciesCount),
+				strconv.Itoa(m.Herbivores), strconv.Itoa(m.Carnivores),
 				strconv.FormatUint(m.Births, 10), strconv.FormatUint(m.Deaths, 10),
 				strconv.FormatFloat(m.AvgEnergy, 'f', 4, 64), strconv.FormatFloat(m.MedianEnergy, 'f', 4, 64),
 				strconv.FormatFloat(m.FoodTotal, 'f', 4, 64), strconv.FormatFloat(m.FoodEaten, 'f', 4, 64),

@@ -13,7 +13,9 @@
     "avg_vision": 7.0294709571597584,
     "avg_metabolism": 0.15000000000000013,
     "avg_efficiency": 1.0102904964763513,
-    "species_count": 1
+    "species_count": 1,
+    "herbivores": 47,
+    "carnivores": 0
   },
   "deaths_total": 114,
   "engine": "evoterra-engine/1",
@@ -35,7 +37,9 @@
       "avg_vision": 7,
       "avg_metabolism": 0.15000000000000024,
       "avg_efficiency": 1,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 100,
+      "carnivores": 0
     },
     {
       "tick": 10,
@@ -50,7 +54,9 @@
       "avg_vision": 7,
       "avg_metabolism": 0.15000000000000024,
       "avg_efficiency": 1,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 100,
+      "carnivores": 0
     },
     {
       "tick": 20,
@@ -65,7 +71,9 @@
       "avg_vision": 7,
       "avg_metabolism": 0.15000000000000024,
       "avg_efficiency": 1,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 100,
+      "carnivores": 0
     },
     {
       "tick": 30,
@@ -80,7 +88,9 @@
       "avg_vision": 7,
       "avg_metabolism": 0.1500877110535902,
       "avg_efficiency": 0.9996762166368879,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 108,
+      "carnivores": 0
     },
     {
       "tick": 40,
@@ -95,7 +105,9 @@
       "avg_vision": 6.998791192268784,
       "avg_metabolism": 0.15008611630716126,
       "avg_efficiency": 0.9996821036071263,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 110,
+      "carnivores": 0
     },
     {
       "tick": 50,
@@ -110,7 +122,9 @@
       "avg_vision": 7.004996416453754,
       "avg_metabolism": 0.15008457851596194,
       "avg_efficiency": 1.000954298592738,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 112,
+      "carnivores": 0
     },
     {
       "tick": 60,
@@ -125,7 +139,9 @@
       "avg_vision": 7.004782894383081,
       "avg_metabolism": 0.1504057762388571,
       "avg_efficiency": 1.0009135166015952,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 117,
+      "carnivores": 0
     },
     {
       "tick": 70,
@@ -140,7 +156,9 @@
       "avg_vision": 7.004742361379834,
       "avg_metabolism": 0.15040233745717185,
       "avg_efficiency": 1.0009057749354802,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 118,
+      "carnivores": 0
     },
     {
       "tick": 80,
@@ -155,7 +173,9 @@
       "avg_vision": 7.004702509603534,
       "avg_metabolism": 0.15039895647013676,
       "avg_efficiency": 1.0008981633814005,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 119,
+      "carnivores": 0
     },
     {
       "tick": 90,
@@ -170,7 +190,9 @@
       "avg_vision": 7.00462478217207,
       "avg_metabolism": 0.1503923621483163,
       "avg_efficiency": 1.0008833177056748,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 121,
+      "carnivores": 0
     },
     {
       "tick": 100,
@@ -185,7 +207,9 @@
       "avg_vision": 7.004549582461955,
       "avg_metabolism": 0.15038598227598593,
       "avg_efficiency": 1.0008689548161516,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 123,
+      "carnivores": 0
     },
     {
       "tick": 110,
@@ -200,7 +224,9 @@
       "avg_vision": 7.004549582461955,
       "avg_metabolism": 0.15038598227598593,
       "avg_efficiency": 1.0008689548161516,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 123,
+      "carnivores": 0
     },
     {
       "tick": 120,
@@ -215,7 +241,9 @@
       "avg_vision": 7.00451289228081,
       "avg_metabolism": 0.1503828695156957,
       "avg_efficiency": 1.0008619471160214,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 124,
+      "carnivores": 0
     },
     {
       "tick": 130,
@@ -230,7 +258,9 @@
       "avg_vision": 7.004441259070004,
       "avg_metabolism": 0.15037679222179576,
       "avg_efficiency": 1.000848265415767,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 126,
+      "carnivores": 0
     },
     {
       "tick": 140,
@@ -245,7 +275,9 @@
       "avg_vision": 7.011458030047397,
       "avg_metabolism": 0.15030161131871864,
       "avg_efficiency": 1.000848265415767,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 126,
+      "carnivores": 0
     },
     {
       "tick": 150,
@@ -260,7 +292,9 @@
       "avg_vision": 7.0113678093383625,
       "avg_metabolism": 0.15029923642644524,
       "avg_efficiency": 1.0008415861605249,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 127,
+      "carnivores": 0
     },
     {
       "tick": 160,
@@ -275,7 +309,9 @@
       "avg_vision": 7.0112789983279065,
       "avg_metabolism": 0.15029689864186363,
       "avg_efficiency": 1.0008350112686457,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 128,
+      "carnivores": 0
     },
     {
       "tick": 170,
@@ -290,7 +326,9 @@
       "avg_vision": 7.0112789983279065,
       "avg_metabolism": 0.15029689864186363,
       "avg_efficiency": 1.0011082034812717,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 128,
+      "carnivores": 0
     },
     {
       "tick": 180,
@@ -305,7 +343,9 @@
       "avg_vision": 7.0126134450912465,
       "avg_metabolism": 0.15,
       "avg_efficiency": 1.0011348003648222,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 125,
+      "carnivores": 0
     },
     {
       "tick": 190,
@@ -320,7 +360,9 @@
       "avg_vision": 7.0126134450912465,
       "avg_metabolism": 0.1497715173899755,
       "avg_efficiency": 1.0011348003648222,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 125,
+      "carnivores": 0
     },
     {
       "tick": 200,
@@ -335,7 +377,9 @@
       "avg_vision": 7.03601981158191,
       "avg_metabolism": 0.1495466614880468,
       "avg_efficiency": 1.0045031760508814,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 63,
+      "carnivores": 0
     },
     {
       "tick": 210,
@@ -350,7 +394,9 @@
       "avg_vision": 7.01971869498033,
       "avg_metabolism": 0.1495466614880468,
       "avg_efficiency": 1.0029773880228665,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 63,
+      "carnivores": 0
     },
     {
       "tick": 220,
@@ -365,7 +411,9 @@
       "avg_vision": 7.020365209569849,
       "avg_metabolism": 0.14953179793027782,
       "avg_efficiency": 1.003075007302305,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 61,
+      "carnivores": 0
     },
     {
       "tick": 230,
@@ -380,7 +428,9 @@
       "avg_vision": 7.021055555656963,
       "avg_metabolism": 0.14951592667367705,
       "avg_efficiency": 1.0031792448379762,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 59,
+      "carnivores": 0
     },
     {
       "tick": 240,
@@ -395,7 +445,9 @@
       "avg_vision": 7.021418582478635,
       "avg_metabolism": 0.14950758058184388,
       "avg_efficiency": 1.0032340594041482,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 58,
+      "carnivores": 0
     },
     {
       "tick": 250,
@@ -410,7 +462,9 @@
       "avg_vision": 7.006395797153735,
       "avg_metabolism": 0.1494899941740526,
       "avg_efficiency": 1.0033495615257249,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 56,
+      "carnivores": 0
     },
     {
       "tick": 260,
@@ -425,7 +479,9 @@
       "avg_vision": 7.006632678529799,
       "avg_metabolism": 0.14947110506938785,
       "avg_efficiency": 1.003473619360011,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 54,
+      "carnivores": 0
     },
     {
       "tick": 270,
@@ -440,7 +496,9 @@
       "avg_vision": 6.9963163970365985,
       "avg_metabolism": 0.14947110506938785,
       "avg_efficiency": 1.003473619360011,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 54,
+      "carnivores": 0
     },
     {
       "tick": 280,
@@ -455,7 +513,9 @@
       "avg_vision": 6.9964479542852915,
       "avg_metabolism": 0.1494899941740526,
       "avg_efficiency": 1.0033495615257249,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 56,
+      "carnivores": 0
     },
     {
       "tick": 290,
@@ -470,7 +530,9 @@
       "avg_vision": 6.984080677620035,
       "avg_metabolism": 0.1494899941740526,
       "avg_efficiency": 1.0008165249971042,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 56,
+      "carnivores": 0
     },
     {
       "tick": 300,
@@ -485,7 +547,9 @@
       "avg_vision": 6.984359963977578,
       "avg_metabolism": 0.14949894164468325,
       "avg_efficiency": 1.0008021999971548,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 57,
+      "carnivores": 0
     },
     {
       "tick": 310,
@@ -500,7 +564,9 @@
       "avg_vision": 7.00237698758985,
       "avg_metabolism": 0.14949894164468325,
       "avg_efficiency": 1.0024885972912765,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 57,
+      "carnivores": 0
     },
     {
       "tick": 320,
@@ -515,7 +581,9 @@
       "avg_vision": 7.002296411739347,
       "avg_metabolism": 0.14951592667367705,
       "avg_efficiency": 1.0024042380610638,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 59,
+      "carnivores": 0
     },
     {
       "tick": 330,
@@ -530,7 +598,9 @@
       "avg_vision": 7.00237698758985,
       "avg_metabolism": 0.15000000000000016,
       "avg_efficiency": 1.0024885972912765,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 57,
+      "carnivores": 0
     },
     {
       "tick": 340,
@@ -545,7 +615,9 @@
       "avg_vision": 7.002336005045198,
       "avg_metabolism": 0.15000000000000016,
       "avg_efficiency": 1.002445690441427,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 58,
+      "carnivores": 0
     },
     {
       "tick": 350,
@@ -560,7 +632,9 @@
       "avg_vision": 7.00237698758985,
       "avg_metabolism": 0.15000000000000016,
       "avg_efficiency": 1.0024885972912765,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 57,
+      "carnivores": 0
     },
     {
       "tick": 360,
@@ -575,7 +649,9 @@
       "avg_vision": 7.0024194337968115,
       "avg_metabolism": 0.15000000000000016,
       "avg_efficiency": 1.002533036528621,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 56,
+      "carnivores": 0
     },
     {
       "tick": 370,
@@ -590,7 +666,9 @@
       "avg_vision": 7.012367276665256,
       "avg_metabolism": 0.15000000000000016,
       "avg_efficiency": 1.002533036528621,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 56,
+      "carnivores": 0
     },
     {
       "tick": 380,
@@ -605,7 +683,9 @@
       "avg_vision": 7.012825323949154,
       "avg_metabolism": 0.15000000000000016,
       "avg_efficiency": 1.0026268526963475,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 54,
+      "carnivores": 0
     },
     {
       "tick": 390,
@@ -620,7 +700,9 @@
       "avg_vision": 7.013067311193478,
       "avg_metabolism": 0.15000000000000016,
       "avg_efficiency": 1.0026764159547692,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 53,
+      "carnivores": 0
     },
     {
       "tick": 400,
@@ -635,7 +717,9 @@
       "avg_vision": 7.013579754769693,
       "avg_metabolism": 0.15000000000000013,
       "avg_efficiency": 1.0027813734431914,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 51,
+      "carnivores": 0
     },
     {
       "tick": 410,
@@ -650,7 +734,9 @@
       "avg_vision": 7.014428489442799,
       "avg_metabolism": 0.15000000000000013,
       "avg_efficiency": 1.0029552092833909,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 48,
+      "carnivores": 0
     },
     {
       "tick": 420,
@@ -665,7 +751,9 @@
       "avg_vision": 7.01473547857988,
       "avg_metabolism": 0.15000000000000013,
       "avg_efficiency": 1.0030180860766547,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 47,
+      "carnivores": 0
     },
     {
       "tick": 430,
@@ -680,7 +768,9 @@
       "avg_vision": 7.015055815070746,
       "avg_metabolism": 0.15000000000000013,
       "avg_efficiency": 1.0030836966435384,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 46,
+      "carnivores": 0
     },
     {
       "tick": 440,
@@ -695,7 +785,9 @@
       "avg_vision": 7.015055815070746,
       "avg_metabolism": 0.15000000000000013,
       "avg_efficiency": 1.006186775818629,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 46,
+      "carnivores": 0
     },
     {
       "tick": 450,
@@ -710,7 +802,9 @@
       "avg_vision": 7.015055815070746,
       "avg_metabolism": 0.15000000000000013,
       "avg_efficiency": 1.006186775818629,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 46,
+      "carnivores": 0
     },
     {
       "tick": 460,
@@ -725,7 +819,9 @@
       "avg_vision": 7.015055815070746,
       "avg_metabolism": 0.15000000000000013,
       "avg_efficiency": 1.006186775818629,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 46,
+      "carnivores": 0
     },
     {
       "tick": 470,
@@ -740,7 +836,9 @@
       "avg_vision": 7.015390388738985,
       "avg_metabolism": 0.1500000000000001,
       "avg_efficiency": 1.0063242597257096,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 45,
+      "carnivores": 0
     },
     {
       "tick": 480,
@@ -755,7 +853,9 @@
       "avg_vision": 7.0301116301414925,
       "avg_metabolism": 0.15000000000000013,
       "avg_efficiency": 1.0105142029214893,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 46,
+      "carnivores": 0
     },
     {
       "tick": 490,
@@ -770,7 +870,9 @@
       "avg_vision": 7.0301116301414925,
       "avg_metabolism": 0.15000000000000013,
       "avg_efficiency": 1.0105142029214893,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 46,
+      "carnivores": 0
     },
     {
       "tick": 500,
@@ -785,7 +887,9 @@
       "avg_vision": 7.0294709571597584,
       "avg_metabolism": 0.15000000000000013,
       "avg_efficiency": 1.0102904964763513,
-      "species_count": 1
+      "species_count": 1,
+      "herbivores": 47,
+      "carnivores": 0
     }
   ],
   "population": 47,
