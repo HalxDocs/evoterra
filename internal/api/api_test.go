@@ -799,3 +799,35 @@ func TestAPIStreamAdvancesAfterStep(t *testing.T) {
 	}
 	t.Fatalf("stream never advanced past tick %d", first)
 }
+
+// TestAPIExportCSVMatchesCLIGolden pins the two CSV writers together: for the
+// same seed/preset/ticks the API export must equal the CLI golden artifact
+// byte-for-byte, so duplicated formatting code cannot drift silently.
+func TestAPIExportCSVMatchesCLIGolden(t *testing.T) {
+	srv := testServer(t)
+	_, created := doJSON(t, "POST", srv.URL+"/api/runs", map[string]any{
+		"preset": "balanced-meadow", "seed": 481029})
+	id := created["id"].(string)
+	if code, _ := doJSON(t, "POST", srv.URL+"/api/runs/"+id+"/step", map[string]any{"ticks": 500}); code != 200 {
+		t.Fatalf("step failed: %d", code)
+	}
+	resp, err := http.Get(srv.URL + "/api/runs/" + id + "/export?format=csv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	got, _ := io.ReadAll(resp.Body)
+	want, err := os.ReadFile("../../testdata/balanced-meadow-481029-500.csv")
+	if err != nil {
+		t.Fatalf("read golden: %v", err)
+	}
+	if !bytes.Equal(got, want) {
+		gl, wl := bytes.Split(got, []byte("\n")), bytes.Split(want, []byte("\n"))
+		for i := 0; i < len(gl) && i < len(wl); i++ {
+			if !bytes.Equal(gl[i], wl[i]) {
+				t.Fatalf("CSV drift at line %d:\n api: %s\n cli: %s", i+1, gl[i], wl[i])
+			}
+		}
+		t.Fatalf("CSV drift: api %d lines, cli golden %d lines", len(gl), len(wl))
+	}
+}
