@@ -73,6 +73,33 @@ evoterra/
 | `web/features/inspector` | Selected organism details and lineage |
 | `web/features/analytics` | Charts, metrics, event timeline |
 
+## Current inventory (v0.1.0)
+
+Engine files: `world.go` (config, limits, construction), `tick.go` (tick order,
+death sweep, seasons), `behaviour.go` (per-organism perception→reproduction),
+`genome.go` (traits, clamp/validate/mutate/distance), `organism.go`,
+`resources.go` (food patch), `spatial.go` (food grid), `metrics.go` (events +
+samples), `hash.go` (canonical state hash), `snapshot.go` (JSON save/restore
+with import validation), `lineage.go` (ancestor chain from event history),
+`presets.go`, `rng.go` (PCG32), `helpers.go`.
+
+Test suites: `*_test.go` beside each file, including `regression_test.go`
+(golden hash + invariants), `matrix_test.go` (edge-case matrix), `snapshot_test.go`
+(rejection paths, fuzz corpus, benchmarks) and `world_test.go`/`tick_test.go`
+(behaviour and accounting).
+
+App layer: `internal/app/service.go` owns runs (create/start/pause/step/reset/
+save) and autosaves every 1,000 ticks. Storage: `internal/storage/sqlite.go`
+(pure-Go SQLite; runs, snapshots, metrics, events read/write). API:
+`internal/api/api.go` (routing, middleware, snapshot DTO, SPA serving) and
+`handlers.go` (run lifecycle, organism, lineage, metrics, events, export, SSE).
+
+Frontend: `web/src/hooks` (useRun, useEvents, useLineage, useElementSize,
+useKeyboardShortcuts), `web/src/lib` (typed API client, format/biology/series/
+configDiff helpers with Vitest suites), `web/src/features/*` (world canvas,
+inspector, transport, analytics, experiments, organisms, settings) and
+`web/src/components/*` (top bar, left rail, error banner, SVG charts).
+
 ## Build order (blueprint)
 
 1. Deterministic engine, no UI → 2. Test movement/energy/eat/reproduce/die →
