@@ -14,6 +14,9 @@ versioning [SemVer](https://semver.org/).
   JSON download in Settings.
 - Runs restored without a snapshot are flagged `rebuilt` in the API and marked
   in the UI, and pausing now autosaves so progress survives restarts.
+- Parameter sweeps: the sweep runner, CLI (`--config-file`), API and panel can
+  override world config values (e.g. food patches, mutation rate), not just
+  seeds.
 - `make cover` (cross-package coverage) and `make bench` targets.
 - Coverage-driven tests: run listing order, season-shift events, graceful
   shutdown on a real listener, CORS preflight origins, storage open failures
