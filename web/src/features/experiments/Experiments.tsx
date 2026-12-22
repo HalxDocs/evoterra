@@ -84,7 +84,7 @@ export function Experiments({ controller }: Props) {
                   <td style={{ padding: '4px 8px' }}>{r.seed}</td>
                   <td style={{ padding: '4px 8px' }}>{r.tick}</td>
                   <td style={{ padding: '4px 8px' }}>{r.status}</td>
-                  <td style={{ padding: '4px 8px', textAlign: 'right' }}>
+                  <td style={{ padding: '4px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                     <button
                       style={{ padding: '1px 10px' }}
                       disabled={r.id === run?.id}
@@ -92,6 +92,14 @@ export function Experiments({ controller }: Props) {
                       aria-label={`Open run ${r.name}`}
                     >
                       {r.id === run?.id ? 'active' : 'open'}
+                    </button>{' '}
+                    <button
+                      style={{ padding: '1px 10px' }}
+                      onClick={() => void createRun(r.preset, r.seed, `Replay · ${r.name}`)}
+                      aria-label={`Replay run ${r.name} from its seed`}
+                      title="New run with the same preset and seed, from tick 0"
+                    >
+                      replay
                     </button>
                   </td>
                 </tr>
@@ -103,6 +111,9 @@ export function Experiments({ controller }: Props) {
       <div style={{ marginBottom: 14 }}>
         <SweepPanel presets={presets} />
       </div>
+      {presets.length === 0 && (
+        <div className="muted" style={{ padding: 12 }}>Loading presets… (is the API running?)</div>
+      )}
       <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))' }}>
         {presets.map((p) => (
           <PresetCard key={p.name} preset={p} base={base} onLaunch={(preset, seed) => void createRun(preset.name, seed)} />
