@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Experiments } from './Experiments';
@@ -10,12 +10,12 @@ vi.mock('./SweepPanel', () => ({ SweepPanel: () => <div>sweep panel</div> }));
 
 const noop = async () => {};
 
-function controller(createRun = vi.fn(noop), runs: Run[] = []): RunController {
+function controller(createRun = vi.fn(noop), runs: Run[] = [], importRun = vi.fn(noop)): RunController {
   return {
     run: null, snapshot: null,
     presets: [preset('balanced-meadow', 'Balanced Meadow'), preset('fast-world', 'Fast World')],
     runs, loading: false, error: null, savedAt: null,
-    createRun, openRun: vi.fn(noop), start: vi.fn(noop), pause: vi.fn(noop),
+    createRun, openRun: vi.fn(noop), start: vi.fn(noop), pause: vi.fn(noop), importRun,
     step: vi.fn(noop), reset: vi.fn(noop), save: vi.fn(noop), setSpeed: vi.fn(noop),
     clearError: () => {},
   };
@@ -34,6 +34,14 @@ describe('Experiments', () => {
     render(<Experiments controller={controller(undefined, [runFixture()])} />);
     expect(screen.getByText('Session runs · open to compare')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /open run/i })).toBeInTheDocument();
+  });
+
+  it('imports a snapshot file through the controller', async () => {
+    const importRun = vi.fn(noop);
+    render(<Experiments controller={controller(undefined, [], importRun)} />);
+    const file = new File(['{"tick":5}'], 'state.json', { type: 'application/json' });
+    await userEvent.upload(screen.getByLabelText(/import snapshot/i), file);
+    await waitFor(() => expect(importRun).toHaveBeenCalledWith('{"tick":5}'));
   });
 
   it('launches a preset with its seed and no config override by default', async () => {

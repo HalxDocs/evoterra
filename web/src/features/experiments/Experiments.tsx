@@ -131,7 +131,7 @@ function PresetCard({
 }
 
 export function Experiments({ controller }: Props) {
-  const { presets, createRun, runs, openRun, run } = controller;
+  const { presets, createRun, runs, openRun, importRun, run } = controller;
   const base = presets.find((p) => p.name === 'balanced-meadow');
   return (
     <div style={{ padding: 18, overflowY: 'auto' }}>
@@ -139,6 +139,24 @@ export function Experiments({ controller }: Props) {
         Each run records its seed and configuration, so any result can be reproduced exactly:
         same seed + same configuration + same engine version ⇒ same run.
       </p>
+      <div style={{ marginBottom: 14 }}>
+        <label className="button" style={{ display: 'inline-flex', fontSize: 12 }}>
+          Import snapshot…
+          <input
+            type="file"
+            accept="application/json,.json"
+            style={{ display: 'none' }}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void file.text().then((text) => importRun(text));
+              e.target.value = ''; // allow re-importing the same file
+            }}
+          />
+        </label>
+        <span className="muted" style={{ fontSize: 11, marginLeft: 10 }}>
+          Restores a run from an exported state document and resumes exactly where it stopped.
+        </span>
+      </div>
       {runs.length > 0 && (
         <section className="panel" style={{ padding: 12, marginBottom: 14 }}>
           <div className="label" style={{ marginBottom: 6 }}>Session runs · open to compare</div>
