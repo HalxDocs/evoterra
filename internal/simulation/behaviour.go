@@ -25,7 +25,17 @@ func (w *World) act(o *Organism, food *foodGrid, prey *preyGrid, born *[]*Organi
 	var tx, ty float64
 	var foodTarget *FoodPatch
 	var preyTarget *Organism
-	if o.Diet == DietCarnivore {
+	if o.Brain != nil {
+		// Neural controller: perceive the same targets, then let the brain
+		// choose turn/thrust instead of the hand-written policy.
+		foodTarget = food.nearestFoodWithin(o.X, o.Y, o.Genome.Vision)
+		if o.Diet == DietCarnivore && prey != nil {
+			if target := prey.nearestPreyWithin(o.X, o.Y, o.Genome.Vision); target != nil && killed[target.ID] == 0 {
+				preyTarget = target
+			}
+		}
+		tx, ty = w.neuralMove(o, foodTarget, preyTarget)
+	} else if o.Diet == DietCarnivore {
 		if prey != nil {
 			preyTarget = prey.nearestPreyWithin(o.X, o.Y, o.Genome.Vision)
 		}
@@ -114,6 +124,9 @@ func (w *World) act(o *Organism, food *foodGrid, prey *preyGrid, born *[]*Organi
 			Alive:      true,
 			Genome:     childGenome,
 			Diet:       o.Diet, // diet is inherited, like any other lineage trait
+		}
+		if o.Brain != nil {
+			child.Brain = mutateBrain(o.Brain, o.Genome.MutationRate, w.RNG)
 		}
 		child.X, child.Y = w.ClampPosition(child.X, child.Y)
 		w.nextOrganismID++

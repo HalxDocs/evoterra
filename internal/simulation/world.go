@@ -29,7 +29,10 @@ type WorldConfig struct {
 	InitialOrganisms int     `json:"initial_organisms"`
 	// Carnivores are extra founders with the carnivore diet (0 = none,
 	// the V1 default). They inherit their diet and hunt herbivores.
-	Carnivores          int     `json:"carnivores"`
+	Carnivores int `json:"carnivores"`
+	// NeuralControllers replaces the hand-written movement policy with a
+	// 16-weight brain that is inherited and mutated (V2.0; default off).
+	NeuralControllers   bool    `json:"neural_controllers"`
 	MaxOrganisms        int     `json:"max_organisms"`
 	FoodPatches         int     `json:"food_patches"`
 	FoodCapacity        float64 `json:"food_capacity"`
@@ -60,6 +63,7 @@ func DefaultWorldConfig() WorldConfig {
 		Height:              600,
 		InitialOrganisms:    100,
 		Carnivores:          0,
+		NeuralControllers:   false,
 		MaxOrganisms:        5000,
 		FoodPatches:         120,
 		FoodCapacity:        50,
@@ -222,6 +226,7 @@ func NewWorldWithPlugins(seed int64, cfg WorldConfig, plugins ...Plugin) (*World
 			Energy:     cfg.StartEnergy,
 			Alive:      true,
 			Genome:     genome,
+			Brain:      w.founderBrain(cfg),
 		})
 		w.nextOrganismID++
 	}
@@ -244,6 +249,7 @@ func NewWorldWithPlugins(seed int64, cfg WorldConfig, plugins ...Plugin) (*World
 			Alive:      true,
 			Genome:     genome,
 			Diet:       DietCarnivore,
+			Brain:      w.founderBrain(cfg),
 		})
 		w.nextOrganismID++
 	}
@@ -261,6 +267,15 @@ func NewWorldWithPlugins(seed int64, cfg WorldConfig, plugins ...Plugin) (*World
 	}
 	w.sampleMetrics()
 	return w, nil
+}
+
+// founderBrain returns random weights when neural controllers are enabled.
+// Disabled worlds draw nothing, keeping the RNG stream unchanged.
+func (w *World) founderBrain(cfg WorldConfig) []float64 {
+	if !cfg.NeuralControllers {
+		return nil
+	}
+	return randomBrain(w.RNG)
 }
 
 // ClampPosition pulls (x,y) inside world bounds.
