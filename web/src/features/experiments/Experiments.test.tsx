@@ -34,7 +34,7 @@ describe('Experiments', () => {
     render(<Experiments controller={controller(createRun)} />);
     await userEvent.click(screen.getAllByRole('button', { name: /launch/i })[0]);
     expect(createRun).toHaveBeenCalledTimes(1);
-    const [presetName, seed, name, config] = createRun.mock.calls[0] as unknown as [string, number, string?, unknown];
+    const [presetName, seed, name, config] = createRun.mock.calls[0] as unknown as [string, number, string | undefined, unknown];
     expect(presetName).toBe('balanced-meadow');
     expect(typeof seed).toBe('number');
     expect(name).toBeUndefined();
@@ -49,7 +49,7 @@ describe('Experiments', () => {
     await userEvent.type(screen.getByLabelText('Mutation rate'), '0.2');
     expect(screen.getByRole('button', { name: /hide parameters/i })).toHaveTextContent('1 changed');
     await userEvent.click(screen.getAllByRole('button', { name: /launch/i })[0]);
-    const [, , , config] = createRun.mock.calls[0] as unknown as [string, number, string?, { founder_genome: { mutation_rate: number } }];
+    const [, , , config] = createRun.mock.calls[0] as unknown as [string, number, string | undefined, { founder_genome: { mutation_rate: number } }];
     expect(config.founder_genome.mutation_rate).toBe(0.2);
   });
 });
