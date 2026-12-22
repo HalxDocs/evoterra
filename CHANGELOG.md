@@ -20,6 +20,10 @@ versioning [SemVer](https://semver.org/).
 - Lineage explorer tree in the inspector: ancestor path plus descendants from
   the bounded event window, laid out by a tested pure function.
 - Species filter for the organisms census and the live state hash in Settings.
+- Snapshot import/export round-trip: `GET /api/runs/{id}/state` returns the
+  restorable engine state and `POST /api/runs/import` restores it as a paused,
+  resumable run (also available from the Experiments file picker). Settings'
+  "Export snapshot JSON" now downloads that restorable document.
 - `format=config` export: a run's `WorldConfig` as a reusable JSON file
   (accepted by `POST /api/runs` and `evoterra sweep --config-file`), downloadable
   from Settings.

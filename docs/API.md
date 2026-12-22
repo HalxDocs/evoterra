@@ -10,6 +10,7 @@ human-readable message; never a stack trace.
 |---|---|
 | `GET /api/health` | Liveness + engine version |
 | `POST /api/runs` | Create run from preset/configuration and seed |
+| `POST /api/runs/import` | Restore a run from an engine state document (body = `GET …/state` output, ≤ 64 MiB) |
 | `GET /api/runs` | List saved/active runs |
 | `GET /api/runs/{id}` | Run metadata (status, seed, preset, tick, speed) |
 | `POST /api/runs/{id}/start` | Start/resume (optional `{"ticks_per_second":30}`) |
@@ -17,6 +18,7 @@ human-readable message; never a stack trace.
 | `POST /api/runs/{id}/step` | Advance exactly one tick (body `{"ticks":1}`, max 1000) |
 | `POST /api/runs/{id}/reset` | Reset to initial state (same seed+config) |
 | `GET /api/runs/{id}/snapshot` | Compact render snapshot (organisms, food, tick) |
+| `GET /api/runs/{id}/state` | Full restorable engine state (the import document) |
 | `GET /api/runs/{id}/organisms/{oid}` | Single organism detail (inspector) |
 | `GET /api/runs/{id}/lineage/{oid}` | Ancestor chain, nearest first (bounded by the event window) |
 | `GET /api/runs/{id}/metrics` | Sampled metrics history |

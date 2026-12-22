@@ -55,6 +55,7 @@ Re-verify any time with `./scripts/check.sh`.
 | Compare runs | two live runs charted side by side; 6 differing parameters listed |
 | Event timeline filter | 3 type chips on a 300-tick run; filtering keeps only the chosen type |
 | Lineage tree | gen-7 organism shows the ancestor path with birth ticks (`#33 → #216 t45 → #763 t229 → #1102`) |
+| Snapshot import | exported state at tick 30 imported via the file picker → run "Imported · tick 30", PAUSED, seed 321, pop 184 |
 | Download links | export anchors carry `href` + `download`, no nested interactive elements |
 | Tablet 900×760 | rail collapses to 56 px icons, inspector stacks, no horizontal overflow |
 | Debug overlay | draw latency ~1.2 ms, draw rate, entity counts |
