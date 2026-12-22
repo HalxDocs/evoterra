@@ -1,4 +1,4 @@
-.PHONY: build test vet fmt cover bench demo run web-install web-build clean
+.PHONY: build test vet fmt cover bench check demo run web-install web-build web-test clean
 
 build:
 	mkdir -p bin
@@ -16,6 +16,12 @@ cover:
 
 bench:
 	go test ./internal/simulation/ ./internal/api/ -run '^$$' -bench . -benchtime 200x
+
+check:
+	./scripts/check.sh
+
+web-test:
+	cd web && npm test
 
 fmt:
 	gofmt -w cmd internal
