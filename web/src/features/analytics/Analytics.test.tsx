@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Analytics } from './Analytics';
 import { api } from '../../lib/api';
-import { run } from '../../test/fixtures';
+import { organism, run, snapshot } from '../../test/fixtures';
 import type { MetricsSample } from '../../types';
 
 vi.mock('../../lib/api', () => ({
@@ -41,6 +41,30 @@ describe('Analytics', () => {
   it('summarises the population peak', async () => {
     render(<Analytics run={run()} />);
     await waitFor(() => expect(screen.getByText('180 @ t20')).toBeInTheDocument());
+  });
+
+  it('breaks down living species when a snapshot is available', async () => {
+    const base = organism().genome;
+    render(
+      <Analytics
+        run={run()}
+        snapshot={snapshot({
+          organisms: [
+            organism({ id: 1, species_id: 'sp-1' }),
+            organism({ id: 2, species_id: 'sp-1' }),
+            organism({ id: 3, species_id: 'sp-2' }),
+          ],
+          species: [
+            { id: 'sp-1', founder_genome: base, born_tick: 0 },
+            { id: 'sp-2', parent_id: 'sp-1', founder_genome: base, born_tick: 55 },
+          ],
+        })}
+      />,
+    );
+    expect(screen.getByText(/Species · 2 registered/)).toBeInTheDocument();
+    expect(screen.getByText('66.7%')).toBeInTheDocument(); // sp-1 share
+    expect(screen.getByText('33.3%')).toBeInTheDocument(); // sp-2 share
+    expect(screen.getByText('founder')).toBeInTheDocument();
   });
 
   it('switches the trait histogram', async () => {

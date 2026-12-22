@@ -1,6 +1,6 @@
 // Shared test fixtures: one definition of the default config, an organism
 // and a preset, so component tests cannot drift from each other.
-import type { Organism, Preset, Run, WorldConfig } from '../types';
+import type { MetricsSample, Organism, Preset, Run, Snapshot, WorldConfig } from '../types';
 
 export function baseConfig(): WorldConfig {
   return {
@@ -39,6 +39,18 @@ export function run(partial: Partial<Run> = {}): Run {
     id: 'r1', name: 'Meadow', preset: 'balanced-meadow', seed: 1, status: 'paused',
     speed: 30, tick: 10, population: 100,
     config: baseConfig(), engine_version: 'evoterra-engine/1',
+    ...partial,
+  };
+}
+
+export function snapshot(partial: Partial<Snapshot> = {}): Snapshot {
+  return {
+    run_id: 'r1', name: 'Meadow', preset: 'balanced-meadow', seed: 1,
+    status: 'paused', speed: 30, tick: 10, engine_version: 'evoterra-engine/1',
+    width: 800, height: 600, energy_capacity: 100,
+    organisms: [], food: [], species: [],
+    births_total: 0, deaths_total: 0, extinct: false,
+    current_metrics: {} as MetricsSample, hash: '0',
     ...partial,
   };
 }
