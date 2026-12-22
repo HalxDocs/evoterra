@@ -50,7 +50,7 @@ Update this table in the same commit that completes a phase slice.
 | 10 Docs/release | ✅ | docs, screenshots, changelog, scripts |
 | 11 Hardening | partial (snapshot validation, fuzz, benchmarks) | included above |
 
-Count is authoritative from git: `git rev-list --count HEAD` (297 after the post-v0.1.0 hardening batches).
+Count is authoritative from git: `git rev-list --count HEAD` (302 after the post-v0.1.0 hardening batches).
 The remaining path to 2,000 continues with deeper test matrices, UI states,
 and experiment features listed above.
 
